@@ -11,15 +11,15 @@
   },
   "mcp": {
     "server": {
-      "name": "database-starter",
-      "version": "0.1.0",
-      "title": "Database Starter"
+      "name": "winflux-app",
+      "version": "0.2.0",
+      "title": "WinFlux App"
     },
     "tools": [
       {
         "name": "get_current_user",
         "title": "Get current user",
-        "description": "Return the account the assistant is connected as in Database Starter.",
+        "description": "Return the account the assistant is connected as in WinFlux.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -29,6 +29,232 @@
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_due_work",
+        "title": "List due work",
+        "description": "Today's work in WinFlux: the connected person's open leads grouped by next-action status (escalated, overdue, due today, no next action, upcoming).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_leads",
+        "title": "List leads",
+        "description": "List the leads the connected person may see in WinFlux (managers: the whole workspace; agents: their own), newest change first. Optionally filter by stage or search by name or phone.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Part of a name or phone number.",
+              "type": "string",
+              "maxLength": 120
+            },
+            "stage": {
+              "description": "Only leads in this pipeline stage.",
+              "type": "string",
+              "enum": [
+                "new",
+                "contacted",
+                "qualified",
+                "proposal",
+                "won",
+                "lost"
+              ]
+            },
+            "limit": {
+              "description": "How many to return (default 20).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_lead",
+        "title": "Get lead",
+        "description": "Return one WinFlux lead with its owner, next action, deadline and the most recent contacts logged with the client.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The lead's id, from list_leads or list_due_work."
+            }
+          },
+          "required": [
+            "lead_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_lead",
+        "title": "Create lead",
+        "description": "Add a new lead to the connected person's WinFlux workspace. Refused when a lead with the same phone number already exists.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "full_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "The client's name."
+            },
+            "phone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "The client's phone number."
+            },
+            "email": {
+              "description": "Email address, if known.",
+              "type": "string",
+              "maxLength": 254
+            },
+            "source": {
+              "description": "Where the lead came from.",
+              "type": "string",
+              "maxLength": 80
+            },
+            "notes": {
+              "description": "Anything worth remembering.",
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "full_name",
+            "phone"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "log_lead_activity",
+        "title": "Log a contact",
+        "description": "Record a contact with a client on a WinFlux lead and set what happens next. Outcome (did we reach the client) and progressed (did the sale move forward) are separate facts. Unless the stage is won or lost, a next action and a future deadline within 14 days are required. Only state what the user actually told you happened.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The lead's id."
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "call",
+                "message",
+                "meeting",
+                "site_visit"
+              ],
+              "description": "How the client was contacted."
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "spoke",
+                "no_answer"
+              ],
+              "description": "Whether the client was reached."
+            },
+            "progressed": {
+              "type": "boolean",
+              "description": "True only if the sale really moved forward."
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "What was discussed; required when the client was reached."
+            },
+            "stage": {
+              "type": "string",
+              "enum": [
+                "new",
+                "contacted",
+                "qualified",
+                "proposal",
+                "won",
+                "lost"
+              ],
+              "description": "The lead's stage after this contact; repeat the current stage to leave it."
+            },
+            "next_action": {
+              "description": "What must happen next; omit only for won or lost.",
+              "type": "string",
+              "enum": [
+                "call_back",
+                "send_details",
+                "site_visit",
+                "meeting",
+                "send_offer",
+                "collect_booking",
+                "other"
+              ]
+            },
+            "next_due_at": {
+              "description": "Deadline for the next action, ISO 8601 with time zone.",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          },
+          "required": [
+            "lead_id",
+            "channel",
+            "outcome",
+            "progressed",
+            "summary",
+            "stage"
+          ],
           "additionalProperties": false
         },
         "outputSchema": null

@@ -3,7 +3,7 @@ import { defineTool } from "@lovable.dev/mcp-js";
 export default defineTool({
   name: "get_current_user",
   title: "Get current user",
-  description: "Return the account the assistant is connected as in Database Starter.",
+  description: "Return the account the assistant is connected as in WinFlux.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: (_args, ctx) => {

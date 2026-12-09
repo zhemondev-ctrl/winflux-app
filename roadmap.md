@@ -5,3 +5,4 @@
 - [ ] Command Center governance: a screen to add agents/managers to the Winstone Properties Ltd. workspace (only the owner is a member now) — next build step; needs each person's sign-in email.
 - [ ] Calls: link a logged call to a lead and "sync" — waiting on the owner to say what calls should sync with (staff use ordinary SIM phones).
 - [ ] Owner to confirm engine values: next action within 14 days, escalation 24 hours after the deadline.
+- [ ] ChatGPT connection: lead tools are built; owner must publish, then add the app in ChatGPT as a connector with the address https://trendflux.space/mcp. Not yet tried from ChatGPT itself. When the "Sales OS completion" draft is accepted, bring the lead tools in line with its new rules (owner, do-not-contact, retry key).
