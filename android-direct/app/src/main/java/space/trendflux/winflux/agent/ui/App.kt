@@ -46,6 +46,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,6 +64,7 @@ import space.trendflux.winflux.agent.Reply
 import space.trendflux.winflux.agent.failureLabel
 import space.trendflux.winflux.agent.loginIdOk
 import space.trendflux.winflux.agent.pinShapeOk
+import space.trendflux.winflux.agent.pinInput
 import space.trendflux.winflux.agent.pinStrongEnough
 
 @Composable
@@ -105,7 +107,7 @@ private fun LanguageSwitch(model: AppModel, tint: Color) {
 private fun SignInScreen(model: AppModel) {
     val bn = model.bengali
     var loginId by rememberSaveable { mutableStateOf("") }
-    var pin by rememberSaveable { mutableStateOf("") }
+    var pin by remember { mutableStateOf("") }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
@@ -137,7 +139,7 @@ private fun SignInScreen(model: AppModel) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
             )
             OutlinedTextField(
-                value = pin, onValueChange = { pin = it.filter(Char::isDigit).take(6); error = null }, singleLine = true,
+                value = pin, onValueChange = { pin = pinInput(it); error = null }, singleLine = true,
                 label = { Text(tr("৬ সংখ্যার পিন", "6-digit PIN")) }, enabled = !busy,
                 visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().testTag("login-pin"), shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -161,6 +163,15 @@ private fun SignInScreen(model: AppModel) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = Ink, strokeWidth = 2.dp)
                 else Text(tr("লগ ইন", "Log in"), fontWeight = FontWeight.SemiBold)
             }
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("প্রথমবার অ্যাপ সেটআপ", "First-time app setup"), fontWeight = FontWeight.SemiBold)
+                    Text(tr("১. ম্যানেজারের কাছ থেকে কর্মী আইডি ও অস্থায়ী পিন নিন।", "1. Get your employee ID and temporary PIN from your manager."))
+                    Text(tr("২. লগ ইন করে নিজের নতুন ৬ সংখ্যার পিন ঠিক করুন।", "2. Log in and set your own six-digit PIN."))
+                    Text(tr("৩. সার্ভার যাচাই শেষে আপনার নির্ধারিত লিড ও কাজ দেখুন।", "3. After server verification, view your assigned leads and tasks."))
+                    Text(tr("আইডি নেই বা পিন কাজ করছে না? ম্যানেজারের সঙ্গে যোগাযোগ করুন।", "No ID or PIN not working? Contact your manager."), style = MaterialTheme.typography.bodySmall)
+                }
+            }
             Row(verticalAlignment = Alignment.Top) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Muted, modifier = Modifier.size(16.dp).padding(top = 2.dp))
                 Spacer(Modifier.width(6.dp))
@@ -177,9 +188,9 @@ private fun SignInScreen(model: AppModel) {
 // server lets this session do nothing else.
 @Composable
 fun ChangePinForm(model: AppModel, forced: Boolean, onDone: () -> Unit) {
-    var current by rememberSaveable { mutableStateOf("") }
-    var next by rememberSaveable { mutableStateOf("") }
-    var again by rememberSaveable { mutableStateOf("") }
+    var current by remember { mutableStateOf("") }
+    var next by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var done by rememberSaveable { mutableStateOf(false) }
@@ -194,7 +205,7 @@ fun ChangePinForm(model: AppModel, forced: Boolean, onDone: () -> Unit) {
         )
         @Composable
         fun pinField(value: String, label: String, tag: String, onChange: (String) -> Unit) = OutlinedTextField(
-            value = value, onValueChange = { onChange(it.filter(Char::isDigit).take(6)); error = null }, singleLine = true, enabled = !busy && !done,
+            value = value, onValueChange = { onChange(pinInput(it)); error = null }, singleLine = true, enabled = !busy && !done,
             label = { Text(label) }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().testTag(tag), shape = RoundedCornerShape(14.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         )
@@ -214,7 +225,7 @@ fun ChangePinForm(model: AppModel, forced: Boolean, onDone: () -> Unit) {
                         model.changePin(current, next) { reply ->
                             busy = false
                             when (reply) {
-                                is Reply.Ok -> { done = true; onDone() }
+                                is Reply.Ok -> { current = ""; next = ""; again = ""; done = true; onDone() }
                                 is Reply.Fail -> error = failureLabel(reply.problem, reply.code, model.bengali)
                             }
                         }

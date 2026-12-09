@@ -106,4 +106,14 @@ class RulesTest {
         assertFalse(pinStrongEnough("48291"))
         assertNull(userIdOf("not-a-token"))
     }
+
+    @Test fun `PIN keyboard accepts Bengali and ASCII digits without changing server format`() {
+        assertEquals("482913", pinInput("৪৮২৯১৩"))
+        assertEquals("482913", pinInput("4৮ 2৯-1৩"))
+        assertEquals("123456", pinInput("123456789"))
+        assertEquals("", pinInput("abc"))
+        assertTrue(pinShapeOk(pinInput("৪৮২৯১৩")))
+        assertFalse(pinStrongEnough(pinInput("১২৩৪৫৬")))
+    }
+
 }

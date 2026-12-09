@@ -68,3 +68,6 @@ The native client and repository Supabase config both target `jiltgrsdszzmnmfylk
 
 
 Version 3.0.8 fails closed when session verification is unavailable or unknown, shows a bilingual retry screen, and accepts only explicit saved/already_saved report receipts. Invalid JSON lists return a server error rather than crashing. Sign-in requires a successful HTTP response, UUID user ID and a refresh token. No new permissions, backend switching or database changes.
+
+
+Version 3.0.9 adds bilingual first-install instructions for manager-issued Employee ID and temporary PIN, normalizes Bengali keyboard digits to the existing ASCII server contract, and keeps PIN input out of Compose saved-instance state. PIN fields clear after successful change. Existing server policy remains authoritative; no default or shared PIN, new database, direct OpenAI key, or permissions are embedded in the APK.

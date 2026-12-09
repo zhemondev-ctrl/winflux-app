@@ -120,6 +120,8 @@ fun <T> byUrgency(leads: List<T>, now: Instant, zone: ZoneId, due: (T) -> Instan
 
 fun normalizeLoginId(text: String) = text.trim().lowercase()
 fun loginIdOk(text: String) = Regex("^[a-z0-9]{4,12}$").matches(normalizeLoginId(text))
+// Normalize localized keyboard digits before validating the existing ASCII-only server contract.
+fun pinInput(text: String): String = text.mapNotNull { it.digitToIntOrNull() }.take(6).joinToString("")
 fun pinShapeOk(pin: String) = Regex("^[0-9]{6}$").matches(pin)
 
 // Same rule as the database function `pin_is_acceptable`.
