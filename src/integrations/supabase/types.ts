@@ -613,6 +613,18 @@ export type Database = {
         Returns: Database["public"]["Enums"]["org_role"]
       }
       normalize_phone: { Args: { p: string }; Returns: string }
+      org_member_add: {
+        Args: {
+          p_display_name: string
+          p_role?: Database["public"]["Enums"]["org_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      org_member_set_active: {
+        Args: { p_active: boolean; p_user_id: string }
+        Returns: undefined
+      }
       pin_is_acceptable: { Args: { p_pin: string }; Returns: boolean }
       pin_login_verify: {
         Args: { p_login_id: string; p_pin: string }

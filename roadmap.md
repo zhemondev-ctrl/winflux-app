@@ -21,7 +21,7 @@ Next (each needs a database change; the owner approved applying them)
 - [ ] 13. Agent-wise coaching from records only (missing reports, incomplete notes, wrong classification, consent handling) and short training tips.
 - [ ] 14. Manager view: lead quality problems vs sales execution problems, shown separately.
 - [ ] 15. Manager command → task for an agent (typed or voice, with confirmation).
-- [ ] 16. NOW: add Debbroto Chakroborty, Monisha Biswas, Saiful Islam Munna and Soniya as team members, with add/deactivate in Command Center. Waiting on the owner: how they sign in (ID + PIN only, or their own email) and whose the first photo is. Photos received: `image-2.png` is Munna; `image.png` not yet named (uploads folder).
+- [ ] 16. Team: Debbroto Chakroborty, Monisha Biswas, Saiful Islam Munna and Soniya are added as agents (photos set for Debbroto, Munna, Monisha); add/deactivate is in Command Center. Waiting on the owner: set each person's sign-in ID and PIN in Command Center; Soniya's photo; a manager cannot yet set another member's photo from the app. `Winflux-Foundation-v0.8.0.zip` was uploaded without instructions and is not reviewed.
 - [ ] 16b. Sign-in hardening from the 9 Dec review, if the owner agrees: managers cannot reset another manager's ID, starting PIN expires after 24 hours, longer locks after repeated lockouts, sign out other sessions on PIN reset, tighter table permissions.
 - [ ] 17. Redesign pass, screen by screen, in both languages: Leads, lead page, pipeline, Calls, Intelligence, Command Center, sign-in, home page (only the shell, Today, profile and roster are bilingual and redesigned so far).
 

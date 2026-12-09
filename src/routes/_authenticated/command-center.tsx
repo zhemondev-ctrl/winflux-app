@@ -1,6 +1,7 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { LoginIdManager } from "@/components/login-id-manager";
+import { TeamMembers } from "@/components/team-members";
 import { LoadError, Loading, NoWorkspace, Page, PageLoading } from "@/components/leads/parts";
 import { STAGE_LABELS, STAGES } from "@/lib/leads";
 import { leadSummaryQuery, membershipQuery } from "@/lib/leads.queries";
@@ -131,7 +132,12 @@ function CommandCenter() {
               </li>
             ))}
           </ul>
-          {manager ? <LoginIdManager /> : null}
+          {manager ? (
+            <>
+              <TeamMembers userId={userId} />
+              <LoginIdManager />
+            </>
+          ) : null}
           {counts.total === 0 ? (
             <p className="mt-6 text-sm text-muted-foreground">
               No leads yet. Add the first one in{" "}

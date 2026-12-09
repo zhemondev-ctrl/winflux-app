@@ -22,9 +22,11 @@ create table storage.objects (bucket_id text, name text);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 create policy "Users can view their own files" on storage.objects for select to authenticated using (true);
+create table auth.users (id uuid primary key);
 SQL
 for f in 0003_leadhub_phase1 0004_leadhub_explicit_privileges 0005_next_action_engine 0006_agent_identity; do run -f "$M/$f.sql"; done
 run -f "$REPORT"
+run -f "$M/0008_team_members.sql"
 
 run <<'SQL'
 \set mgr 'a0000000-0000-4000-8000-0000000000aa'
@@ -143,6 +145,27 @@ set role authenticated;
 set test.uid = :'a1';
 select public.lead_log_activity(:'l1', 'message', 'spoke', true, 'sent brochure', 'proposal', 'send_offer', now() + interval '1 day');
 select t.is((select result || '/' || stage from public.lead_activities a join public.leads l on l.id = a.lead_id where a.lead_id = :'l1' order by a.id desc limit 1), 'connected/proposal', 'the earlier entry point saves a connected report');
+reset role;
+
+-- Team members: only a manager adds or deactivates, inside their own workspace, never themselves.
+insert into auth.users values ('c0000000-0000-4000-8000-000000000001'), ('c0000000-0000-4000-8000-000000000002');
+set role authenticated;
+set test.uid = :'a1';
+select t.refused('select public.org_member_add(''c0000000-0000-4000-8000-000000000001'', ''New Agent'')', 'manager_only');
+select t.refused(format('select public.org_member_set_active(%L, false)', :'a2'), 'manager_only');
+set test.uid = :'mgr';
+select t.refused('select public.org_member_add(''c0000000-0000-4000-8000-000000000009'', ''Nobody'')', 'invalid_member');
+select t.refused('select public.org_member_add(''c0000000-0000-4000-8000-000000000001'', ''  '')', 'invalid_name');
+select t.refused(format('select public.org_member_add(%L, ''Again'')', :'a1'), 'invalid_member');
+select public.org_member_add('c0000000-0000-4000-8000-000000000001', ' New Agent ');
+select t.is((select role || '/' || display_name || '/' || active::text from public.org_members where user_id = 'c0000000-0000-4000-8000-000000000001'), 'agent/New Agent/true', 'a manager adds an agent to their own workspace');
+select t.refused('select public.org_member_add(''c0000000-0000-4000-8000-000000000001'', ''Twice'')', 'already_member');
+select t.refused(format('select public.org_member_set_active(%L, false)', :'mgr'), 'cannot_change_self');
+select public.org_member_set_active(:'a2', false);
+set test.uid = :'a2';
+select t.is((select count(*)::text from public.org_members), '0', 'a deactivated member sees nothing');
+set test.uid = '';
+select t.refused('select public.org_member_add(''c0000000-0000-4000-8000-000000000002'', ''X'')', 'not_a_member');
 reset role;
 SQL
 echo "ALL CHECKS PASSED"
