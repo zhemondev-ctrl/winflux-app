@@ -59,7 +59,9 @@ export const Route = createFileRoute("/_authenticated/files")({
   errorComponent: ({ error }: ErrorComponentProps) => (
     <main className="mx-auto max-w-2xl px-4 py-16">
       <h1 className="text-xl font-semibold text-foreground">Your files couldn't be loaded</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {error instanceof Error ? error.message : "Please try again."}
+      </p>
     </main>
   ),
   notFoundComponent: () => <main className="p-8 text-foreground">Page not found.</main>,
@@ -170,7 +172,8 @@ function Files() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatBytes(file.size)} · {new Date(file.createdAt).toLocaleDateString()}
+                  {formatBytes(file.size)}
+                  {file.createdAt ? ` · ${new Date(file.createdAt).toLocaleDateString()}` : ""}
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
