@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "winflux-app",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "WinFlux App"
     },
     "tools": [
@@ -254,6 +254,72 @@
             "progressed",
             "summary",
             "stage"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "preview_lead_assignment",
+        "title": "Preview a lead assignment",
+        "description": "Managers only. Step 1 of 2 for giving a WinFlux lead to a team member. Changes nothing: it checks the caller is a manager, finds the lead and the person, and returns what would change plus a confirmation_token valid for 120 seconds. Show the preview to the user and call confirm_lead_assignment only after the user explicitly confirms it. If several people match the name, it returns them and no token; ask the user which one and call again with assignee_id.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The lead's id, from list_leads or list_due_work."
+            },
+            "assignee_name": {
+              "description": "The team member's name as the user said it.",
+              "type": "string",
+              "maxLength": 120
+            },
+            "assignee_id": {
+              "description": "The team member's id, from an earlier preview that listed several matches.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "lead_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "confirm_lead_assignment",
+        "title": "Confirm a lead assignment",
+        "description": "Managers only. Step 2 of 2: carries out the assignment shown by preview_lead_assignment. Call it only after the user has explicitly confirmed that preview, passing its confirmation_token unchanged. It is refused if the token expired, the lead's owner changed since the preview, or the caller is not a manager. The change is recorded in the lead's history.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "confirmation_token": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 2000,
+              "description": "The confirmation_token returned by preview_lead_assignment."
+            }
+          },
+          "required": [
+            "confirmation_token"
           ],
           "additionalProperties": false
         },

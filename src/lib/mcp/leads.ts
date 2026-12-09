@@ -3,7 +3,7 @@
 import { ToolError, type ToolContext } from "@lovable.dev/mcp-js";
 import { LEAD_ERROR_MESSAGES, leadErrorCode } from "@/lib/leads";
 import { nextActionLabel, nextActionStatus } from "@/lib/next-action";
-import { supabaseForUser } from "./supabase";
+import { runtimeEnv, supabaseForUser } from "./supabase";
 
 export const LEAD_COLUMNS =
   "id, full_name, phone_e164, email, source, notes, stage, assigned_to, next_follow_up_at, next_action, last_activity_at, created_at, updated_at";
@@ -55,4 +55,14 @@ export function refuse(operation: string, error: { message: string; code?: strin
   if (code === "failed")
     console.error(`[mcp] ${operation} failed [${error.code ?? "?"}]: ${error.message}`);
   throw new ToolError(LEAD_ERROR_MESSAGES[code]);
+}
+
+// Key for signing assignment confirmations; read at call time, never at import.
+export function confirmSecret(): string {
+  const secret = runtimeEnv("MCP_CONFIRM_SECRET")?.trim();
+  if (!secret) {
+    console.error("[mcp] MCP_CONFIRM_SECRET is not set");
+    throw new ToolError("Lead assignment isn't available right now.");
+  }
+  return secret;
 }
