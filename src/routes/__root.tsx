@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "WinFlux — sales execution for your team: every lead, every action, every opportunity.",
       },
       { name: "author", content: "Lovable" },
-      { name: "theme-color", content: "#111827" },
+      { name: "theme-color", content: "#0b272b" },
       { property: "og:title", content: "WinFlux" },
       {
         property: "og:description",
