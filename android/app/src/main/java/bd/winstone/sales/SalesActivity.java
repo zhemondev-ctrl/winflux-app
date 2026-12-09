@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -42,20 +44,28 @@ public final class SalesActivity extends Activity {
         setContentView(scroll);
 
         heading("Winstone Sales", 30);
+        caption("আজকের কাজ ও পরবর্তী ফলো-আপ", body);
         action(SalesCommand.TODAY.label, true, () -> open(SalesCommand.TODAY));
-        action(SalesCommand.LEADS.label, false, () -> open(SalesCommand.LEADS));
-        action(SalesCommand.CALLS.label, false, () -> open(SalesCommand.CALLS));
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        body.addView(row);
+        tile(row, SalesCommand.LEADS, false);
+        tile(row, SalesCommand.CALLS, true);
         action(SalesCommand.INTELLIGENCE.label, false, () -> open(SalesCommand.INTELLIGENCE));
 
         heading("কমান্ড লিখুন", 19);
+        caption("ChatGPT থেকে ছোট কমান্ড Share করতে পারেন।", body);
         command = new EditText(this);
         command.setSingleLine(true);
         command.setHint("যেমন: কল লগ খুলুন");
         command.setContentDescription("বাংলা বা ইংরেজি কমান্ড");
         command.setFilters(new InputFilter[]{new InputFilter.LengthFilter(180)});
-        command.setMinHeight(dp(48));
+        command.setMinHeight(dp(54));
+        command.setTextSize(16);
+        command.setPadding(dp(14), dp(8), dp(14), dp(8));
+        command.setBackground(surface(Color.WHITE, true));
         body.addView(command);
-        action("কমান্ড দেখুন", false, this::review);
+        action("কমান্ড দেখুন", true, this::review);
         command.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
         command.setOnEditorActionListener((v, id, event) -> {
             if (id != android.view.inputmethod.EditorInfo.IME_ACTION_GO) return false;
@@ -95,10 +105,45 @@ public final class SalesActivity extends Activity {
         button.setAllCaps(false);
         button.setTextSize(17);
         button.setMinHeight(dp(56));
-        button.setBackgroundTintList(ColorStateList.valueOf(primary ? GREEN : Color.rgb(229, 237, 231)));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22408770),
+                surface(primary ? GREEN : Color.WHITE, !primary), null));
         button.setTextColor(primary ? Color.WHITE : GREEN);
         button.setOnClickListener(view -> handler.run());
-        body.addView(button, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, dp(5), 0, dp(5));
+        body.addView(button, params);
+    }
+
+    private GradientDrawable surface(int color, boolean border) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(14));
+        if (border) shape.setStroke(dp(1), 0xffcbd6ce);
+        return shape;
+    }
+
+    private void caption(String text, LinearLayout parent) {
+        TextView note = new TextView(this);
+        note.setText(text);
+        note.setTextSize(15);
+        note.setTextColor(0xff41554e);
+        note.setPadding(0, 0, 0, dp(12));
+        parent.addView(note);
+    }
+
+    private void tile(LinearLayout row, SalesCommand item, boolean second) {
+        Button button = new Button(this);
+        button.setText(item.label);
+        button.setAllCaps(false);
+        button.setTextSize(17);
+        button.setTextColor(GREEN);
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22408770),
+                surface(0xffeaf2ed, false), null));
+        button.setMinHeight(dp(64));
+        button.setOnClickListener(view -> open(item));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1f);
+        params.setMargins(second ? dp(4) : 0, dp(5), second ? 0 : dp(4), dp(5));
+        row.addView(button, params);
     }
 
     private void review() {
