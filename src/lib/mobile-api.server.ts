@@ -377,11 +377,16 @@ export async function callBriefFor(
   supabase: SupabaseClient<Database>,
   leadId: string,
   language: "en" | "bn",
+  review?: { note: string; result: "connected" | "no_answer" | "phone_off" | "callback" },
 ): Promise<CallBriefResult> {
+  if (review) {
+    const { data, error } = await supabase.rpc("my_sign_in_state");
+    if (error || signInState(data) !== "ok") return { ok: false, reason: "not_found" };
+  }
   const [lead, contacts] = await Promise.all([
     supabase
       .from("leads")
-      .select("full_name, phone_e164, email, stage, source, notes, next_action")
+      .select("full_name, phone_e164, email, stage, source, notes, next_action, do_not_contact")
       .eq("id", leadId)
       .maybeSingle(),
     supabase
@@ -392,12 +397,15 @@ export async function callBriefFor(
       .limit(8),
   ]);
   if (lead.error || contacts.error) return { ok: false, reason: "failed" };
-  if (!lead.data) return { ok: false, reason: "not_found" };
+  if (!lead.data || (review && (lead.data.do_not_contact || ["won", "lost"].includes(lead.data.stage)))) return { ok: false, reason: "not_found" };
   const facts = briefFacts(lead.data, contacts.data, {
     name: lead.data.full_name,
     phone: lead.data.phone_e164,
     email: lead.data.email,
   });
   const { draftCallBrief } = await import("@/lib/lead-brief.server");
-  return draftCallBrief(facts, language);
+  if (!review) return draftCallBrief(facts, language);
+  const identity = { name: lead.data.full_name, phone: lead.data.phone_e164, email: lead.data.email };
+  const interview = briefFacts({ stage: lead.data.stage, source: "", next_action: "", notes: review.note }, [], identity);
+  return draftCallBrief(`${facts}\n\nCurrent unsaved agent self-report (not independently verified), reported outcome: ${review.result}\n${interview}`, language, true);
 }

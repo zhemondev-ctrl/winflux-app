@@ -26,6 +26,8 @@ person's own, decided by the database.
 
 The Intelligence screen summarizes selected metadata already submitted in saved call report notes, deduplicated per lead, timestamp, direction and duration. This is editable, agent-submitted evidence, not independent verification or a complete call history. No new data collection, permission or database migration.
 
+Guided interview in 3.0.4 asks outcome-specific questions with optional tap-to-dictate. Answers are merged into an editable report draft without removing existing notes. An explicit AI review uses the authenticated mobile call-brief API and existing gateway; an older or unavailable backend is shown as unavailable. The agent confirms result, next action and deadline and submits via the existing report RPC. No automatic audio recording, no schema change, no automatic stage transition.
+
 ## Not in this version
 
 - Offline queue for reports (a report needs a connection; what was typed stays on screen to resend).

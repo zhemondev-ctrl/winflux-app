@@ -145,12 +145,15 @@ class WinFluxApi(
     }
 
     // Before-call guidance drafted by the WinFlux server's AI from the lead's own record.
-    fun callBrief(leadId: String, bengali: Boolean): Reply<Brief> {
-        val body = JSONObject().put("leadId", leadId).put("language", if (bengali) "bn" else "en").toString()
+    fun callBrief(leadId: String, bengali: Boolean, reviewNote: String? = null, reviewResult: String? = null): Reply<Brief> {
+        val payload = JSONObject().put("leadId", leadId).put("language", if (bengali) "bn" else "en")
+        if (reviewNote != null) payload.put("review", JSONObject().put("note", reviewNote).put("result", reviewResult))
+        val body = payload.toString()
         return authed { token -> transport.send("POST", "$appUrl/api/public/mobile/call-brief", mapOf("Authorization" to "Bearer $token"), body) }
             .flatMap { text ->
                 val json = jsonObject(text) ?: return@flatMap Reply.Fail(Problem.SERVER)
                 if (!json.optBoolean("ok")) return@flatMap Reply.Fail(Problem.REFUSED, json.optString("reason"))
+                if (reviewNote != null && !json.optBoolean("reviewed")) return@flatMap Reply.Fail(Problem.SERVER)
                 val brief = json.optJSONObject("brief") ?: return@flatMap Reply.Fail(Problem.SERVER)
                 Reply.Ok(
                     Brief(

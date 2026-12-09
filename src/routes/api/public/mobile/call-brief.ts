@@ -3,7 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-const input = z.object({ leadId: z.uuid(), language: z.enum(["en", "bn"]) });
+const input = z.object({ leadId: z.uuid(), language: z.enum(["en", "bn"]), review: z.object({ note: z.string().trim().min(1).max(2000), result: z.enum(["connected", "no_answer", "phone_off", "callback"]) }).optional() });
 const noStore = { "Cache-Control": "no-store" };
 
 export const Route = createFileRoute("/api/public/mobile/call-brief")({
@@ -23,8 +23,8 @@ export const Route = createFileRoute("/api/public/mobile/call-brief")({
             { ok: false, reason: "invalid" },
             { status: 400, headers: noStore },
           );
-        const result = await callBriefFor(supabase, parsed.data.leadId, parsed.data.language);
-        return Response.json(result, { headers: noStore });
+        const result = await callBriefFor(supabase, parsed.data.leadId, parsed.data.language, parsed.data.review);
+        return Response.json(result.ok && parsed.data.review ? { ...result, reviewed: true } : result, { headers: noStore });
       },
     },
   },

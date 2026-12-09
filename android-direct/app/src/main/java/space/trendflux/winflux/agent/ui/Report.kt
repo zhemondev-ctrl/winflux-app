@@ -108,6 +108,9 @@ fun ReportScreen(model: AppModel) {
         Label(tr("কী হয়েছে?", "What happened?"))
         Chips(resultsFor(draft.channel), draft.result, !locked, { resultLabel(it.wire, bn) }) { choose(it, draft.progressed) }
         problem(ReportField.RESULT)
+        if (draft.channel == Channel.CALL && draft.result != null && !locked) {
+            GuidedInterviewPanel(model, lead, draft.result!!, locked)
+        }
 
         if (draft.result == CallResult.CONNECTED) {
             Label(tr("বিক্রি কি এগিয়েছে?", "Did the sale move forward?"))

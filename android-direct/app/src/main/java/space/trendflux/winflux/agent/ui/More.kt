@@ -189,6 +189,6 @@ fun ProfileScreen(model: AppModel) {
         Button(onClick = model::signOut, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("sign-out"), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Cream)) {
             Text(tr("সাইন আউট", "Sign out"), fontWeight = FontWeight.SemiBold)
         }
-        Text("WinFlux 3.0.3", color = Muted, style = MaterialTheme.typography.bodySmall)
+        Text("WinFlux 3.0.4", color = Muted, style = MaterialTheme.typography.bodySmall)
     }
 }

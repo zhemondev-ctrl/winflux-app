@@ -240,6 +240,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun reviewInterview(note: String, result: CallResult, done: (Reply<Brief>) -> Unit) {
+        val lead = openLead ?: return
+        if (!reporting || result.terminal || lead.doNotContact || note.isBlank() || note.length > SUMMARY_MAX) return
+        val id = reportId
+        val lang = bengali
+        ask({ api.callBrief(lead.id, lang, note, result.wire) }) { reply ->
+            if (reporting && reportId == id && openLeadId == lead.id) done(reply)
+        }
+    }
+
     // One opened form makes one report id, so a retry or double tap never saves a second report.
     fun startReport() {
         val lead = openLead ?: return
