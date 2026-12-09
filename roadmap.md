@@ -21,7 +21,8 @@ Next (each needs a database change; the owner approved applying them)
 - [ ] 13. Agent-wise coaching from records only (missing reports, incomplete notes, wrong classification, consent handling) and short training tips.
 - [ ] 14. Manager view: lead quality problems vs sales execution problems, shown separately.
 - [ ] 15. Manager command → task for an agent (typed or voice, with confirmation).
-- [ ] 16. Command Center: add and deactivate workspace members (only the owner is a member today; needs each person's sign-in email).
+- [ ] 16. NOW: add Debbroto Chakroborty, Monisha Biswas, Saiful Islam Munna and Soniya as team members, with add/deactivate in Command Center. Waiting on the owner: how they sign in (ID + PIN only, or their own email) and whose the first photo is. Photos received: `image-2.png` is Munna; `image.png` not yet named (uploads folder).
+- [ ] 16b. Sign-in hardening from the 9 Dec review, if the owner agrees: managers cannot reset another manager's ID, starting PIN expires after 24 hours, longer locks after repeated lockouts, sign out other sessions on PIN reset, tighter table permissions.
 - [ ] 17. Redesign pass, screen by screen, in both languages: Leads, lead page, pipeline, Calls, Intelligence, Command Center, sign-in, home page (only the shell, Today, profile and roster are bilingual and redesigned so far).
 
 ## Waiting on someone or something else
