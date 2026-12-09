@@ -26,6 +26,7 @@ const MESSAGES = {
   "nav.team": ["Call log team", "কল লগ টিম"],
   "nav.files": ["Your files", "আপনার ফাইল"],
   "nav.signOut": ["Sign out", "সাইন আউট"],
+  "nav.back": ["Back", "ফিরে যান"],
   "nav.menu": ["Menu", "মেনু"],
   "nav.main": ["Main", "প্রধান মেনু"],
   "nav.skip": ["Skip to content", "মূল অংশে যান"],

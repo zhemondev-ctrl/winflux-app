@@ -46,4 +46,4 @@ Next (each needs a database change; the owner approved applying them)
 - [x] Owner's photo (white background, AI edit to confirm) and photos in the Command Center team list
 - [x] Show "Operator" instead of the manager label on the Command Center team list
 - [x] Call log: team-list email needs a confirmed account email and a provider-verified identity; checked with `db/test-call-access.sh` (throwaway database)
-- [ ] 16e. Back button (owner's picture, 9 Dec; owner chose "everywhere, sign-in too"): a "← Back" button at the top of every signed-in page and on the sign-in page.
+- [x] 16e. Back button (owner's picture, 9 Dec; owner chose "everywhere, sign-in too"): a "← Back" button at the top of every signed-in page and on the sign-in page.

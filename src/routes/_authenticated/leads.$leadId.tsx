@@ -100,11 +100,6 @@ function LeadDetail() {
 
   if (!membership) return <NoWorkspace />;
 
-  const back = (
-    <Link to="/leads" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-      ← Leads
-    </Link>
-  );
   if (lead.isPending) {
     return (
       <Page title="Lead">
@@ -125,7 +120,6 @@ function LeadDetail() {
         <p className="mt-4 text-sm text-muted-foreground">
           This lead doesn't exist or isn't assigned to you.
         </p>
-        <p className="mt-4">{back}</p>
       </Page>
     );
   }
@@ -135,7 +129,6 @@ function LeadDetail() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 md:py-10">
-      {back}
       <Details lead={lead.data} manager={membership.role === "manager"} />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <NextActionCard

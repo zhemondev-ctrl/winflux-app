@@ -64,14 +64,6 @@ function Pipeline() {
           : "Your leads, by stage."
       }
     >
-      <p className="mt-3 text-sm">
-        <Link
-          to="/leads"
-          className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
-        >
-          ← Leads list
-        </Link>
-      </p>
       {leads.isPending ? (
         <Loading label="Loading the pipeline…" />
       ) : leads.isError ? (

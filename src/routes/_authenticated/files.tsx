@@ -1,4 +1,4 @@
-import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -144,9 +144,6 @@ function Files() {
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
-      <Link to="/" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-        ← Home
-      </Link>
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight text-foreground">Your files</h1>

@@ -73,6 +73,6 @@ use the editor.
 - Shell, Today, voice, profile and roster text lives in `src/lib/i18n.ts` (English and Bengali together); `src/test/i18n.test.ts` fails if one is missing.
 - Voice requests are deterministic (`src/lib/voice-commands.ts`): an assignment needs a separate whole-phrase confirmation before it expires and always goes through `assignLead`.
 - Profile photos live at `<userId>/profile/avatar` in `user-files` (`src/lib/profile.ts`); the roster shows only recorded work; live call status comes only from a device signal.
-- `db/test-agent-identity.sh` runs on a throwaway local database only; `PIN_LOGIN_ENABLED` switches ID + PIN sign-in off. Sign-in IDs are for agents only; `session_is_restricted()` (starting PIN not yet changed, or session older than a reset) blocks all reads and writes in the database — add its restrictive policy and `refuse_restricted_session` trigger to every new table.
+- `db/test-agent-identity.sh`: throwaway local database only. `PIN_LOGIN_ENABLED` switches ID + PIN off. IDs are agent-only; new tables need the `session_is_restricted()` policy and trigger.
 - Show email addresses only through `MaskedEmail` (hidden until tapped).
 - ID + PIN sign-in verifies in the database (`pin_login_verify`, service role only), then opens a normal session. The service-role client is only for that and for making a member's email-less account (`team.server.ts`) after a manager check.

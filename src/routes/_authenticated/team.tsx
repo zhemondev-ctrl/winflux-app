@@ -1,4 +1,4 @@
-import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
@@ -104,12 +104,6 @@ function Team() {
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
-      <Link
-        to="/calls"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        ← Call log
-      </Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">Team</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         People who sign in with one of these email addresses can see and add calls.

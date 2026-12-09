@@ -1,5 +1,6 @@
 import markAsset from "@/assets/winflux-mark.png.asset.json";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { BackButton, backFallback } from "@/components/back-button";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { lang, setLang, t } = useLang();
   const otherLang: Lang = lang === "en" ? "bn" : "en";
 
+  const pathname = useLocation({ select: (location) => location.pathname });
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -160,6 +162,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div id="app-content" className="pb-24 md:pb-0 md:pl-56">
+        <div className="px-4 pt-3">
+          <BackButton label={t("nav.back")} fallback={backFallback(pathname)} />
+        </div>
         {children}
       </div>
 

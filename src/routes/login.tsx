@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
+import { BackButton } from "@/components/back-button";
 import { PinSignIn } from "@/components/pin-sign-in";
 import { SignInButtons } from "@/components/sign-in-buttons";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,7 +43,9 @@ function Login() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 shadow-sm">
+      <div className="w-full max-w-sm">
+        <BackButton label="Back" fallback="/" />
+        <div className="mt-4 rounded-xl border border-border bg-card p-8 shadow-sm">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sign in</h1>
         <p className="mt-2 mb-6 text-sm text-muted-foreground">
           {connecting
@@ -55,7 +58,8 @@ function Login() {
           </p>
         ) : null}
         <SignInButtons next={target} />
-        <PinSignIn next={target} />
+          <PinSignIn next={target} />
+        </div>
       </div>
     </main>
   );

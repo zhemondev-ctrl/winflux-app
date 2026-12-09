@@ -253,9 +253,6 @@ function Calls() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 pb-36 pt-4 sm:px-6 sm:py-12">
       <nav aria-label="Pages" className="-mx-2 flex gap-2 text-sm text-muted-foreground">
-        <Link to="/" className={NAV_LINK}>
-          ← Home
-        </Link>
         <Link to="/team" className={NAV_LINK}>
           Team
         </Link>
