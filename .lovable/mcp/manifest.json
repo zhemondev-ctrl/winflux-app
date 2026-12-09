@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://jiltgrsdszzmnmfylkxe.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "database-starter",
+      "version": "0.1.0",
+      "title": "Database Starter"
+    },
+    "tools": [
+      {
+        "name": "get_current_user",
+        "title": "Get current user",
+        "description": "Return the account the assistant is connected as in Database Starter.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
