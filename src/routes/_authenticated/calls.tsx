@@ -1,6 +1,6 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Link2,
   Phone,
@@ -48,9 +48,8 @@ import {
   formatDuration,
   isDirection,
   matchesSearch,
-  RECORDING_LINK_DAYS,
-  RECORDING_LINK_SECONDS,
-  recordingLinkExpiry,
+  recordingLink,
+  sharedRecordingId,
   type Direction,
 } from "@/lib/calls";
 import { teamAccessQuery } from "@/lib/team-access";
@@ -73,9 +72,13 @@ const callsQuery = () =>
   });
 
 export const Route = createFileRoute("/_authenticated/calls")({
-  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+  validateSearch: (search: Record<string, unknown>): { q?: string; recording?: string } => {
     const q = search["q"];
-    return typeof q === "string" && q !== "" ? { q } : {};
+    const recording = sharedRecordingId(search["recording"]);
+    return {
+      ...(typeof q === "string" && q !== "" ? { q } : {}),
+      ...(recording ? { recording } : {}),
+    };
   },
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(teamAccessQuery(context.userId));
@@ -141,7 +144,7 @@ type NewCall = {
 
 function Calls() {
   const { userId } = Route.useRouteContext();
-  const { q = "" } = Route.useSearch();
+  const { q = "", recording } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const { data: access } = useSuspenseQuery(teamAccessQuery(userId));
@@ -213,20 +216,33 @@ function Calls() {
     setPlaying({ id, url: data.signedUrl });
   }
 
-  // Only team members can make a link; whoever receives it can open that one recording without signing in.
-  async function copyLink(path: string) {
-    const { data, error } = await supabase.storage
-      .from(CALL_RECORDINGS_BUCKET)
-      .createSignedUrl(path, RECORDING_LINK_SECONDS);
-    if (error || !data) return void toast.error("The recording link couldn't be created.");
+  // The copied link holds no access of its own: it opens this page, which asks for a team sign-in.
+  async function copyLink(callId: string) {
     try {
-      await navigator.clipboard.writeText(data.signedUrl);
+      await navigator.clipboard.writeText(recordingLink(window.location.origin, callId));
     } catch {
       return void toast.error("The link couldn't be copied. Check that copying is allowed.");
     }
-    const until = recordingLinkExpiry(new Date()).toLocaleDateString([], { dateStyle: "medium" });
-    toast.success(`Recording link copied. Anyone with it can listen until ${until}.`);
+    toast.success("Recording link copied. Only signed-in team members can open it.");
   }
+
+  // Arriving from a copied link: open that recording once, if this person may still see it.
+  const openedLink = useRef<string | null>(null);
+  useEffect(() => {
+    if (!recording || !access.onTeam || openedLink.current === recording) return;
+    openedLink.current = recording;
+    const call = calls.find((item) => item.id === recording);
+    if (!call?.recording_path) return void toast.error("That recording is no longer available.");
+    const path = call.recording_path;
+    void supabase.storage
+      .from(CALL_RECORDINGS_BUCKET)
+      .createSignedUrl(path, 600)
+      .then(({ data, error }) => {
+        if (error || !data) return void toast.error("The recording couldn't be opened.");
+        setPlaying({ id: call.id, url: data.signedUrl });
+        document.getElementById(`call-${call.id}`)?.scrollIntoView({ block: "center" });
+      });
+  }, [recording, access.onTeam, calls]);
 
   if (!access.onTeam) return <NotOnTeam email={access.email} />;
 
@@ -343,7 +359,7 @@ function Calls() {
             const canDelete = access.manager || call.user_id === userId;
             const missed = direction === "missed";
             return (
-              <li key={call.id} className="px-3 py-3 sm:px-4 sm:py-4">
+              <li key={call.id} id={`call-${call.id}`} className="px-3 py-3 sm:px-4 sm:py-4">
                 <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
                   <span
                     className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full ${missed ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}
@@ -390,9 +406,9 @@ function Calls() {
                         variant="ghost"
                         size="icon"
                         className={`size-11 [&_svg]:size-5 ${FOCUS}`}
-                        title={`Copy a link to this recording (works for ${RECORDING_LINK_DAYS} days)`}
+                        title="Copy a link to this recording (team members only)"
                         aria-label={`Copy link to recording of call with ${call.contact_name || call.phone_number}`}
-                        onClick={() => call.recording_path && copyLink(call.recording_path)}
+                        onClick={() => copyLink(call.id)}
                       >
                         <Link2 />
                       </Button>

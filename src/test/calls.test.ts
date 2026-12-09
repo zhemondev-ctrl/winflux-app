@@ -4,7 +4,8 @@ import {
   durationSeconds,
   formatDuration,
   matchesSearch,
-  recordingLinkExpiry,
+  recordingLink,
+  sharedRecordingId,
   teamEmail,
 } from "@/lib/calls";
 
@@ -43,8 +44,19 @@ describe("call log", () => {
     expect(teamEmail("rahim")).toBeNull();
   });
 
-  it("makes shared recording links stop working after 7 days", () => {
-    const made = new Date("2026-12-09T04:00:00Z");
-    expect(recordingLinkExpiry(made).toISOString()).toBe("2026-12-16T04:00:00.000Z");
+  it("copies recording links that open the call log, not the recording file", () => {
+    const id = "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b";
+    const link = recordingLink("https://trendflux.space", id);
+    expect(link).toBe(`https://trendflux.space/calls?recording=${id}`);
+    expect(link).not.toContain("token");
+    expect(link).not.toContain("storage");
+  });
+
+  it("accepts only a call id from a recording link", () => {
+    expect(sharedRecordingId("3F2B8C1E-9A4D-4E6F-8B7A-1C2D3E4F5A6B")).toBe(
+      "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    );
+    expect(sharedRecordingId("someone/call.m4a")).toBeNull();
+    expect(sharedRecordingId(undefined)).toBeNull();
   });
 });

@@ -22,13 +22,13 @@ Next (each needs a database change; the owner approved applying them)
 - [ ] 14. Manager view: lead quality problems vs sales execution problems, shown separately.
 - [ ] 15. Manager command → task for an agent (typed or voice, with confirmation).
 - [ ] 16. Team: Debbroto Chakroborty, Monisha Biswas, Saiful Islam Munna and Soniya are added as agents with photos; add/deactivate is in Command Center. Waiting on the owner: set each person's sign-in ID and PIN in Command Center; to confirm the AI-edited navy-blazer photos look right (originals are in Files, team-photos). A manager cannot yet set another member's photo from the app. `Winflux-Foundation-v0.8.0.zip` was uploaded without instructions and is not reviewed.
-- [ ] 16c. Deep security scan (9 Dec) findings, not fixed yet, owner to decide: call-log team access trusts an email that may be unverified (critical); 7-day recording links keep working after someone is removed (the owner chose 7-day links earlier); playback and photo links stay valid for 10 minutes and 1 hour; any signed-in user can check whether an account is an admin.
+- [ ] 16c. Deep security scan (9 Dec) findings, not fixed yet, owner to decide: call-log team access trusts an email that may be unverified (critical); recording links outliving removal (fixed 9 Dec: links now need team sign-in); playback and photo links stay valid for 10 minutes and 1 hour; any signed-in user can check whether an account is an admin.
 - [ ] 16d. Colours now follow the logo (cream, deep teal, emerald). The logo image itself is not yet used in the app header or as the browser-tab icon.
 - [ ] 16b. Sign-in hardening from the 9 Dec review, if the owner agrees: managers cannot reset another manager's ID, starting PIN expires after 24 hours, longer locks after repeated lockouts, sign out other sessions on PIN reset, tighter table permissions.
 - [ ] 17. Redesign pass, screen by screen, in both languages: Leads, lead page, pipeline, Calls, Intelligence, Command Center, sign-in, home page (only the shell, Today, profile and roster are bilingual and redesigned so far).
 
 ## Waiting on someone or something else
-- [ ] BLOCKED: permanent public links for call recordings and uploaded files — a workspace admin or owner must allow public file storage in Settings → Privacy & Security. Until then recording links are 7-day links.
+- [ ] BLOCKED: permanent public links for call recordings and uploaded files — a workspace admin or owner must allow public file storage in Settings → Privacy & Security. Until then a recording link opens only for signed-in team members.
 - [ ] An Android project (`android/`, `docs/android-integration-contract.md`) was pushed to the code repository from outside on 9 Dec 2026; not reviewed or wired to this app yet.
 - [ ] Native Android app (APK), reading the phone's call log, offline use: cannot be built in this project. The uploaded Android source and APK belong to the older DakJog app on a different database; WinFlux here is a web app that installs to the home screen. Live "on a call" status stays unknown until some device app reports it.
 - [ ] Owner to confirm engine values: next action within 14 days, escalation 24 hours after the deadline.
@@ -37,7 +37,7 @@ Next (each needs a database change; the owner approved applying them)
 
 ## Asked on 9 Dec (security list pasted back by the owner)
 - [x] Call log team access: a team-list email counts only when the sign-in confirmed the mailbox (owner path checked; not tried as an impostor)
-- [x] 7-day recording links: owner confirmed keeping 7 days (9 Dec)
+- [x] Recording links: owner first kept 7-day links, then asked for the security finding to be fixed (9 Dec) — copied links now open the call log and need team sign-in
 - [ ] Playback (10 min) and team photo (1 h) links outlive removal
 - [x] `has_role` answers only for the caller's own account
 - [ ] PIN sign-in: managers resetting other managers; starting PINs never expire

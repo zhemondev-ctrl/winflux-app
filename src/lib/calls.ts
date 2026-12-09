@@ -1,13 +1,14 @@
 export const CALL_RECORDINGS_BUCKET = "call-recordings";
 export const MAX_RECORDING_BYTES = 50 * 1024 * 1024;
 
-// A shared recording link opens without signing in, for this long. The workspace blocks public
-// file storage, so links are time-limited ones made by a team member, never a public address.
-export const RECORDING_LINK_DAYS = 7;
-export const RECORDING_LINK_SECONDS = RECORDING_LINK_DAYS * 24 * 60 * 60;
-
-export function recordingLinkExpiry(now: Date): Date {
-  return new Date(now.getTime() + RECORDING_LINK_SECONDS * 1000);
+// A copied recording link points at the call log, never at the file itself: whoever opens it must
+// sign in as a current team member, so removing someone ends their access to every link at once.
+const CALL_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function recordingLink(origin: string, callId: string): string {
+  return `${origin}/calls?recording=${encodeURIComponent(callId)}`;
+}
+export function sharedRecordingId(value: unknown): string | null {
+  return typeof value === "string" && CALL_ID.test(value) ? value.toLowerCase() : null;
 }
 
 export const DIRECTIONS = ["incoming", "outgoing", "missed"] as const;
