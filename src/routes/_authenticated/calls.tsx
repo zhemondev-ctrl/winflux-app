@@ -207,13 +207,19 @@ function Calls() {
     onError: () => toast.error("The call couldn't be deleted."),
   });
 
+  // The recording is fetched with the listener's own sign-in and played from the browser's memory,
+  // never through a signed link, which would keep working after the listener leaves the team.
+  async function openRecording(id: string, path: string) {
+    const { data, error } = await supabase.storage.from(CALL_RECORDINGS_BUCKET).download(path);
+    if (error || !data) return void toast.error("The recording couldn't be opened.");
+    setPlaying({ id, url: URL.createObjectURL(data) });
+  }
+  const playingUrl = playing?.url;
+  useEffect(() => () => void (playingUrl && URL.revokeObjectURL(playingUrl)), [playingUrl]);
+
   async function play(id: string, path: string) {
     if (playing?.id === id) return setPlaying(null);
-    const { data, error } = await supabase.storage
-      .from(CALL_RECORDINGS_BUCKET)
-      .createSignedUrl(path, 600);
-    if (error || !data) return void toast.error("The recording couldn't be opened.");
-    setPlaying({ id, url: data.signedUrl });
+    await openRecording(id, path);
   }
 
   // The copied link holds no access of its own: it opens this page, which asks for a team sign-in.
@@ -233,15 +239,9 @@ function Calls() {
     openedLink.current = recording;
     const call = calls.find((item) => item.id === recording);
     if (!call?.recording_path) return void toast.error("That recording is no longer available.");
-    const path = call.recording_path;
-    void supabase.storage
-      .from(CALL_RECORDINGS_BUCKET)
-      .createSignedUrl(path, 600)
-      .then(({ data, error }) => {
-        if (error || !data) return void toast.error("The recording couldn't be opened.");
-        setPlaying({ id: call.id, url: data.signedUrl });
-        document.getElementById(`call-${call.id}`)?.scrollIntoView({ block: "center" });
-      });
+    void openRecording(call.id, call.recording_path).then(() =>
+      document.getElementById(`call-${call.id}`)?.scrollIntoView({ block: "center" }),
+    );
   }, [recording, access.onTeam, calls]);
 
   if (!access.onTeam) return <NotOnTeam email={access.email} />;

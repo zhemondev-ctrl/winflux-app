@@ -51,7 +51,7 @@ use the editor.
 
 - Call and team rules (validation, search, length formatting) live in `src/lib/calls.ts`; access is enforced in the database by `is_staff()` (manager role or a provider-verified team-list email, never the bare session email) and `has_role()` (caller only), and pages only read those through `teamAccessQuery` — never decide access in the browser.
 - Call recordings go to the private `call-recordings` bucket under `<userId>/…`; the staff name on a call is set by a database trigger from the signed-in account, not sent by the page.
-- A copied recording link is the call-log address (`recordingLink` in `src/lib/calls.ts`) and needs team sign-in; never share a signed file link or serve recordings without sign-in, so removal ends access at once.
+- Recordings and photos load by `.download()` under the viewer's session, never signed links; a copied recording link is the call-log address (`recordingLink`), so removal ends access at once.
 
 ## LeadHub (CRM)
 

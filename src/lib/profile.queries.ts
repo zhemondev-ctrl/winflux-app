@@ -3,7 +3,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { avatarPath, ROSTER_REFRESH_MS, ROSTER_WINDOW_DAYS } from "@/lib/profile";
 import { USER_FILES_BUCKET } from "@/lib/user-files";
 
-// A short-lived link to the signed-in person's own photo, or null when they have none.
+// Photos are fetched with the viewer's own sign-in and shown from the browser's memory, never
+// through a signed link: a link would keep working after the viewer is removed from the team.
+async function photoUrl(path: string): Promise<string | null> {
+  const { data, error } = await supabase.storage.from(USER_FILES_BUCKET).download(path);
+  return error || !data ? null : URL.createObjectURL(data);
+}
+
+// The signed-in person's own photo, or null when they have none.
 export const myAvatarQuery = (userId: string) =>
   queryOptions({
     queryKey: ["avatar", userId],
@@ -13,9 +20,7 @@ export const myAvatarQuery = (userId: string) =>
       const found = await bucket.list(`${userId}/profile`, { search: "avatar", limit: 1 });
       if (found.error) throw found.error;
       if (!found.data.some((file) => file.name === "avatar")) return null;
-      const { data, error } = await bucket.createSignedUrl(avatarPath(userId), 3600);
-      if (error) throw error;
-      return data.signedUrl;
+      return photoUrl(avatarPath(userId));
     },
   });
 
@@ -71,21 +76,18 @@ export const agentLoginsQuery = () =>
     },
   });
 
-// Short-lived links to the photos of the people in the viewer's workspace, by member id.
+// The photos of the people in the viewer's workspace, by member id; people without one are left out.
 export const teamAvatarsQuery = (userIds: string[]) =>
   queryOptions({
     queryKey: ["team-avatars", userIds],
     staleTime: 30 * 60_000,
     enabled: userIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.storage
-        .from(USER_FILES_BUCKET)
-        .createSignedUrls(userIds.map(avatarPath), 3600);
-      if (error) throw error;
+      const found = await Promise.all(userIds.map((userId) => photoUrl(avatarPath(userId))));
       const urls: Record<string, string> = {};
-      data.forEach((item, index) => {
+      found.forEach((url, index) => {
         const userId = userIds[index];
-        if (userId && !item.error && item.signedUrl) urls[userId] = item.signedUrl;
+        if (userId && url) urls[userId] = url;
       });
       return urls;
     },
