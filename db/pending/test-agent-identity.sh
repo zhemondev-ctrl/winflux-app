@@ -41,7 +41,8 @@ run <<'SQL'
 \set a1 'a0000000-0000-4000-8000-0000000000a1'
 \set a2 'a0000000-0000-4000-8000-0000000000a2'
 \set b1 'b0000000-0000-4000-8000-0000000000b1'
-create function pg_temp.refused(q text, expected text) returns void language plpgsql as $$
+create schema t; grant usage on schema t to authenticated, service_role;
+create function t.refused(q text, expected text) returns void language plpgsql as $$
 begin
   execute q;
   raise exception 'CHECK FAILED: % was allowed', q;
@@ -49,85 +50,85 @@ exception when others then
   if sqlerrm like 'CHECK FAILED%' then raise; end if;
   if sqlerrm not like '%' || expected || '%' then raise exception 'CHECK FAILED: % gave "%", expected "%"', q, sqlerrm, expected; end if;
 end $$;
-create function pg_temp.is(actual text, expected text, label text) returns void language plpgsql as $$
+create function t.is(actual text, expected text, label text) returns void language plpgsql as $$
 begin
   if actual is distinct from expected then raise exception 'CHECK FAILED: %: got %, expected %', label, actual, expected; end if;
   raise notice 'ok   %', label;
 end $$;
-grant usage on schema pg_temp to authenticated, service_role;
+
 
 -- Role-based access, as the signed-in roles.
 set role authenticated;
 set test.uid = :'a1';
-select pg_temp.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a2id', '482915'), 'manager_only');
-select pg_temp.refused('select * from public.agent_logins', 'permission denied');
-select pg_temp.refused(format('select public.pin_login_verify(%L, %L)', 'a1id', '482915'), 'permission denied');
-select pg_temp.refused(format('select public._agent_login_fail(%L)', :'a2'), 'permission denied');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a2id', '482915'), 'manager_only');
+select t.refused('select * from public.agent_logins', 'permission denied');
+select t.refused(format('select public.pin_login_verify(%L, %L)', 'a1id', '482915'), 'permission denied');
+select t.refused(format('select public._agent_login_fail(%L)', :'a2'), 'permission denied');
 set test.uid = :'mgr';
-select pg_temp.refused(format('select public.agent_login_provision(%L, %L, %L)', :'b1', 'b1id', '482915'), 'invalid_member');
-select pg_temp.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a1', 'a1id', '111111'), 'weak_pin');
-select pg_temp.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a1', 'x', '482915'), 'invalid_login_id');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'b1', 'b1id', '482915'), 'invalid_member');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a1', 'a1id', '111111'), 'weak_pin');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a1', 'x', '482915'), 'invalid_login_id');
 select public.agent_login_provision(:'a1', 'A1ID', '482915');
-select pg_temp.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a1id', '482915'), 'login_id_taken');
-select pg_temp.is((select count(*)::text from public.agent_login_overview()), '1', 'manager sees the organization''s IDs');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a1id', '482915'), 'login_id_taken');
+select t.is((select count(*)::text from public.agent_login_overview()), '1', 'manager sees the organization''s IDs');
 set test.uid = :'a2';
-select pg_temp.is((select count(*)::text from public.agent_login_overview()), '0', 'an agent does not see another agent''s ID');
-select pg_temp.is((select count(*)::text from public.agent_login_events), '0', 'an agent cannot read sign-in history');
+select t.is((select count(*)::text from public.agent_login_overview()), '0', 'an agent does not see another agent''s ID');
+select t.is((select count(*)::text from public.agent_login_events), '0', 'an agent cannot read sign-in history');
 reset role;
-select pg_temp.is((select (pin_hash <> '482915' and pin_hash like '$2%')::text from public.agent_logins), 'true', 'the PIN is stored hashed');
+select t.is((select (pin_hash <> '482915' and pin_hash like '$2%')::text from public.agent_logins), 'true', 'the PIN is stored hashed');
 
 -- Sign-in check and lockout, as the sign-in server.
 set role service_role;
-select pg_temp.is(public.pin_login_verify('nobody', '482915') ->> 'code', 'invalid', 'unknown ID is refused');
-select pg_temp.is(public.pin_login_verify(' A1id ', '482915') ->> 'ok', 'true', 'right PIN is accepted (ID is case-insensitive)');
-select pg_temp.is(public.pin_login_verify('a1id', '482915') ->> 'must_change', 'true', 'a PIN set by the manager must be changed');
-select pg_temp.is(public.pin_login_verify('a1id', '000001') ->> 'code', 'invalid', 'wrong PIN 1 refused');
-select pg_temp.is(public.pin_login_verify('a1id', '000002') ->> 'code', 'invalid', 'wrong PIN 2 refused');
-select pg_temp.is(public.pin_login_verify('a1id', '000003') ->> 'code', 'invalid', 'wrong PIN 3 refused');
-select pg_temp.is(public.pin_login_verify('a1id', '000004') ->> 'code', 'invalid', 'wrong PIN 4 refused');
-select pg_temp.is(public.pin_login_verify('a1id', '000005') ->> 'code', 'locked', 'wrong PIN 5 locks the ID');
-select pg_temp.is(public.pin_login_verify('a1id', '482915') ->> 'code', 'locked', 'the right PIN is refused while locked');
+select t.is(public.pin_login_verify('nobody', '482915') ->> 'code', 'invalid', 'unknown ID is refused');
+select t.is(public.pin_login_verify(' A1id ', '482915') ->> 'ok', 'true', 'right PIN is accepted (ID is case-insensitive)');
+select t.is(public.pin_login_verify('a1id', '482915') ->> 'must_change', 'true', 'a PIN set by the manager must be changed');
+select t.is(public.pin_login_verify('a1id', '000001') ->> 'code', 'invalid', 'wrong PIN 1 refused');
+select t.is(public.pin_login_verify('a1id', '000002') ->> 'code', 'invalid', 'wrong PIN 2 refused');
+select t.is(public.pin_login_verify('a1id', '000003') ->> 'code', 'invalid', 'wrong PIN 3 refused');
+select t.is(public.pin_login_verify('a1id', '000004') ->> 'code', 'invalid', 'wrong PIN 4 refused');
+select t.is(public.pin_login_verify('a1id', '000005') ->> 'code', 'locked', 'wrong PIN 5 locks the ID');
+select t.is(public.pin_login_verify('a1id', '482915') ->> 'code', 'locked', 'the right PIN is refused while locked');
 reset role;
 update public.agent_logins set locked_until = now() - interval '1 second';
 set role service_role;
-select pg_temp.is(public.pin_login_verify('a1id', '482915') ->> 'ok', 'true', 'the right PIN works again after the lock ends');
-select pg_temp.is(public.pin_login_verify('a1id', '000001') ->> 'code', 'invalid', 'the count started again after a success');
+select t.is(public.pin_login_verify('a1id', '482915') ->> 'ok', 'true', 'the right PIN works again after the lock ends');
+select t.is(public.pin_login_verify('a1id', '000001') ->> 'code', 'invalid', 'the count started again after a success');
 reset role;
 
 -- Changing the PIN, a manager reset, and a deactivated member.
 set role authenticated;
 set test.uid = :'a1';
-select pg_temp.is(public.agent_login_change_pin('999999', '735102'), 'invalid', 'changing with a wrong current PIN is refused');
-select pg_temp.refused(format('select public.agent_login_change_pin(%L, %L)', '482915', '123456'), 'weak_pin');
-select pg_temp.is(public.agent_login_change_pin('482915', '735102'), 'ok', 'changing with the right current PIN works');
+select t.is(public.agent_login_change_pin('999999', '735102'), 'invalid', 'changing with a wrong current PIN is refused');
+select t.refused(format('select public.agent_login_change_pin(%L, %L)', '482915', '123456'), 'weak_pin');
+select t.is(public.agent_login_change_pin('482915', '735102'), 'ok', 'changing with the right current PIN works');
 set test.uid = :'a2';
-select pg_temp.refused(format('select public.agent_login_change_pin(%L, %L)', '735102', '864209'), 'no_login_id');
+select t.refused(format('select public.agent_login_change_pin(%L, %L)', '735102', '864209'), 'no_login_id');
 reset role; set role service_role;
-select pg_temp.is(public.pin_login_verify('a1id', '482915') ->> 'code', 'invalid', 'the old PIN no longer works');
-select pg_temp.is(public.pin_login_verify('a1id', '735102') ->> 'must_change', 'false', 'the new PIN works and needs no further change');
+select t.is(public.pin_login_verify('a1id', '482915') ->> 'code', 'invalid', 'the old PIN no longer works');
+select t.is(public.pin_login_verify('a1id', '735102') ->> 'must_change', 'false', 'the new PIN works and needs no further change');
 reset role; set role authenticated; set test.uid = :'mgr';
 select public.agent_login_provision(:'a1', 'a1id', '590317');
-select pg_temp.is((select string_agg(kind, ',' order by id) from public.agent_login_events where kind in ('provisioned', 'pin_changed', 'pin_reset', 'locked')), 'provisioned,locked,pin_changed,pin_reset', 'history records provision, lockout, change and reset');
+select t.is((select string_agg(kind, ',' order by id) from public.agent_login_events where kind in ('provisioned', 'pin_changed', 'pin_reset', 'locked')), 'provisioned,locked,pin_changed,pin_reset', 'history records provision, lockout, change and reset');
 reset role;
 update public.org_members set active = false where user_id = :'a1';
 set role service_role;
-select pg_temp.is(public.pin_login_verify('a1id', '590317') ->> 'code', 'invalid', 'a deactivated member cannot sign in');
+select t.is(public.pin_login_verify('a1id', '590317') ->> 'code', 'invalid', 'a deactivated member cannot sign in');
 reset role;
 
 -- Call signals: only through the function, for oneself, with the server's time.
 set role authenticated; set test.uid = :'a2';
-select pg_temp.refused(format('insert into public.call_signals (user_id, org_id, state) values (%L, %L, %L)', :'a2', 'a0000000-0000-4000-8000-000000000001', 'on_call'), 'permission denied');
+select t.refused(format('insert into public.call_signals (user_id, org_id, state) values (%L, %L, %L)', :'a2', 'a0000000-0000-4000-8000-000000000001', 'on_call'), 'permission denied');
 select public.call_signal_report('on_call');
-select pg_temp.is((select state || ':' || (reported_at > now() - interval '5 seconds')::text from public.call_signals where user_id = :'a2'), 'on_call:true', 'a call signal carries its author and the server time');
+select t.is((select state || ':' || (reported_at > now() - interval '5 seconds')::text from public.call_signals where user_id = :'a2'), 'on_call:true', 'a call signal carries its author and the server time');
 set test.uid = :'b1';
-select pg_temp.is((select count(*)::text from public.call_signals), '0', 'another organization cannot see the signal');
+select t.is((select count(*)::text from public.call_signals), '0', 'another organization cannot see the signal');
 
 -- Team photos: teammates' profile photo yes, their other files no, other organizations no.
 reset role;
 insert into storage.objects values ('user-files', :'a2' || '/profile/avatar'), ('user-files', :'a2' || '/171-contract.pdf');
 set role authenticated; set test.uid = :'mgr';
-select pg_temp.is((select string_agg(name, ',') from storage.objects), :'a2' || '/profile/avatar', 'a teammate sees the photo but not other files');
+select t.is((select string_agg(name, ',') from storage.objects), :'a2' || '/profile/avatar', 'a teammate sees the photo but not other files');
 set test.uid = :'b1';
-select pg_temp.is((select count(*)::text from storage.objects), '0', 'another organization sees neither');
+select t.is((select count(*)::text from storage.objects), '0', 'another organization sees neither');
 SQL
 echo "ALL CHECKS PASSED"

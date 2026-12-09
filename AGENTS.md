@@ -66,3 +66,11 @@ use the editor.
 - The signed-in menu is exactly five modules (Today, Leads, Calls, Intelligence, Command Center) in `AppShell`; other pages (pipeline, team, files) are reached from inside a module or the account menu — the owner wants no extra menu items.
 - Next Action Engine rules (channels, outcomes, next-action kinds, deadline window, escalation delay, proposals) live in `src/lib/next-action.ts` and are enforced by the database function `lead_log_activity`; change both together. A contact on an open lead is never saved without a next action and deadline, and the lead page has no way to set a follow-up without logging a contact.
 - Escalation and "at risk" states are computed from the deadline when read (`nextActionStatus`), not by a scheduled job, so they cost nothing while idle.
+
+## Languages, voice, profile and ID + PIN sign-in
+
+- Shell, Today, voice, profile and roster text lives in `src/lib/i18n.ts` (English and Bengali together, read through `useLang()`); `src/test/i18n.test.ts` fails if one is missing.
+- Voice requests are deterministic (`src/lib/voice-commands.ts`): an assignment needs a separate whole-phrase confirmation before it expires and always goes through `assignLead`, so the database decides who may assign.
+- Profile photos live at `<userId>/profile/avatar` in `user-files` (`src/lib/profile.ts`); the roster shows only recorded work, and live call status only from a device signal — never inferred from a tap.
+- `db/pending/` holds prepared, unapplied database changes (never move them into `drizzle/` by hand); code needing them stays behind a flag such as `PIN_LOGIN_ENABLED`, and `db/pending/test-agent-identity.sh` checks them on a throwaway local database only.
+- ID + PIN sign-in verifies in the database (`pin_login_verify`, service role only, lockout kept there), then opens a normal session; the service-role client is for that step only.

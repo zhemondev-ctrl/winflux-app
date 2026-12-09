@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { PinSignIn } from "@/components/pin-sign-in";
 import { SignInButtons } from "@/components/sign-in-buttons";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
@@ -41,6 +42,7 @@ function Login() {
             : "Sign in to WinFlux to continue."}
         </p>
         <SignInButtons next={target} />
+        <PinSignIn next={target} />
       </div>
     </main>
   );

@@ -104,10 +104,7 @@ const MESSAGES = {
     "ছবি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
   ],
   "profile.name": ["Name", "নাম"],
-  "profile.nameGated": [
-    "Set by your manager. Changing it here is not turned on yet.",
-    "ম্যানেজার ঠিক করেছেন। এখান থেকে বদলানো এখনও চালু হয়নি।",
-  ],
+  "profile.nameGated": ["Set by your manager.", "ম্যানেজার ঠিক করেছেন।"],
   "profile.role": ["Role", "ভূমিকা"],
   "profile.workspace": ["Workspace", "ওয়ার্কস্পেস"],
   "profile.email": ["Sign-in email", "সাইন-ইন ইমেইল"],
