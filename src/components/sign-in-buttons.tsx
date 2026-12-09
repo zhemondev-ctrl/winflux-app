@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 
@@ -34,6 +34,10 @@ function GoogleLogo() {
 export function SignInButtons({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Google refuses sign-in inside an app's built-in page view, so the Android app (which marks
+  // itself in its user agent) shows a note instead of a button that could only fail.
+  const [insideApp, setInsideApp] = useState(false);
+  useEffect(() => setInsideApp(navigator.userAgent.includes("WinFluxApp/")), []);
 
   async function signIn(provider: "google") {
     setBusy(true);
@@ -49,6 +53,15 @@ export function SignInButtons({ next }: { next: string }) {
   }
 
   const shared = "h-12 w-full justify-center rounded-xl gap-[10px] px-3 text-sm font-medium";
+
+  if (insideApp) {
+    return (
+      <p data-in-app-note className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+        Google sign-in isn't available inside the app. Use your Employee ID and PIN here, or open
+        WinFlux in your phone's browser to use Google.
+      </p>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

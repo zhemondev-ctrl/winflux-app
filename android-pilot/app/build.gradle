@@ -7,8 +7,8 @@ android {
         applicationId 'space.trendflux.winflux'
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName '1.0-pilot'
+        versionCode 2
+        versionName '2.0-inapp'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
