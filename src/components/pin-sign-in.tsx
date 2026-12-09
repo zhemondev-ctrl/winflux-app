@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,10 +42,18 @@ export function PinSignIn({ next }: { next: string }) {
   }
 
   return (
-    <details className="mt-6 border-t border-border pt-4">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-foreground">
-        Employee ID and PIN
-      </summary>
+    <section aria-labelledby="pin-sign-in-title">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+          <KeyRound className="size-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="pin-sign-in-title" className="text-sm font-semibold text-foreground">
+            Employee ID and PIN
+          </h2>
+          <p className="text-xs text-muted-foreground">For team members with an ID from their manager.</p>
+        </div>
+      </div>
       <form onSubmit={submit} className="grid gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="pin-login-id">Employee ID</Label>
@@ -56,7 +65,7 @@ export function PinSignIn({ next }: { next: string }) {
             autoCapitalize="none"
             maxLength={12}
             disabled={busy}
-            className="h-11"
+            className="h-12 rounded-xl"
           />
         </div>
         <div className="grid gap-1.5">
@@ -70,7 +79,7 @@ export function PinSignIn({ next }: { next: string }) {
             onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
             autoComplete="current-password"
             disabled={busy}
-            className="h-11 tracking-widest"
+            className="h-12 rounded-xl tracking-[0.4em]"
           />
         </div>
         {error ? (
@@ -78,10 +87,10 @@ export function PinSignIn({ next }: { next: string }) {
             {error}
           </p>
         ) : null}
-        <Button type="submit" className="h-11" disabled={busy}>
-          Sign in
+        <Button type="submit" className="h-12 rounded-xl text-base font-semibold shadow-md shadow-primary/25" disabled={busy}>
+          {busy ? "Logging in…" : "Log in"}
         </Button>
       </form>
-    </details>
+    </section>
   );
 }

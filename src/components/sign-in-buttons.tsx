@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 
@@ -19,7 +18,7 @@ export function SignInButtons({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function signIn(provider: "google" | "lovable") {
+  async function signIn(provider: "google") {
     setBusy(true);
     setError(null);
     // Return to the public sign-in page, which sends the signed-in user on to `next`.
@@ -34,7 +33,7 @@ export function SignInButtons({ next }: { next: string }) {
     }
   }
 
-  const shared = "h-11 w-full justify-center gap-[10px] px-3 text-sm font-medium";
+  const shared = "h-12 w-full justify-center rounded-xl gap-[10px] px-3 text-sm font-medium";
 
   return (
     <div className="flex flex-col gap-3">
@@ -47,16 +46,6 @@ export function SignInButtons({ next }: { next: string }) {
       >
         <GoogleLogo />
         Continue with Google
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={busy}
-        onClick={() => signIn("lovable")}
-        className={shared}
-      >
-        <LovableMark className="size-[18px]!" />
-        Continue with Lovable
       </Button>
       {error && (
         <p role="alert" className="text-sm text-destructive">
