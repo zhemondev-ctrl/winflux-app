@@ -77,7 +77,7 @@ export const Route = createFileRoute("/_authenticated/leads/$leadId")({
   component: LeadDetail,
   pendingComponent: () => <PageLoading label="Loading lead…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
+    <main className="page" role="alert">
       <h1 className="text-xl font-semibold text-foreground">This lead couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -128,7 +128,7 @@ function LeadDetail() {
     members.data?.find((member) => member.user_id === id)?.display_name ?? "a team member";
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 md:py-10">
+    <main className="page">
       <Details lead={lead.data} manager={membership.role === "manager"} />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <NextActionCard

@@ -1,7 +1,7 @@
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Phone } from "lucide-react";
+import { ChevronRight, Clock, Phone, PhoneCall, Users } from "lucide-react";
 import { useLang } from "@/components/lang";
 import { CallBriefButton } from "@/components/leads/call-brief";
 import { ReportButton } from "@/components/leads/call-report";
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/today")({
   component: Today,
   pendingComponent: () => <PageLoading label="Loading today…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
+    <main className="page" role="alert">
       <h1 className="text-xl font-semibold text-foreground">Today couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -84,29 +84,37 @@ function Today() {
   }));
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">
+    <main className="page">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 overflow-hidden rounded-3xl bg-ink p-5 text-ink-foreground shadow-lg shadow-ink/20 md:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-primary/35 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 left-1/4 size-40 rounded-full bg-spark/20 blur-3xl"
+        />
+        <div className="relative min-w-0">
+          <p className="text-sm text-ink-foreground/70">
             {now.toLocaleDateString(localeOf(lang), {
               weekday: "long",
               day: "numeric",
               month: "long",
             })}
           </p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight break-words text-foreground md:text-3xl">
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight break-words md:text-3xl">
             {t(greeting, { name: membership.displayName.split(" ").slice(-1)[0] ?? "" })}
           </h1>
         </div>
         <Link
           to="/profile"
           aria-label={t("nav.profile")}
-          className="shrink-0 rounded-full outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="relative shrink-0 rounded-full ring-2 ring-primary ring-offset-2 ring-offset-ink outline-hidden focus-visible:ring-spark"
         >
           <MemberAvatar
             name={membership.displayName}
             url={photo.data ?? null}
-            className="size-12"
+            className="size-14"
           />
         </Link>
       </div>
@@ -115,13 +123,19 @@ function Today() {
           <dl className="mt-4 grid grid-cols-3 gap-2">
             {(
               [
-                ["home.assigned", leads.data.length],
-                ["home.done", doneToday.data ?? 0],
-                ["home.pending", pendingCount(leads.data, now)],
+                ["home.assigned", leads.data.length, Users],
+                ["home.done", doneToday.data ?? 0, PhoneCall],
+                ["home.pending", pendingCount(leads.data, now), Clock],
               ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-border bg-card px-3 py-2.5">
-                <dd className="text-2xl font-semibold text-foreground tabular-nums">
+            ).map(([label, value, Icon]) => (
+              <div
+                key={label}
+                className="rounded-2xl border border-border bg-card px-3 py-3 shadow-xs md:px-4 md:py-4"
+              >
+                <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <dd className="mt-2 text-2xl font-semibold text-foreground tabular-nums md:text-3xl">
                   {formatNumber(lang, value)}
                 </dd>
                 <dt className="text-xs leading-snug text-muted-foreground">{t(label)}</dt>

@@ -27,7 +27,8 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   }),
   loaderDeps: ({ search }) => ({ authorizationId: search.authorization_id }),
   beforeLoad: async ({ search, location }) => {
-    if (!search.authorization_id) throw new Error("This connection link is missing its request ID.");
+    if (!search.authorization_id)
+      throw new Error("This connection link is missing its request ID.");
     const { data } = await supabase.auth.getSession();
     const next = location.pathname + location.searchStr;
     if (!data.session) throw redirect({ to: "/login", search: { next } });
@@ -148,7 +149,12 @@ function Consent() {
         <Button className="sm:flex-1" disabled={busy} onClick={() => decide(true)}>
           Approve
         </Button>
-        <Button variant="outline" className="sm:flex-1" disabled={busy} onClick={() => decide(false)}>
+        <Button
+          variant="outline"
+          className="sm:flex-1"
+          disabled={busy}
+          onClick={() => decide(false)}
+        >
           Cancel connection
         </Button>
       </div>

@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
   component: Profile,
   pendingComponent: () => <PageLoading label="Loading your profile…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
+    <main className="page" role="alert">
       <h1 className="text-xl font-semibold text-foreground">Your profile couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -89,7 +89,7 @@ function Profile() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-5 md:py-10">
+    <main className="page page-narrow">
       <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
         {t("profile.title")}
       </h1>

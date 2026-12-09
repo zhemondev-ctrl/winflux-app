@@ -97,12 +97,10 @@ export const Route = createFileRoute("/_authenticated/calls")({
   }),
   component: Calls,
   pendingComponent: () => (
-    <main className="mx-auto max-w-2xl px-4 py-6 text-sm text-muted-foreground sm:px-6 sm:py-12">
-      Loading calls…
-    </main>
+    <main className="page text-sm text-muted-foreground">Loading calls…</main>
   ),
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
+    <main className="page">
       <h1 className="text-xl font-semibold text-foreground">The call log couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -251,7 +249,7 @@ function Calls() {
     navigate({ to: ".", search: value ? { q: value } : {}, replace: true });
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 pb-36 pt-4 sm:px-6 sm:py-12">
+    <main className="page page-narrow pb-24! sm:pb-10!">
       <nav aria-label="Pages" className="-mx-2 flex gap-2 text-sm text-muted-foreground">
         <Link to="/team" className={NAV_LINK}>
           Team
@@ -268,6 +266,7 @@ function Calls() {
         </div>
         {/* Pinned within thumb reach on phones, in the heading row on wider screens. */}
         <Button
+          data-floating-action
           onClick={() => setAdding(true)}
           className={`fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 h-12 text-base shadow-lg sm:static sm:h-10 sm:shrink-0 sm:text-sm sm:shadow ${FOCUS}`}
         >

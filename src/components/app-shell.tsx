@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useLang } from "@/components/lang";
+import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/integrations/supabase/client";
 import { LANG_NAMES, type Lang } from "@/lib/i18n";
 
@@ -67,15 +68,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t("nav.skip")}
       </a>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-sidebar-border bg-sidebar p-4 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 md:flex">
         <Link
           to="/"
           className="flex items-center gap-2 px-2 text-lg font-semibold tracking-tight text-sidebar-foreground"
         >
-          <img src={markAsset.url} alt="" width={28} height={28} className="size-7 shrink-0" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink-foreground">
+            <img src={markAsset.url} alt="" width={24} height={24} className="size-6" />
+          </span>
           WinFlux
         </Link>
-        <p className="mt-1 px-2 text-xs leading-snug text-muted-foreground">
+        <p className="mt-2 px-2 text-xs leading-snug text-sidebar-foreground/60">
           Every Lead. Every Action. Every Opportunity.
         </p>
         <nav aria-label={t("nav.main")} className="mt-6 grid gap-1">
@@ -83,8 +86,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.to}
               to={item.to}
-              className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
-              activeProps={{ className: "bg-sidebar-accent font-medium", "aria-current": "page" }}
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/85 outline-hidden transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-primary"
+              activeProps={{
+                className:
+                  "bg-sidebar-primary! font-semibold text-sidebar-primary-foreground! shadow-md",
+                "aria-current": "page",
+              }}
             >
               <item.icon className="size-4 shrink-0" aria-hidden="true" />
               {t(item.label)}
@@ -96,8 +103,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.to}
               to={item.to}
-              className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
-              activeProps={{ className: "bg-sidebar-accent font-medium", "aria-current": "page" }}
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/85 outline-hidden transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-primary"
+              activeProps={{
+                className:
+                  "bg-sidebar-primary! font-semibold text-sidebar-primary-foreground! shadow-md",
+                "aria-current": "page",
+              }}
             >
               <item.icon className="size-4 shrink-0" aria-hidden="true" />
               {t(item.label)}
@@ -109,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={() => setLang(otherLang)}
           lang={otherLang}
           aria-label={`${t("nav.language")}: ${LANG_NAMES[otherLang]}`}
-          className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-sidebar-foreground/85 outline-hidden transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Languages className="size-4 shrink-0" aria-hidden="true" />
           {LANG_NAMES[otherLang]}
@@ -117,25 +128,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={signOut}
-          className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-sidebar-foreground/85 outline-hidden transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-primary"
         >
           <LogOut className="size-4 shrink-0" aria-hidden="true" />
           {t("nav.signOut")}
         </button>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-border bg-background pl-4 pr-1 md:hidden">
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground"
-        >
-          <img src={markAsset.url} alt="" width={28} height={28} className="size-7 shrink-0" />
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-ink pl-4 pr-1 text-ink-foreground shadow-md md:hidden">
+        <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink-foreground">
+            <img src={markAsset.url} alt="" width={24} height={24} className="size-6" />
+          </span>
           WinFlux
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={t("nav.menu")}
-            className="flex size-11 items-center justify-center rounded-md text-foreground outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex size-11 items-center justify-center rounded-xl text-ink-foreground outline-hidden hover:bg-ink-foreground/10 focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Menu className="size-5 shrink-0" aria-hidden="true" />
           </DropdownMenuTrigger>
@@ -161,16 +171,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         </DropdownMenu>
       </header>
 
-      <div id="app-content" className="pb-24 md:pb-0 md:pl-56">
-        <div className="px-4 pt-3">
+      <div
+        id="app-content"
+        className="flex min-h-[calc(100vh-3.5rem)] flex-col pb-24 has-[[data-floating-action]]:pb-40 sm:has-[[data-floating-action]]:pb-24 md:min-h-screen md:pb-0! md:pl-60"
+      >
+        <div className="mx-auto w-full max-w-5xl px-4 pt-3 md:px-8 md:pt-6">
           <BackButton label={t("nav.back")} fallback={backFallback(pathname)} />
         </div>
-        {children}
+        <div className="flex-1">{children}</div>
+        <SiteFooter className="px-4 py-6" />
       </div>
 
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_color-mix(in_oklab,var(--ink)_25%,transparent)] backdrop-blur-md md:hidden"
       >
         {PRIMARY.map((item) => (
           <Link

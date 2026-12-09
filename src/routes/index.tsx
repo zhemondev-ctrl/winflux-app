@@ -1,4 +1,7 @@
-import markAsset from "@/assets/winflux-mark.png.asset.json";
+import { ArrowRight } from "lucide-react";
+import { BrandPanel } from "@/components/brand-panel";
+import { MaskedEmail } from "@/components/masked-email";
+import { SiteFooter } from "@/components/site-footer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -45,37 +48,51 @@ function Index() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md">
-        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-          <img src={markAsset.url} alt="" width={40} height={40} className="size-10 shrink-0" />
-          WinFlux
-        </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground">
-          Every Lead. Every Action. Every Opportunity.
-        </h1>
-        <p className="mt-4 text-muted-foreground">
-          The sales execution and intelligence system of Winstone Properties Ltd. Every customer
-          contact ends with a next action, an owner and a deadline.
-        </p>
-        <div className="mt-8 flex min-h-9 flex-wrap items-center gap-3">
-          {account.isPending ? null : account.data ? (
-            <>
-              <span className="min-w-0 truncate text-sm text-foreground">
-                Signed in as {account.data}
-              </span>
-              <Button asChild>
-                <Link to="/today">Open WinFlux</Link>
-              </Button>
-              <Button variant="outline" onClick={handleSignOut}>
-                Sign out
-              </Button>
-            </>
-          ) : (
-            <Button asChild>
-              <Link to="/login">Sign in</Link>
-            </Button>
-          )}
+    <main className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <BrandPanel heading />
+      <div className="relative -mt-8 flex items-start justify-center px-4 pb-10 lg:mt-0 lg:items-center lg:py-10">
+        <div className="w-full max-w-md">
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-xl shadow-ink/10 sm:p-8">
+            <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+              Winstone Properties Ltd.
+            </p>
+            <p className="mt-3 text-lg leading-relaxed text-foreground">
+              The sales execution and intelligence system of Winstone Properties Ltd. Every customer
+              contact ends with a next action, an owner and a deadline.
+            </p>
+            <div className="mt-6 grid min-h-12 gap-3">
+              {account.isPending ? null : account.data ? (
+                <>
+                  <Button
+                    asChild
+                    className="h-12 rounded-xl text-base font-semibold shadow-md shadow-primary/25"
+                  >
+                    <Link to="/today">
+                      Open WinFlux
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                  <Button variant="outline" className="h-12 rounded-xl" onClick={handleSignOut}>
+                    Sign out
+                  </Button>
+                  <p className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-1.5 text-sm text-muted-foreground">
+                    Signed in as <MaskedEmail email={account.data} />
+                  </p>
+                </>
+              ) : (
+                <Button
+                  asChild
+                  className="h-12 rounded-xl text-base font-semibold shadow-md shadow-primary/25"
+                >
+                  <Link to="/login">
+                    Sign in
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          <SiteFooter className="mt-8" />
         </div>
       </div>
     </main>

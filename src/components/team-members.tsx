@@ -52,9 +52,7 @@ const messageOf = (error: unknown) =>
 export function TeamMembers({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const members = useQuery(orgMembersQuery());
-  const photos = useQuery(
-    teamAvatarsQuery((members.data ?? []).map((member) => member.user_id)),
-  );
+  const photos = useQuery(teamAvatarsQuery((members.data ?? []).map((member) => member.user_id)));
   const [adding, setAdding] = useState(false);
   const change = useServerFn(setMemberActive);
   const setActive = useMutation({

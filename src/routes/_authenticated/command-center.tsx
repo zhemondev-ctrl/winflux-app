@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/command-center")({
   component: CommandCenter,
   pendingComponent: () => <PageLoading label="Loading Command Center…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
+    <main className="page" role="alert">
       <h1 className="text-xl font-semibold text-foreground">
         The Command Center couldn't be loaded
       </h1>
@@ -124,7 +124,7 @@ function CommandCenter() {
               <li key={item.to}>
                 <Link
                   to={item.to}
-                  className="block rounded-xl border border-border bg-card p-4 outline-hidden hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="block rounded-2xl border border-border bg-card p-4 shadow-xs outline-hidden transition-colors hover:border-primary/60 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="block text-sm font-medium text-foreground">{item.label}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">{item.hint}</span>
@@ -173,7 +173,7 @@ function Count({
       <Link
         to={to}
         {...(search ? { search } : {})}
-        className="block rounded-xl border border-border bg-card p-4 outline-hidden hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className={`block rounded-2xl border bg-card p-4 shadow-xs outline-hidden transition-colors hover:border-primary/60 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 ${urgent && value > 0 ? "border-destructive/40" : "border-border"}`}
       >
         <span
           className={`block font-semibold tabular-nums ${small ? "text-2xl" : "text-3xl"} ${urgent ? "text-destructive" : "text-foreground"}`}

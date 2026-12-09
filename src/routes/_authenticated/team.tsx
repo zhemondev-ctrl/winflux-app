@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/team")({
   component: Team,
   pendingComponent: () => <main className="p-8 text-sm text-muted-foreground">Loading team…</main>,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16">
+    <main className="page">
       <h1 className="text-xl font-semibold text-foreground">The team couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -103,8 +103,8 @@ function Team() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">Team</h1>
+    <main className="page page-narrow">
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Team</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         People who sign in with one of these email addresses can see and add calls.
         {access.manager ? "" : " Only managers can change this list."}
@@ -146,7 +146,10 @@ function Team() {
         <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
           {emails.map((email) => (
             <li key={email} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
-              <MaskedEmail email={email} className="min-w-0 justify-self-start text-sm text-foreground" />
+              <MaskedEmail
+                email={email}
+                className="min-w-0 justify-self-start text-sm text-foreground"
+              />
               {access.manager ? (
                 <Button
                   variant="ghost"

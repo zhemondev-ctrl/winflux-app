@@ -2,7 +2,7 @@ import { MaskedEmail } from "@/components/masked-email";
 
 export function NotOnTeam({ email }: { email: string }) {
   return (
-    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
+    <main className="page page-narrow">
       <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
         You're not on the team yet
       </h1>

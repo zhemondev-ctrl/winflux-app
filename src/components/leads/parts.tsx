@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatWhen, isStage, STAGE_LABELS } from "@/lib/leads";
 import { nextActionLabel, nextActionStatus } from "@/lib/next-action";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ export function Page({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 md:py-10">
+    <main className="page">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
@@ -38,8 +39,9 @@ export function Page({
 
 export function PageLoading({ label }: { label: string }) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10" role="status" aria-live="polite">
-      <p className="text-sm text-muted-foreground">{label}</p>
+    <main className="page">
+      <Skeleton className="h-8 w-48 rounded-lg" />
+      <Loading label={label} />
     </main>
   );
 }
@@ -61,11 +63,15 @@ export function NoWorkspace() {
   );
 }
 
+// Placeholder rows while data arrives; the label is read out but not shown.
 export function Loading({ label }: { label: string }) {
   return (
-    <p role="status" aria-live="polite" className="mt-6 text-sm text-muted-foreground">
-      {label}
-    </p>
+    <div role="status" aria-live="polite" className="mt-6 grid gap-3">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-20 rounded-2xl" />
+      <Skeleton className="h-20 rounded-2xl" />
+      <Skeleton className="h-20 rounded-2xl opacity-60" />
+    </div>
   );
 }
 
@@ -83,9 +89,12 @@ export function LoadError({ what, onRetry }: { what: string; onRetry: () => void
 
 export function Empty({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center">
-      <p className="font-medium text-foreground">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
+    <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/60 px-6 py-10 text-center">
+      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <Inbox className="size-5" aria-hidden="true" />
+      </span>
+      <p className="mt-3 font-medium text-foreground">{title}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>
     </div>
   );
 }

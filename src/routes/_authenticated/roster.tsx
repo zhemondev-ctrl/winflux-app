@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/roster")({
   component: Roster,
   pendingComponent: () => <PageLoading label="Loading the team…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
+    <main className="page" role="alert">
       <h1 className="text-xl font-semibold text-foreground">The roster couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -85,7 +85,7 @@ function Roster() {
   const liveCall = callState(null, new Date(now));
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
+    <main className="page">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">

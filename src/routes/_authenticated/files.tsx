@@ -59,7 +59,7 @@ export const Route = createFileRoute("/_authenticated/files")({
   }),
   component: Files,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16">
+    <main className="page">
       <h1 className="text-xl font-semibold text-foreground">Your files couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -143,10 +143,12 @@ function Files() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+    <main className="page page-narrow">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Your files</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+            Your files
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Only you can see these. Up to 20 MB per file.
           </p>

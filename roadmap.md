@@ -47,3 +47,7 @@ Next (each needs a database change; the owner approved applying them)
 - [x] Show "Operator" instead of the manager label on the Command Center team list
 - [x] Call log: team-list email needs a confirmed account email and a provider-verified identity; checked with `db/test-call-access.sh` (throwaway database)
 - [x] 16e. Back button (owner's picture, 9 Dec; owner chose "everywhere, sign-in too"): a "← Back" button at the top of every signed-in page and on the sign-in page.
+
+- [x] 16f. Design audit: smarter, friendlier look on every page (home, sign-in, five modules and inner pages) — owner confirmed "Every page".
+- [x] 16g. Footer on every page: "© 2026 TrendFlux Digital. All Rights Reserved." / "Developed & Powered by Zahid Hasan Emon." (name links to https://trendflux.digital/founder). Phone-first restyle from home to all pages.
+- [ ] 16h. One page listing every after-call report, sortable/filterable for the operator (owner: only if not already available).

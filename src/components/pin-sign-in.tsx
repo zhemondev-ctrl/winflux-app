@@ -51,7 +51,9 @@ export function PinSignIn({ next }: { next: string }) {
           <h2 id="pin-sign-in-title" className="text-sm font-semibold text-foreground">
             Employee ID and PIN
           </h2>
-          <p className="text-xs text-muted-foreground">For team members with an ID from their manager.</p>
+          <p className="text-xs text-muted-foreground">
+            For team members with an ID from their manager.
+          </p>
         </div>
       </div>
       <form onSubmit={submit} className="grid gap-3">
@@ -87,7 +89,11 @@ export function PinSignIn({ next }: { next: string }) {
             {error}
           </p>
         ) : null}
-        <Button type="submit" className="h-12 rounded-xl text-base font-semibold shadow-md shadow-primary/25" disabled={busy}>
+        <Button
+          type="submit"
+          className="h-12 rounded-xl text-base font-semibold shadow-md shadow-primary/25"
+          disabled={busy}
+        >
           {busy ? "Logging in…" : "Log in"}
         </Button>
       </form>

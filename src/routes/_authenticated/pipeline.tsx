@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/pipeline")({
   component: Pipeline,
   pendingComponent: () => <PageLoading label="Loading the pipeline…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
+    <main className="page" role="alert">
       <h1 className="text-xl font-semibold text-foreground">The pipeline couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
