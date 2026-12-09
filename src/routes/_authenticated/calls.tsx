@@ -235,7 +235,7 @@ function Calls() {
     navigate({ to: ".", search: value ? { q: value } : {}, replace: true });
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 pb-28 pt-4 sm:px-6 sm:py-12">
+    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 pb-36 pt-4 sm:px-6 sm:py-12">
       <nav aria-label="Pages" className="-mx-2 flex gap-2 text-sm text-muted-foreground">
         <Link to="/" className={NAV_LINK}>
           ← Home
@@ -256,7 +256,7 @@ function Calls() {
         {/* Pinned within thumb reach on phones, in the heading row on wider screens. */}
         <Button
           onClick={() => setAdding(true)}
-          className={`fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 h-12 text-base shadow-lg sm:static sm:h-10 sm:shrink-0 sm:text-sm sm:shadow ${FOCUS}`}
+          className={`fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 h-12 text-base shadow-lg sm:static sm:h-10 sm:shrink-0 sm:text-sm sm:shadow ${FOCUS}`}
         >
           <Plus />
           Add call
