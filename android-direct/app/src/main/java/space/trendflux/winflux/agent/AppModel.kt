@@ -226,7 +226,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun noteDialled(leadId: String) { dialledLeadId = leadId }
+    fun noteDialled(leadId: String) {
+        if (phase == Phase.READY) dialledLeadId = leadId
+    }
+
+    fun dismissDialReview() { dialledLeadId = null }
+
+    // Opening the system dialler is only a navigation event. Never infer call connection.
+    fun openDialReview() {
+        val id = dialledLeadId ?: return
+        if (phase != Phase.READY || reporting) return
+        val current = openLead
+        if (openLeadId == id && current != null && detailSync is Sync.Done &&
+            !isClosedStage(current.stage) && !current.doNotContact) startReport()
+        else if (openLeadId != id) open(id)
+    }
 
     fun askBrief() {
         val leadId = openLeadId ?: return

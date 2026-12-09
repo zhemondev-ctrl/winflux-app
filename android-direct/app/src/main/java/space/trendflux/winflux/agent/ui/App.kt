@@ -259,6 +259,7 @@ private fun Shell(model: AppModel) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (model.callMark?.onCall == true && !model.reporting) CallBanner(model)
+            if (model.dialledLeadId != null && !model.reporting) PendingCallReviewBanner(model)
             Box(Modifier.weight(1f)) {
                 when {
                     model.reporting -> ReportScreen(model)
@@ -279,5 +280,26 @@ private fun CallBanner(model: AppModel) {
     Row(Modifier.fillMaxWidth().background(Emerald).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(tr("আপনি “কলে আছেন” হিসেবে চিহ্নিত", "You are marked as on a call"), color = Ink, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         TextButton(onClick = { model.markCall(false) }, enabled = !model.callBusy) { Text(tr("কল শেষ", "End call"), color = Ink, fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun PendingCallReviewBanner(model: AppModel) {
+    val pending = model.dialledLeadId ?: return
+    val current = model.openLead
+    val opened = model.openLeadId == pending
+    val eligible = opened && current != null && model.detailSync is space.trendflux.winflux.agent.Sync.Done &&
+        !current.doNotContact && !space.trendflux.winflux.agent.isClosedStage(current.stage)
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Text(tr("ডায়ালার খোলা হয়েছিল", "Dialler was opened"), fontWeight = FontWeight.SemiBold)
+            Text(tr("কল হয়েছে কি না নিশ্চিত নয়। কল শেষ হলে রিপোর্ট দিন।", "Call connection is unknown. Review after the call."), style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = model::openDialReview, enabled = !opened || eligible) {
+                    Text(if (eligible) tr("ইন্টারভিউ শুরু", "Start interview") else tr("লিড খুলুন", "Open lead"))
+                }
+                TextButton(onClick = model::dismissDialReview) { Text(tr("বাদ দিন", "Dismiss")) }
+            }
+        }
     }
 }

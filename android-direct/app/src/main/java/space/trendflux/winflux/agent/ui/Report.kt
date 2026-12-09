@@ -95,6 +95,9 @@ fun ReportScreen(model: AppModel) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(lead.name.ifBlank { lead.phone }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(tr("কী হলো, আর এরপর কী হবে।", "What happened, and what happens next."), color = Muted)
+        if (model.dialledLeadId == lead.id) {
+            Text(tr("ডায়ালার খোলা হয়েছে; সংযোগ ও কথোপকথনের ফল নিজে নিশ্চিত করুন।", "Dialler opened; confirm whether the call happened and its outcome yourself."), color = Muted, style = MaterialTheme.typography.bodySmall)
+        }
 
         if (draft.channel == Channel.CALL && !locked && !lead.doNotContact) {
             BusinessCallLogPanel(lead.id, lead.phone, draft.summary) { note ->
