@@ -41,7 +41,7 @@ use the editor.
 
 - Signed-in-only pages live under `src/routes/_authenticated/`; its `route.tsx` gate redirects to `/login?next=…` and provides `userId` in route context — no per-page auth checks.
 - Uploaded files go to the private `user-files` bucket under `<userId>/…` (policies key on that folder); rules live in `src/lib/user-files.ts`.
-- Copies of uploads to the owner's Google Drive and GitHub are sent server-side by `saveUploadCopies` (`src/lib/upload-copies.*`) through the connector gateway after the storage upload succeeds; a failed copy never fails the upload.
+- Uploads remain in private application storage. Do not automatically copy user files into a source repository, personal drive, or external connector. Any future export must be explicitly authorized, scoped to an approved organization-controlled destination, and audited.
 
 ## Installable app
 
