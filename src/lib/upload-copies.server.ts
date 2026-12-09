@@ -66,7 +66,7 @@ export async function copyToDrive(file: { name: string; content: Blob; uploadedB
 
 const GITHUB_GATEWAY = "https://connector-gateway.lovable.dev/github";
 // "owner/name" of the repository that receives uploads. Empty means GitHub copies are off.
-const GITHUB_UPLOADS_REPO: string = "";
+const GITHUB_UPLOADS_REPO: string = "zhemondev-ctrl/winflux-app";
 
 export function githubCopiesEnabled(): boolean {
   return /^[\w.-]+\/[\w.-]+$/.test(GITHUB_UPLOADS_REPO);
