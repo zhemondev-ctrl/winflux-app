@@ -1,9 +1,24 @@
 // Employee ID + PIN sign-in rules shared by pages and server functions. The database enforces
-// them (drizzle/migrations/0006_agent_identity.sql); this switch turns the feature off everywhere.
+// them (migrations 0006 and 0012); this switch turns the feature off everywhere.
 export const PIN_LOGIN_ENABLED = true;
 
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MINUTES = 15;
+// A PIN set by a manager must be replaced by the person's own within this long, or it stops working.
+export const STARTING_PIN_HOURS = 24;
+
+// What the database says about the signed-in session (`my_sign_in_state`). Anything but "ok" is
+// also enforced there: such a session can read and change nothing except its own PIN.
+export const SIGN_IN_STATES = ["ok", "pin_change_required", "pin_expired", "session_ended"] as const;
+export type SignInState = (typeof SIGN_IN_STATES)[number];
+export function signInState(value: unknown): SignInState {
+  return SIGN_IN_STATES.find((state) => state === value) ?? "ok";
+}
+export const SIGN_IN_NOTICE_KEY = "winflux.signInNotice";
+export const SIGN_IN_NOTICES: Record<Exclude<SignInState, "ok" | "pin_change_required">, string> = {
+  pin_expired: `Your starting PIN was not changed within ${STARTING_PIN_HOURS} hours, so it no longer works. Ask your manager for a new one.`,
+  session_ended: "Your PIN was reset, so you were signed out. Sign in with the new PIN from your manager.",
+};
 
 export function normalizeLoginId(text: string): string {
   return text.trim().toLowerCase();
@@ -25,6 +40,9 @@ export type PinCode =
   | "not_enabled"
   | "invalid"
   | "locked"
+  | "expired"
+  | "agent_only"
+  | "session_ended"
   | "manager_only"
   | "invalid_member"
   | "invalid_login_id"
@@ -37,6 +55,10 @@ export const PIN_MESSAGES: Record<PinCode, string> = {
   not_enabled: "Signing in with an ID and PIN is not turned on yet.",
   invalid: "The ID or PIN is not correct.",
   locked: `Too many wrong tries. This ID is locked for ${PIN_LOCK_MINUTES} minutes.`,
+  expired: SIGN_IN_NOTICES.pin_expired,
+  agent_only:
+    "Sign-in IDs can only be set for agents. Managers change their own PIN from their profile.",
+  session_ended: SIGN_IN_NOTICES.session_ended,
   manager_only: "Only a manager can set sign-in IDs.",
   invalid_member: "That person isn't an active member of your workspace.",
   invalid_login_id: "The ID is 4 to 12 letters or numbers.",
@@ -53,6 +75,8 @@ const DB_CODES: PinCode[] = [
   "weak_pin",
   "login_id_taken",
   "no_login_id",
+  "agent_only",
+  "session_ended",
 ];
 export function pinErrorCode(message: string | undefined): PinCode {
   return DB_CODES.find((code) => message?.includes(code)) ?? "failed";

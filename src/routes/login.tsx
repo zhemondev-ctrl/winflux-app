@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { PinSignIn } from "@/components/pin-sign-in";
 import { SignInButtons } from "@/components/sign-in-buttons";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
+import { SIGN_IN_NOTICE_KEY, SIGN_IN_NOTICES, signInState } from "@/lib/pin-login";
 
 export const Route = createFileRoute("/login")({
   // The session lives in the browser, so the signed-in check cannot run on the server.
@@ -29,6 +31,12 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const { next } = Route.useSearch();
+  // Why the person was just signed out (PIN reset or expired starting PIN), shown once.
+  const [notice] = useState(() => {
+    const state = signInState(window.sessionStorage.getItem(SIGN_IN_NOTICE_KEY));
+    window.sessionStorage.removeItem(SIGN_IN_NOTICE_KEY);
+    return state === "pin_expired" || state === "session_ended" ? state : null;
+  });
   const target = oauthReturnPath(next);
   const connecting = target.startsWith("/.lovable/oauth/consent");
 
@@ -41,6 +49,11 @@ function Login() {
             ? "Sign in to continue connecting your assistant to WinFlux."
             : "Sign in to WinFlux to continue."}
         </p>
+        {notice ? (
+          <p role="alert" className="mb-6 rounded-md bg-muted p-3 text-sm font-medium text-foreground">
+            {SIGN_IN_NOTICES[notice]}
+          </p>
+        ) : null}
         <SignInButtons next={target} />
         <PinSignIn next={target} />
       </div>

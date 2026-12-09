@@ -61,6 +61,7 @@ export type Database = {
           org_id: string
           pin_hash: string
           pin_set_at: string
+          sessions_after: string | null
           set_by: string
           user_id: string
         }
@@ -75,6 +76,7 @@ export type Database = {
           org_id: string
           pin_hash: string
           pin_set_at?: string
+          sessions_after?: string | null
           set_by: string
           user_id: string
         }
@@ -88,6 +90,7 @@ export type Database = {
           org_id?: string
           pin_hash?: string
           pin_set_at?: string
+          sessions_after?: string | null
           set_by?: string
           user_id?: string
         }
@@ -508,6 +511,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _session_started: { Args: Record<PropertyKey, never>; Returns: string }
       agent_login_change_pin: {
         Args: { p_current: string; p_new: string }
         Returns: string
@@ -612,6 +616,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["org_role"]
       }
+      my_sign_in_state: { Args: Record<PropertyKey, never>; Returns: string }
       normalize_phone: { Args: { p: string }; Returns: string }
       org_member_add: {
         Args: {
@@ -629,6 +634,10 @@ export type Database = {
       pin_login_verify: {
         Args: { p_login_id: string; p_pin: string }
         Returns: Json
+      }
+      session_is_restricted: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
     }
     Enums: {

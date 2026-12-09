@@ -14,10 +14,12 @@ const PROBLEM: Partial<Record<PinCode, MessageKey>> = {
   invalid: "profile.pinWrong",
   locked: "profile.pinLocked",
   weak_pin: "profile.pinWeak",
+  expired: "profile.pinExpired",
+  session_ended: "profile.pinSessionEnded",
 };
 
 // The signed-in person replaces their own PIN; the database checks the current one.
-export function ChangePin({ mustChange }: { mustChange: boolean }) {
+export function ChangePin({ mustChange, onDone }: { mustChange: boolean; onDone?: () => void }) {
   const { t } = useLang();
   const queryClient = useQueryClient();
   const change = useServerFn(changeMyPin);
@@ -40,6 +42,7 @@ export function ChangePin({ mustChange }: { mustChange: boolean }) {
       setNext("");
       toast.success(t("profile.pinSaved"));
       await queryClient.invalidateQueries({ queryKey: ["agent-logins"] });
+      onDone?.();
     } catch {
       setError(t("profile.pinFailed"));
     } finally {

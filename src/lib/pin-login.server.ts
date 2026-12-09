@@ -21,7 +21,11 @@ export async function signInWithPin(loginId: string, pin: string): Promise<PinSi
       ? checked.data
       : {};
   if (verdict["ok"] !== true)
-    return { ok: false, code: verdict["code"] === "locked" ? "locked" : "invalid" };
+    return {
+      ok: false,
+      code:
+        verdict["code"] === "locked" ? "locked" : verdict["code"] === "expired" ? "expired" : "invalid",
+    };
   const userId = verdict["user_id"];
   if (typeof userId !== "string") return failed("verify", "no user id");
 

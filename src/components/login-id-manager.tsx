@@ -14,19 +14,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatWhen } from "@/lib/leads";
 import { orgMembersQuery } from "@/lib/leads.queries";
-import { loginIdProblem, PIN_MESSAGES, pinProblem, randomPin } from "@/lib/pin-login";
+import {
+  loginIdProblem,
+  PIN_LOCK_MINUTES,
+  PIN_MESSAGES,
+  pinProblem,
+  randomPin,
+  STARTING_PIN_HOURS,
+} from "@/lib/pin-login";
 import { provisionAgentLogin } from "@/lib/pin-login.functions";
 import { agentLoginsQuery } from "@/lib/profile.queries";
 
 type Member = { user_id: string; display_name: string };
 
-// Command Center, managers only: give a team member a sign-in ID and starting PIN, or reset them.
-// The database refuses anyone who is not a manager of the member's workspace.
+// Command Center, managers only: give an agent a sign-in ID and starting PIN, or reset them.
+// The database refuses anyone who is not a manager of that agent's workspace, and any target who
+// is not an agent (managers, the owner, yourself).
 export function LoginIdManager() {
   const members = useQuery(orgMembersQuery());
   const logins = useQuery(agentLoginsQuery());
   const [editing, setEditing] = useState<Member | null>(null);
-  const active = (members.data ?? []).filter((member) => member.active);
+  const active = (members.data ?? []).filter((member) => member.active && member.role === "agent");
   const loginOf = (userId: string) => logins.data?.find((login) => login.user_id === userId);
 
   return (
@@ -35,9 +43,10 @@ export function LoginIdManager() {
         Employee sign-in IDs
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Each person signs in with a short ID and a 6-digit PIN. Five wrong PINs lock the ID for 15
-        minutes; setting a new PIN here unlocks it. The person must choose their own PIN at first
-        sign-in.
+        Each agent signs in with a short ID and a 6-digit PIN. Five wrong PINs lock the ID for{" "}
+        {PIN_LOCK_MINUTES} minutes; setting a new PIN here unlocks it and signs the agent out
+        everywhere. The starting PIN works for {STARTING_PIN_HOURS} hours and only lets the agent
+        choose their own PIN. IDs are for agents only.
       </p>
       {members.isPending || logins.isPending ? (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
@@ -136,8 +145,8 @@ function ProvisionForm({
       <DialogHeader>
         <DialogTitle>Sign-in ID for {member.display_name}</DialogTitle>
         <DialogDescription>
-          Note the PIN before saving: it is not shown again. The person must replace it with their
-          own at first sign-in.
+          Note the PIN before saving: it is not shown again. It works for {STARTING_PIN_HOURS} hours
+          and must be replaced with the agent's own at first sign-in.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-1.5">

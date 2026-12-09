@@ -118,9 +118,18 @@ const MESSAGES = {
   ],
   "profile.pinTitle": ["Change PIN", "পিন বদলান"],
   "profile.pinMust": [
-    "Your PIN was set by your manager. Choose your own PIN now.",
-    "আপনার পিন ম্যানেজার ঠিক করেছেন। এখনই নিজের পিন বেছে নিন।",
+    "Your PIN was set by your manager. Choose your own PIN now: the starting PIN stops working 24 hours after it was set.",
+    "আপনার পিন ম্যানেজার ঠিক করেছেন। এখনই নিজের পিন বেছে নিন: প্রাথমিক পিন সেট করার ২৪ ঘণ্টা পরে আর কাজ করবে না।",
   ],
+  "profile.pinExpired": [
+    "The starting PIN is more than 24 hours old and no longer works. Ask your manager for a new one.",
+    "প্রাথমিক পিনের ২৪ ঘণ্টা পার হয়ে গেছে, এটি আর কাজ করবে না। ম্যানেজারের কাছ থেকে নতুন পিন নিন।",
+  ],
+  "profile.pinSessionEnded": [
+    "Your PIN was reset. Sign out and sign in again with the new PIN.",
+    "আপনার পিন রিসেট করা হয়েছে। সাইন আউট করে নতুন পিন দিয়ে আবার সাইন ইন করুন।",
+  ],
+  "pinGate.title": ["Choose your own PIN to continue", "চালিয়ে যেতে নিজের পিন বেছে নিন"],
   "profile.pinCurrent": ["Current PIN", "বর্তমান পিন"],
   "profile.pinNew": ["New PIN (6 digits)", "নতুন পিন (৬ সংখ্যা)"],
   "profile.pinSave": ["Save new PIN", "নতুন পিন সংরক্ষণ করুন"],

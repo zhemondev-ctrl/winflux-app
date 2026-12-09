@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs drizzle/migrations/0006_agent_identity.sql against a throwaway local database (never a shared one) with
+# Runs the ID + PIN migrations (0006 and the hardening one, or the file given as $1) against a throwaway local database (never a shared one) with
 # minimal stand-ins for the tables and helpers it builds on, then checks the sign-in rules.
 set -euo pipefail
 # PostgreSQL refuses to run as root, so hand over to an unprivileged account when needed.
@@ -16,6 +16,16 @@ create role anon; create role authenticated; create role service_role;
 create schema auth; create schema extensions; create schema storage;
 grant usage on schema auth, extensions, storage, public to anon, authenticated, service_role;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('test.jwt', true), ''), '{}')::jsonb $$;
+create table auth.sessions (id uuid primary key, created_at timestamptz not null);
+grant select on auth.sessions to service_role;
+create type public.app_role as enum ('admin', 'user');
+create table public.user_roles (user_id uuid not null, role public.app_role not null);
+create table public.leads (id uuid primary key default gen_random_uuid(), org_id uuid, full_name text);
+create table public.lead_activities (id bigint generated always as identity primary key, lead_id uuid);
+create table public.lead_events (id bigint generated always as identity primary key, lead_id uuid);
+create table public.calls (id uuid primary key default gen_random_uuid(), phone_number text);
+create table public.staff_emails (email text primary key);
 create table storage.objects (bucket_id text, name text);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
@@ -32,9 +42,13 @@ insert into public.org_members (org_id, user_id, role, display_name, active) val
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000aa', 'manager', 'Manager A', true),
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a1', 'agent', 'Agent A1', true),
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a2', 'agent', 'Agent A2', true),
-  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000b1', 'agent', 'Agent B1', true);
+  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000b1', 'agent', 'Agent B1', true),
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000ab', 'manager', 'Manager A2', true),
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000ac', 'agent', 'Agent who is also the owner', true);
+insert into public.user_roles values ('a0000000-0000-4000-8000-0000000000ac', 'admin');
 SQL
 run -f "$DIR/../drizzle/migrations/0006_agent_identity.sql"
+run -f "${1:-$(ls "$DIR"/../drizzle/migrations/*_pin_agents_only_and_starting_pin_expiry.sql)}"
 
 run <<'SQL'
 \set mgr 'a0000000-0000-4000-8000-0000000000aa'
@@ -57,7 +71,8 @@ begin
 end $$;
 
 
--- Role-based access, as the signed-in roles.
+-- Role-based access, as the signed-in roles. Sessions here began after any reset unless a check says otherwise.
+set test.jwt = '{"iat": 4102444800}';
 set role authenticated;
 set test.uid = :'a1';
 select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a2id', '482915'), 'manager_only');
@@ -70,6 +85,9 @@ select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a1'
 select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a1', 'x', '482915'), 'invalid_login_id');
 select public.agent_login_provision(:'a1', 'A1ID', '482915');
 select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a1id', '482915'), 'login_id_taken');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'mgr', 'mgrid', '482915'), 'agent_only');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', 'a0000000-0000-4000-8000-0000000000ab', 'mgr2id', '482915'), 'agent_only');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', 'a0000000-0000-4000-8000-0000000000ac', 'ownerid', '482915'), 'agent_only');
 select t.is((select count(*)::text from public.agent_login_overview()), '1', 'manager sees the organization''s IDs');
 set test.uid = :'a2';
 select t.is((select count(*)::text from public.agent_login_overview()), '0', 'an agent does not see another agent''s ID');
@@ -130,5 +148,58 @@ set role authenticated; set test.uid = :'mgr';
 select t.is((select string_agg(name, ',') from storage.objects), :'a2' || '/profile/avatar', 'a teammate sees the photo but not other files');
 set test.uid = :'b1';
 select t.is((select count(*)::text from storage.objects), '0', 'another organization sees neither');
+-- Starting PIN: a held-back session, the 24-hour limit, and sessions ended by a reset.
+reset role; set role authenticated; set test.uid = :'mgr';
+select public.agent_login_provision(:'a2', 'a2id', '482915');
+set test.uid = :'a2';
+select t.is(public.my_sign_in_state(), 'pin_change_required', 'a starting PIN opens only the PIN change');
+select t.is(coalesce(public.my_org_id()::text, 'none'), 'none', 'a held-back session has no workspace');
+select t.is((select count(*)::text from public.call_signals), '0', 'a held-back session reads no rows');
+select t.is((select count(*)::text from storage.objects), '0', 'a held-back session reads no files, not even its own');
+select t.refused($q$select public.call_signal_report('idle')$q$, 'not_a_member');
+select t.refused(format('select public.agent_login_provision(%L, %L, %L)', :'a2', 'a2id', '735102'), 'not_a_member');
+reset role;
+select t.refused($q$insert into public.leads (full_name) values ('x')$q$, 'pin_change_required');
+select t.refused($q$update public.calls set phone_number = '1'$q$, 'pin_change_required');
+update public.agent_logins set pin_set_at = now() - interval '24 hours' + interval '1 minute' where login_id = 'a2id';
+set role service_role;
+select t.is(public.pin_login_verify('a2id', '482915') ->> 'must_change', 'true', 'a starting PIN younger than 24 hours signs in for the PIN change only');
+reset role;
+update public.agent_logins set pin_set_at = now() - interval '24 hours' where login_id = 'a2id';
+set role service_role;
+select t.is(public.pin_login_verify('a2id', '482915') ->> 'code', 'expired', 'a starting PIN is refused at exactly 24 hours');
+select t.is(public.pin_login_verify('a2id', '000001') ->> 'code', 'invalid', 'a wrong PIN on an expired ID says only that it is wrong');
+reset role; set role authenticated; set test.uid = :'a2';
+select t.is(public.agent_login_change_pin('482915', '735102'), 'expired', 'an expired starting PIN cannot be changed either');
+select t.is(public.my_sign_in_state(), 'pin_expired', 'the app is told the starting PIN expired');
+set test.uid = :'mgr';
+select public.agent_login_provision(:'a2', 'a2id', '590317');
+set test.uid = :'a2';
+select t.is(public.agent_login_change_pin('590317', '735102'), 'ok', 'after a reset the new starting PIN can be changed');
+select t.is(public.my_sign_in_state(), 'ok', 'with an own PIN the session is no longer held back');
+select t.is((public.my_org_id() is not null)::text, 'true', 'and the workspace is reachable again');
+reset role; set role service_role;
+select t.is(public.pin_login_verify('a2id', '590317') ->> 'code', 'invalid', 'the starting PIN stops working once an own PIN is set');
+select t.is(public.pin_login_verify('a2id', '735102') ->> 'must_change', 'false', 'the own PIN signs in normally');
+reset role; set role authenticated; set test.uid = :'mgr';
+select public.agent_login_provision(:'a2', 'a2id', '864209');
+set test.uid = :'a2'; set test.jwt = '{"iat": 1}';
+select t.is(public.my_sign_in_state(), 'session_ended', 'a reset ends sessions that began before it');
+select t.is(coalesce(public.my_org_id()::text, 'none'), 'none', 'an ended session has no workspace');
+select t.refused(format('select public.agent_login_change_pin(%L, %L)', '864209', '735103'), 'session_ended');
+set test.jwt = '{}';
+select t.is(public.my_sign_in_state(), 'session_ended', 'a session of unknown age is treated as ended');
+reset role;
+insert into auth.sessions values ('c0000000-0000-4000-8000-000000000001', now() + interval '1 minute'), ('c0000000-0000-4000-8000-000000000002', now() - interval '1 hour');
+set role authenticated; set test.jwt = '{"session_id": "c0000000-0000-4000-8000-000000000002", "iat": 4102444800}';
+select t.is(public.my_sign_in_state(), 'session_ended', 'an old session stays ended even with a freshly renewed token');
+set test.jwt = '{"session_id": "c0000000-0000-4000-8000-000000000001", "iat": 1}';
+select t.is(public.my_sign_in_state(), 'pin_change_required', 'a session begun after the reset gets the PIN change');
+set test.uid = :'mgr'; set test.jwt = '{}';
+select t.is((public.my_org_id() is not null)::text, 'true', 'a manager without a sign-in ID is never held back');
+reset role;
+select t.is((select count(*)::text from public.agent_login_events where kind = 'pin_expired'), '1', 'an expired sign-in is recorded');
+select t.is((select count(*)::text from public.agent_login_events e where to_jsonb(e)::text ~ '482915|590317|735102|864209'), '0', 'the history never holds a PIN');
+select t.is((select bool_and(pin_hash like '$2%')::text from public.agent_logins), 'true', 'every PIN is stored hashed');
 SQL
 echo "ALL CHECKS PASSED"

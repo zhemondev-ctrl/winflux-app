@@ -28,7 +28,7 @@ export const pinSignIn = createServerFn({ method: "POST" })
     return signInWithPin(normalizeLoginId(data.loginId), data.pin);
   });
 
-// A manager gives a member an ID and starting PIN, or resets them. The database checks the role.
+// A manager gives an agent an ID and starting PIN, or resets them. The database checks both roles.
 export const provisionAgentLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ userId: z.uuid(), loginId, pin: newPin }).parse(input))
@@ -54,5 +54,8 @@ export const changeMyPin = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false, code: pinErrorCode(error.message) };
     if (verdict === "ok") return { ok: true };
-    return { ok: false, code: verdict === "locked" ? "locked" : "invalid" };
+    return {
+      ok: false,
+      code: verdict === "locked" ? "locked" : verdict === "expired" ? "expired" : "invalid",
+    };
   });

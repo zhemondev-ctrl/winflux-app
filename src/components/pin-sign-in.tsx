@@ -31,7 +31,8 @@ export function PinSignIn({ next }: { next: string }) {
         refresh_token: result.refreshToken,
       });
       if (sessionError) return setError(PIN_MESSAGES.failed);
-      window.location.assign(result.mustChange ? "/profile" : next);
+      // A starting PIN opens only the PIN change, which the signed-in pages show before anything else.
+      window.location.assign(result.mustChange && next === "/" ? "/today" : next);
     } catch {
       setError(PIN_MESSAGES.failed);
     } finally {

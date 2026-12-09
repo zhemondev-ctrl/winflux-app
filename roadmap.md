@@ -24,7 +24,7 @@ Next (each needs a database change; the owner approved applying them)
 - [ ] 16. Team: Debbroto Chakroborty, Monisha Biswas, Saiful Islam Munna and Soniya are added as agents with photos; add/deactivate is in Command Center. Waiting on the owner: set each person's sign-in ID and PIN in Command Center; to confirm the AI-edited navy-blazer photos look right (originals are in Files, team-photos). A manager cannot yet set another member's photo from the app. `Winflux-Foundation-v0.8.0.zip` was uploaded without instructions and is not reviewed.
 - [ ] 16c. Deep security scan (9 Dec) findings, not fixed yet, owner to decide: call-log team access trusts an email that may be unverified (critical); recording links outliving removal (fixed 9 Dec: links now need team sign-in); playback and photo links (fixed 9 Dec: loaded under sign-in, no links); any signed-in user can check whether an account is an admin.
 - [ ] 16d. Colours now follow the logo (cream, deep teal, emerald). The logo image itself is not yet used in the app header or as the browser-tab icon.
-- [ ] 16b. Sign-in hardening from the 9 Dec review, if the owner agrees: managers cannot reset another manager's ID, starting PIN expires after 24 hours, longer locks after repeated lockouts, sign out other sessions on PIN reset, tighter table permissions.
+- [x] 16b. Sign-in hardening (9 Dec, owner's rules): sign-in IDs for agents only, starting PIN expires at 24 hours, a starting-PIN session can only change the PIN (enforced in the database), a reset ends earlier sessions. Not done, owner has not asked: longer locks after repeated lockouts.
 - [ ] 17. Redesign pass, screen by screen, in both languages: Leads, lead page, pipeline, Calls, Intelligence, Command Center, sign-in, home page (only the shell, Today, profile and roster are bilingual and redesigned so far).
 
 ## Waiting on someone or something else
@@ -46,3 +46,4 @@ Next (each needs a database change; the owner approved applying them)
 - [x] Owner's photo (white background, AI edit to confirm) and photos in the Command Center team list
 - [x] Show "Operator" instead of the manager label on the Command Center team list
 - [x] Call log: team-list email needs a confirmed account email and a provider-verified identity; checked with `db/test-call-access.sh` (throwaway database)
+- [ ] 16e. Back button (owner's picture, 9 Dec; owner chose "everywhere, sign-in too"): a "← Back" button at the top of every signed-in page and on the sign-in page.
