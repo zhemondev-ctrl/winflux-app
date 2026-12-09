@@ -1,17 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Internet only. No call log, phone state, contacts, microphone or location permission. -->
+    <!-- The only permission. No call log, phone state, contacts, microphone, location or storage:
+         calls are dialled by the agent in the phone's own dialler and dictation uses the phone's
+         own speech screen, each only when the agent taps for it. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <queries>
-        <intent><action android:name="android.intent.action.DIAL"/></intent>
-        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent>
-    </queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:dataExtractionRules="@xml/no_backup"
         android:icon="@drawable/ic_launcher"
-        android:label="WinFlux"
-        android:theme="@style/WinFlux"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"

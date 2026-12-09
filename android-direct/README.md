@@ -1,0 +1,52 @@
+# WinFlux — native Android app (in-house)
+
+Kotlin / Jetpack Compose / Material 3, Android 8.0+ (API 26). App id `space.trendflux.winflux.agent`.
+For company staff only; installed from the APK, never from a store.
+
+## What it does
+
+- Sign-in with Employee ID + PIN through the WinFlux server (`/api/public/mobile/pin-sign-in`,
+  the same check as the web sign-in page). The PIN is never stored; the session is kept encrypted
+  with a key in the phone's secure key store, renewed when it expires and forgotten on sign-out.
+- A starting PIN must be replaced before anything else; the database enforces that.
+- Today / Leads / Calls / Intelligence / Profile, Bengali first with an English switch.
+- Leads assigned to the signed-in agent, most urgent first; lead details and contact history.
+- Call opens the phone's own dialler (`ACTION_DIAL`). The app never learns whether a call happened.
+- After-call report with the same rules as the web app (`Rules.kt` mirrors `src/lib/call-report.ts`);
+  saved by the database function `lead_report_contact`, one report id per opened form.
+- "On a call" is only the agent's own tap (`call_signal_report`).
+- Dictation opens the phone's speech-to-text screen on a tap and puts editable text in the note.
+- AI guide before a call comes from the WinFlux server (`/api/public/mobile/call-brief`) under the
+  agent's session.
+- Every list says whether it is loading, current (and as of when) or could not be fetched.
+
+Permissions: internet only. No call log, phone state, contacts, microphone, location or storage.
+The app holds only the public key every WinFlux browser receives; all access is the signed-in
+person's own, decided by the database.
+
+## Not in this version
+
+- Offline queue for reports (a report needs a connection; what was typed stays on screen to resend).
+- Sign-in for the owner and Operators (they have no ID + PIN; they use the website).
+- Creating, assigning or reopening leads (web app).
+
+## Build
+
+JDK 17, Gradle 8.9+, Android SDK platform 35 and build-tools 35.0.0. From the repository root:
+
+    gradle -p android-direct :app:testDebugUnitTest :app:assembleDebug
+
+APK: `android-direct/app/build/outputs/apk/debug/app-debug.apk`. GitHub builds it on every push to `main`
+that touches `android-direct/` (`.github/workflows/android-native.yml`) and uploads the APK, its SHA-256
+and the signature report as the artifact **WinFlux-Android-Native**.
+
+Signing: set the GitHub secrets `WINFLUX_KEYSTORE_BASE64`, `WINFLUX_KEYSTORE_PASSWORD`,
+`WINFLUX_KEY_ALIAS` and `WINFLUX_KEY_PASSWORD` to sign every build with one company key, so a new
+build installs over the old one. Without them each build has a throwaway key and the previous app
+must be uninstalled first.
+
+## Tests
+
+`RulesTest` (report and sign-in rules) and `ApiTest` (requests, session renewal, refusals) run
+everywhere. `LiveCheck` runs the real client against a running WinFlux as one temporary test agent
+and is skipped unless `WINFLUX_LIVE_STATE` is set; never point it at a real person's ID.

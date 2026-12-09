@@ -85,3 +85,12 @@ SELECT org_id, id, created_by, 'created', phone_e164 FROM public.leads ORDER BY 
 INSERT INTO public.lead_events (org_id, lead_id, actor_id, kind, to_value)
 SELECT org_id, id, 'a0000000-0000-4000-8000-000000000001', 'assigned', assigned_to::text
 FROM public.leads WHERE assigned_to IS NOT NULL ORDER BY id;
+
+-- Sign-in IDs for the phone app's tests (invented people; PINs are throwaway) --------------------
+-- rima01 / 481516 and tanvir01 / 271828 (demo organization), testb1 / 314159 (Test Org B) are ready to use.
+-- testnew / 602214 still has its starting PIN, so it may only change that PIN.
+INSERT INTO public.agent_logins (user_id, org_id, login_id, pin_hash, must_change, set_by) VALUES
+  ('a0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-00000000000a', 'rima01',   extensions.crypt('481516', extensions.gen_salt('bf', 10)), false, 'a0000000-0000-4000-8000-000000000001'),
+  ('a0000000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-00000000000a', 'tanvir01', extensions.crypt('271828', extensions.gen_salt('bf', 10)), false, 'a0000000-0000-4000-8000-000000000001'),
+  ('c0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-00000000000c', 'testb1',   extensions.crypt('314159', extensions.gen_salt('bf', 10)), false, 'c0000000-0000-4000-8000-000000000001'),
+  ('b0000000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-00000000000b', 'testnew',  extensions.crypt('602214', extensions.gen_salt('bf', 10)), true,  'b0000000-0000-4000-8000-000000000001');

@@ -30,6 +30,7 @@ import { Route as AuthenticatedLeadsIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLeadsLeadIdRouteImport } from './routes/_authenticated/leads.$leadId'
 import { Route as ApiPublicMobileCallBriefRouteImport } from './routes/api/public/mobile/call-brief'
 import { Route as ApiPublicMobilePinSignInRouteImport } from './routes/api/public/mobile/pin-sign-in'
+import { Route as ApiPublicMobileV1SplatRouteImport } from './routes/api/public/mobile/v1/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -141,6 +142,11 @@ const ApiPublicMobilePinSignInRoute =
     path: '/api/public/mobile/pin-sign-in',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMobileV1SplatRoute = ApiPublicMobileV1SplatRouteImport.update({
+  id: '/api/public/mobile/v1/$',
+  path: '/api/public/mobile/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/leads/': typeof AuthenticatedLeadsIndexRoute
   '/api/public/mobile/call-brief': typeof ApiPublicMobileCallBriefRoute
   '/api/public/mobile/pin-sign-in': typeof ApiPublicMobilePinSignInRoute
+  '/api/public/mobile/v1/$': typeof ApiPublicMobileV1SplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/leads': typeof AuthenticatedLeadsIndexRoute
   '/api/public/mobile/call-brief': typeof ApiPublicMobileCallBriefRoute
   '/api/public/mobile/pin-sign-in': typeof ApiPublicMobilePinSignInRoute
+  '/api/public/mobile/v1/$': typeof ApiPublicMobileV1SplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/_authenticated/leads/': typeof AuthenticatedLeadsIndexRoute
   '/api/public/mobile/call-brief': typeof ApiPublicMobileCallBriefRoute
   '/api/public/mobile/pin-sign-in': typeof ApiPublicMobilePinSignInRoute
+  '/api/public/mobile/v1/$': typeof ApiPublicMobileV1SplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/leads/'
     | '/api/public/mobile/call-brief'
     | '/api/public/mobile/pin-sign-in'
+    | '/api/public/mobile/v1/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/api/public/mobile/call-brief'
     | '/api/public/mobile/pin-sign-in'
+    | '/api/public/mobile/v1/$'
   id:
     | '__root__'
     | '/'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/_authenticated/leads/'
     | '/api/public/mobile/call-brief'
     | '/api/public/mobile/pin-sign-in'
+    | '/api/public/mobile/v1/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -289,6 +301,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicMobileCallBriefRoute: typeof ApiPublicMobileCallBriefRoute
   ApiPublicMobilePinSignInRoute: typeof ApiPublicMobilePinSignInRoute
+  ApiPublicMobileV1SplatRoute: typeof ApiPublicMobileV1SplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -440,6 +453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMobilePinSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mobile/v1/$': {
+      id: '/api/public/mobile/v1/$'
+      path: '/api/public/mobile/v1/$'
+      fullPath: '/api/public/mobile/v1/$'
+      preLoaderRoute: typeof ApiPublicMobileV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -488,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicMobileCallBriefRoute: ApiPublicMobileCallBriefRoute,
   ApiPublicMobilePinSignInRoute: ApiPublicMobilePinSignInRoute,
+  ApiPublicMobileV1SplatRoute: ApiPublicMobileV1SplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

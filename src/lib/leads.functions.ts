@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isStage, leadErrorCode, leadErrors, LEAD_LIMITS, type LeadErrorCode } from "@/lib/leads";
-import { isReason, isResult, reportErrors } from "@/lib/call-report";
+import { contactReportInput } from "@/lib/lead-report";
 import { activityErrors, isChannel, isNextAction, isOutcome, SUMMARY_MAX } from "@/lib/next-action";
 
 // Every operation runs as the signed-in person. The database derives their organization and role
@@ -153,59 +153,10 @@ export const logLeadActivity = createServerFn({ method: "POST" })
 // `reportId` is made once per opened form, so a retry or double tap never saves a second report.
 export const reportLeadContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
-    z
-      .object({
-        leadId: z.uuid(),
-        reportId: z.uuid(),
-        channel: z.string().refine(isChannel, "invalid_channel"),
-        result: z.string().refine(isResult, "invalid_result"),
-        progressed: z.boolean(),
-        summary: z.string().max(SUMMARY_MAX + 20),
-        reason: z.string().refine((value) => value === "" || isReason(value), "invalid_reason"),
-        verified: z.boolean(),
-        stage,
-        nextAction: z
-          .string()
-          .refine((value) => value === "" || isNextAction(value), "invalid_action"),
-        nextDueAt: instant.nullable(),
-      })
-      .parse(input),
-  )
+  .inputValidator((input) => contactReportInput.parse(input))
   .handler(async ({ data, context }): Promise<Result<{ already: boolean }>> => {
-    const { channel, result, reason, stage: toStage, nextAction } = data;
-    if (!isChannel(channel) || !isResult(result) || !isStage(toStage))
-      return { ok: false, code: "invalid_activity" };
-    if (reason !== "" && !isReason(reason)) return { ok: false, code: "invalid_activity" };
-    if (nextAction !== "" && !isNextAction(nextAction))
-      return { ok: false, code: "invalid_activity" };
-    const errors = reportErrors(
-      { ...data, channel, result, reason, stage: toStage, nextAction },
-      new Date(),
-    );
-    if (errors.result) return { ok: false, code: "invalid_activity" };
-    if (errors.verified) return { ok: false, code: "wrong_number_unverified" };
-    if (errors.reason) return { ok: false, code: "reason_required" };
-    if (errors.summary)
-      return {
-        ok: false,
-        code: errors.summary === "noteRequired" ? "summary_required" : "invalid_activity",
-      };
-    if (errors.nextAction || errors.nextDueAt) return { ok: false, code: "next_action_required" };
-    const { data: saved, error } = await context.supabase.rpc("lead_report_contact", {
-      p_lead_id: data.leadId,
-      p_report_id: data.reportId,
-      p_channel: channel,
-      p_result: result,
-      p_progressed: data.progressed,
-      p_summary: data.summary,
-      p_reason: reason,
-      p_verified: data.verified,
-      p_stage: toStage,
-      p_next_action: nextAction,
-      ...(data.nextDueAt ? { p_next_due_at: data.nextDueAt } : {}),
-    });
-    return error ? refused("report", error) : { ok: true, already: saved === "already_saved" };
+    const { saveContactReport } = await import("@/lib/lead-report.server");
+    return saveContactReport(context.supabase, data);
   });
 
 // A manager lifts "do not contact"; the database refuses everyone else.

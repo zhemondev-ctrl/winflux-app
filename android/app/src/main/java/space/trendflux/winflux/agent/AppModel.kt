@@ -1,315 +1,106 @@
 package space.trendflux.winflux.agent
 
-import android.app.Application
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.time.Duration
 import java.time.Instant
-import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import space.trendflux.winflux.core.ApiResult
+import space.trendflux.winflux.core.HELD_BACK_CODES
+import space.trendflux.winflux.core.Me
+import space.trendflux.winflux.core.NetTransport
+import space.trendflux.winflux.core.WinfluxApi
 
-enum class Phase { STARTING, SIGNED_OUT, CHANGE_PIN, READY }
-
-// Why the sign-in screen is showing, when it is not simply the first visit.
-enum class Notice { PIN_EXPIRED, SESSION_ENDED, SIGNED_OUT }
-
-// What the screen knows about how fresh its data is. Nothing is shown as saved or current unless
-// the server said so.
-sealed interface Sync {
-    data object Idle : Sync
-    data object Loading : Sync
-    data class Done(val at: Instant) : Sync
-    data class Failed(val problem: Problem, val code: String = "") : Sync
+/** What a screen is showing: still loading, real data with the time it was fetched, or why not. */
+sealed interface Load<out T> {
+    data object Loading : Load<Nothing>
+    data class Ready<T>(val value: T, val at: Instant) : Load<T>
+    /** `code` is "offline" or the server's own refusal word. */
+    data class Failed(val code: String) : Load<Nothing>
 }
 
-sealed interface BriefState {
-    data object None : BriefState
-    data object Loading : BriefState
-    data class Ready(val brief: Brief) : BriefState
-    data class Failed(val problem: Problem, val code: String) : BriefState
+sealed interface Phase {
+    data object Checking : Phase
+    data class Unreachable(val code: String) : Phase
+    data class SignedOut(val notice: String? = null) : Phase
+    data object ChangePin : Phase
+    data class Working(val me: Me) : Phase
 }
 
-sealed interface SaveState {
-    data object Editing : SaveState
-    data object Sending : SaveState
-    data class Saved(val already: Boolean) : SaveState
-    data class Failed(val problem: Problem, val code: String) : SaveState
+class AppModel(context: Context, baseUrl: String) {
+    private val prefs = context.applicationContext.getSharedPreferences("winflux_prefs", Context.MODE_PRIVATE)
+    val server: String = baseUrl
+    val api = WinfluxApi(baseUrl, NetTransport(), SecureSessionStore(context))
+
+    var lang by mutableStateOf(if (prefs.getString("lang", "bn") == "en") Lang.EN else Lang.BN)
+        private set
+    var phase by mutableStateOf<Phase>(if (api.signedIn) Phase.Checking else Phase.SignedOut())
+        private set
+    /** Raised after anything is saved so open lists fetch fresh data. */
+    var dataVersion by mutableIntStateOf(0)
+        private set
+
+    fun switchLanguage() {
+        lang = if (lang == Lang.BN) Lang.EN else Lang.BN
+        prefs.edit().putString("lang", if (lang == Lang.EN) "en" else "bn").apply()
+    }
+
+    fun changed() { dataVersion++ }
+
+    suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }
+
+    /** Asks the server who this session is and what it may do; nothing is assumed from the phone. */
+    suspend fun check() {
+        phase = Phase.Checking
+        phase = when (val reply = io { api.me() }) {
+            is ApiResult.Ok -> when (reply.value.signInState) {
+                "ok" -> Phase.Working(reply.value)
+                "pin_change_required" -> Phase.ChangePin
+                else -> ended(reply.value.signInState)
+            }
+            ApiResult.SignedOut -> Phase.SignedOut()
+            ApiResult.Offline -> Phase.Unreachable("offline")
+            is ApiResult.Refused -> Phase.Unreachable(reply.code)
+        }
+    }
+
+    private suspend fun ended(code: String): Phase {
+        io { api.signOut() }
+        return Phase.SignedOut(code)
+    }
+
+    suspend fun signOut() {
+        io { api.signOut() }
+        phase = Phase.SignedOut()
+    }
+
+    /** Turns an answer into what a screen shows, and reacts when the session is over or held back. */
+    suspend fun <T> absorb(reply: ApiResult<T>): Load<T> = when (reply) {
+        is ApiResult.Ok -> Load.Ready(reply.value, Instant.now())
+        ApiResult.Offline -> Load.Failed("offline")
+        ApiResult.SignedOut -> { phase = Phase.SignedOut(); Load.Failed("signed_out") }
+        is ApiResult.Refused -> {
+            if (reply.code == "pin_change_required") phase = Phase.ChangePin
+            else if (reply.code in HELD_BACK_CODES) phase = ended(reply.code)
+            Load.Failed(reply.code)
+        }
+    }
 }
 
-class AppModel(app: Application) : AndroidViewModel(app) {
-    private val api = WinFluxApi(UrlTransport(), SecureSessionStore(app))
-    private val prefs = app.getSharedPreferences("winflux_prefs", Context.MODE_PRIVATE)
-
-    var bengali by mutableStateOf(prefs.getBoolean("bengali", true)); private set
-    var phase by mutableStateOf(Phase.STARTING); private set
-    var notice by mutableStateOf<Notice?>(null); private set
-    var member by mutableStateOf<Membership?>(null); private set
-    var memberKnown by mutableStateOf(false); private set
-
-    var leads by mutableStateOf<List<Lead>>(emptyList()); private set
-    var leadsSync by mutableStateOf<Sync>(Sync.Idle); private set
-    var recent by mutableStateOf<List<Contact>>(emptyList()); private set
-    var recentSync by mutableStateOf<Sync>(Sync.Idle); private set
-
-    var openLeadId by mutableStateOf<String?>(null); private set
-    var openLead by mutableStateOf<Lead?>(null); private set
-    var history by mutableStateOf<List<Contact>>(emptyList()); private set
-    var detailSync by mutableStateOf<Sync>(Sync.Idle); private set
-    var brief by mutableStateOf<BriefState>(BriefState.None); private set
-    // Set when the agent opened the dialler from a lead, only to remind them to report.
-    var dialledLeadId by mutableStateOf<String?>(null); private set
-
-    var reporting by mutableStateOf(false); private set
-    var draft by mutableStateOf(ReportDraft())
-    var save by mutableStateOf<SaveState>(SaveState.Editing); private set
-    private var reportId: UUID = UUID.randomUUID()
-
-    var callMark by mutableStateOf<CallMark?>(null); private set
-    var callBusy by mutableStateOf(false); private set
-    var callFailed by mutableStateOf<Problem?>(null); private set
-    private var callStartedAt: Instant? = null
-    private var heartbeat: Job? = null
-
-    init { start() }
-
-    fun chooseLanguage(useBengali: Boolean) {
-        bengali = useBengali
-        prefs.edit().putBoolean("bengali", useBengali).apply()
+/** Fetches when the screen opens, when `key` changes, after a save, and when `retry` is called. */
+@Composable
+fun <T> AppModel.load(key: Any?, fetch: () -> ApiResult<T>): Pair<Load<T>, () -> Unit> {
+    var state by remember(key) { mutableStateOf<Load<T>>(Load.Loading) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(key, attempt, dataVersion) {
+        if (state !is Load.Ready) state = Load.Loading
+        state = absorb(io(fetch))
     }
-
-    private fun <T> ask(call: () -> Reply<T>, then: (Reply<T>) -> Unit) {
-        viewModelScope.launch {
-            val reply = withContext(Dispatchers.IO) { call() }
-            if (reply is Reply.Fail && reply.problem == Problem.SIGNED_OUT) leave(Notice.SESSION_ENDED)
-            then(reply)
-        }
-    }
-
-    private fun start() {
-        if (api.session == null) { phase = Phase.SIGNED_OUT; return }
-        checkState()
-    }
-
-    // Asks the server what this session may do. A starting PIN allows nothing but changing it,
-    // and the database refuses everything else whatever this screen shows.
-    private fun checkState() {
-        ask({ api.signInState() }) { reply ->
-            when (reply) {
-                is Reply.Ok -> when (reply.value) {
-                    SignInState.OK -> { phase = Phase.READY; refresh() }
-                    SignInState.PIN_CHANGE_REQUIRED -> phase = Phase.CHANGE_PIN
-                    SignInState.PIN_EXPIRED -> leave(Notice.PIN_EXPIRED)
-                    SignInState.SESSION_ENDED -> leave(Notice.SESSION_ENDED)
-                }
-                is Reply.Fail -> if (reply.problem != Problem.SIGNED_OUT) {
-                    // Cannot reach the server: open the app and let each list show that it is offline.
-                    phase = Phase.READY
-                    refresh()
-                }
-            }
-        }
-    }
-
-    fun signIn(loginId: String, pin: String, done: (Reply<Boolean>) -> Unit) {
-        ask({ api.signIn(loginId, pin) }) { reply ->
-            if (reply is Reply.Ok) { notice = null; checkState() }
-            done(reply)
-        }
-    }
-
-    fun changePin(current: String, next: String, done: (Reply<Unit>) -> Unit) {
-        ask({ api.changePin(current, next) }) { reply ->
-            if (reply is Reply.Ok && phase == Phase.CHANGE_PIN) checkState()
-            if (reply is Reply.Fail && reply.code == "expired") leave(Notice.PIN_EXPIRED)
-            if (reply is Reply.Fail && reply.code == "session_ended") leave(Notice.SESSION_ENDED)
-            done(reply)
-        }
-    }
-
-    fun signOut() {
-        val wasOnCall = callMark?.onCall == true
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                if (wasOnCall) api.reportCall(false)
-                api.signOut()
-            }
-            leave(Notice.SIGNED_OUT)
-        }
-    }
-
-    // Forgets everything shown on screen along with the session.
-    private fun leave(why: Notice) {
-        if (phase == Phase.SIGNED_OUT) return
-        viewModelScope.launch(Dispatchers.IO) { api.signOut() }
-        heartbeat?.cancel()
-        member = null; memberKnown = false
-        leads = emptyList(); recent = emptyList(); history = emptyList()
-        leadsSync = Sync.Idle; recentSync = Sync.Idle; detailSync = Sync.Idle
-        openLeadId = null; openLead = null; brief = BriefState.None; dialledLeadId = null
-        reporting = false; draft = ReportDraft(); save = SaveState.Editing
-        callMark = null; callStartedAt = null; callFailed = null
-        notice = why
-        phase = Phase.SIGNED_OUT
-    }
-
-    fun refresh() {
-        if (phase != Phase.READY) return
-        ask({ api.membership() }) { if (it is Reply.Ok) { member = it.value; memberKnown = true } }
-        leadsSync = Sync.Loading
-        ask({ api.myLeads() }) { reply ->
-            leadsSync = when (reply) {
-                is Reply.Ok -> { leads = reply.value; Sync.Done(Instant.now()) }
-                is Reply.Fail -> Sync.Failed(reply.problem, reply.code)
-            }
-        }
-        recentSync = Sync.Loading
-        ask({ api.myContacts(Instant.now().minus(Duration.ofDays(7))) }) { reply ->
-            recentSync = when (reply) {
-                is Reply.Ok -> { recent = reply.value; Sync.Done(Instant.now()) }
-                is Reply.Fail -> Sync.Failed(reply.problem, reply.code)
-            }
-        }
-        ask({ api.myCallMark() }) { reply ->
-            if (reply is Reply.Ok) {
-                val mark = reply.value
-                val live = mark != null && mark.onCall && mark.reportedAt != null &&
-                    Duration.between(mark.reportedAt, Instant.now()).seconds in -60..CALL_SIGNAL_MAX_AGE_SECONDS
-                // An old mark nobody is keeping alive is not shown as a call in progress.
-                if (callStartedAt == null) callMark = if (live) mark else mark?.copy(onCall = false)
-            }
-        }
-        openLeadId?.let(::loadLead)
-    }
-
-    fun open(leadId: String) {
-        openLeadId = leadId
-        openLead = leads.firstOrNull { it.id == leadId }
-        history = emptyList()
-        brief = BriefState.None
-        loadLead(leadId)
-    }
-
-    fun closeLead() {
-        openLeadId = null; openLead = null; history = emptyList(); brief = BriefState.None
-        detailSync = Sync.Idle; reporting = false
-    }
-
-    private fun loadLead(leadId: String) {
-        detailSync = Sync.Loading
-        ask({ api.lead(leadId) }) { reply ->
-            if (openLeadId != leadId) return@ask
-            when (reply) {
-                is Reply.Fail -> detailSync = Sync.Failed(reply.problem, reply.code)
-                is Reply.Ok -> {
-                    val lead = reply.value
-                    if (lead == null) { openLead = null; detailSync = Sync.Failed(Problem.REFUSED, "lead_not_found") }
-                    else {
-                        openLead = lead
-                        ask({ api.contacts(leadId) }) { contacts ->
-                            if (openLeadId != leadId) return@ask
-                            detailSync = when (contacts) {
-                                is Reply.Ok -> { history = contacts.value; Sync.Done(Instant.now()) }
-                                is Reply.Fail -> Sync.Failed(contacts.problem, contacts.code)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    fun noteDialled(leadId: String) { dialledLeadId = leadId }
-
-    fun askBrief() {
-        val leadId = openLeadId ?: return
-        brief = BriefState.Loading
-        ask({ api.callBrief(leadId, bengali) }) { reply ->
-            if (openLeadId != leadId) return@ask
-            brief = when (reply) {
-                is Reply.Ok -> BriefState.Ready(reply.value)
-                is Reply.Fail -> BriefState.Failed(reply.problem, reply.code)
-            }
-        }
-    }
-
-    // One opened form makes one report id, so a retry or double tap never saves a second report.
-    fun startReport() {
-        val lead = openLead ?: return
-        reportId = UUID.randomUUID()
-        draft = ReportDraft(stage = if (isClosedStage(lead.stage)) "contacted" else lead.stage)
-        save = SaveState.Editing
-        reporting = true
-    }
-
-    fun cancelReport() {
-        if (save == SaveState.Sending) return
-        reporting = false
-        if (save is SaveState.Saved) refresh()
-        save = SaveState.Editing
-    }
-
-    fun sendReport() {
-        val lead = openLead ?: return
-        if (save == SaveState.Sending || save is SaveState.Saved) return
-        if (reportErrors(draft, Instant.now()).isNotEmpty()) return
-        // Only "connected" lets the agent move the stage; other results keep the lead where it is.
-        val toSend = if (draft.result == CallResult.CONNECTED) draft else draft.copy(stage = lead.stage)
-        val id = reportId
-        save = SaveState.Sending
-        ask({ api.report(lead.id, id, toSend) }) { reply ->
-            save = when (reply) {
-                is Reply.Ok -> {
-                    if (dialledLeadId == lead.id) dialledLeadId = null
-                    SaveState.Saved(reply.value)
-                }
-                is Reply.Fail -> SaveState.Failed(reply.problem, reply.code)
-            }
-        }
-    }
-
-    // The agent's own tap. Dialling a number never sets this.
-    fun markCall(onCall: Boolean) {
-        if (callBusy) return
-        callBusy = true
-        callFailed = null
-        ask({ api.reportCall(onCall) }) { reply ->
-            callBusy = false
-            when (reply) {
-                is Reply.Fail -> callFailed = reply.problem
-                is Reply.Ok -> {
-                    callMark = CallMark(onCall, Instant.now())
-                    heartbeat?.cancel()
-                    if (onCall) {
-                        callStartedAt = Instant.now()
-                        heartbeat = viewModelScope.launch { keepCallAlive() }
-                    } else callStartedAt = null
-                }
-            }
-        }
-    }
-
-    // Repeats the mark while the app is running so the roster keeps showing it; stops by itself
-    // after an hour in case the agent forgot to end it.
-    private suspend fun keepCallAlive() {
-        while (true) {
-            delay(CALL_HEARTBEAT_MS)
-            val started = callStartedAt ?: return
-            if (Duration.between(started, Instant.now()).toMinutes() >= CALL_MAX_MINUTES) {
-                withContext(Dispatchers.IO) { api.reportCall(false) }
-                callMark = CallMark(false, Instant.now())
-                callStartedAt = null
-                return
-            }
-            val reply = withContext(Dispatchers.IO) { api.reportCall(true) }
-            if (reply is Reply.Ok) callMark = CallMark(true, Instant.now())
-        }
-    }
+    return state to { attempt++ }
 }
