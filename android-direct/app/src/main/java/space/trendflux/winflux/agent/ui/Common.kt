@@ -1,5 +1,7 @@
 package space.trendflux.winflux.agent.ui
 
+import space.trendflux.winflux.agent.canContactLead
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -176,7 +178,7 @@ fun LeadRow(lead: Lead, onOpen: () -> Unit, onCall: (() -> Unit)? = null) {
                     if (lead.doNotContact) Pill(tr("যোগাযোগ নিষেধ", "Do not contact"), Danger, Color.White)
                 }
             }
-            if (onCall != null && !lead.doNotContact) {
+            if (onCall != null && canContactLead(lead.stage, lead.doNotContact)) {
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = onCall, shape = CircleShape, contentPadding = PaddingValues(0.dp),

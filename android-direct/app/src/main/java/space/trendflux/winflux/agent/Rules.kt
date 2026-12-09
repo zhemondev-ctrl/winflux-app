@@ -31,6 +31,10 @@ enum class NextStep(val wire: String) {
 val STAGES = listOf("new", "contacted", "qualified", "proposal", "won", "lost")
 fun isClosedStage(stage: String) = stage == "won" || stage == "lost"
 
+// Never offer a dialler or a new contact report for a closed or do-not-contact lead.
+fun canContactLead(stage: String, doNotContact: Boolean): Boolean =
+    !isClosedStage(stage) && !doNotContact
+
 const val NEXT_ACTION_MAX_DAYS = 14L
 const val ESCALATE_AFTER_HOURS = 24L
 const val SUMMARY_MAX = 2000
