@@ -28,6 +28,8 @@ import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authentica
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedLeadsIndexRouteImport } from './routes/_authenticated/leads.index'
 import { Route as AuthenticatedLeadsLeadIdRouteImport } from './routes/_authenticated/leads.$leadId'
+import { Route as ApiPublicMobileCallBriefRouteImport } from './routes/api/public/mobile/call-brief'
+import { Route as ApiPublicMobilePinSignInRouteImport } from './routes/api/public/mobile/pin-sign-in'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -127,6 +129,18 @@ const AuthenticatedLeadsLeadIdRoute =
     path: '/leads/$leadId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicMobileCallBriefRoute =
+  ApiPublicMobileCallBriefRouteImport.update({
+    id: '/api/public/mobile/call-brief',
+    path: '/api/public/mobile/call-brief',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMobilePinSignInRoute =
+  ApiPublicMobilePinSignInRouteImport.update({
+    id: '/api/public/mobile/pin-sign-in',
+    path: '/api/public/mobile/pin-sign-in',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -147,6 +161,8 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/leads/$leadId': typeof AuthenticatedLeadsLeadIdRoute
   '/leads/': typeof AuthenticatedLeadsIndexRoute
+  '/api/public/mobile/call-brief': typeof ApiPublicMobileCallBriefRoute
+  '/api/public/mobile/pin-sign-in': typeof ApiPublicMobilePinSignInRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -167,6 +183,8 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/leads/$leadId': typeof AuthenticatedLeadsLeadIdRoute
   '/leads': typeof AuthenticatedLeadsIndexRoute
+  '/api/public/mobile/call-brief': typeof ApiPublicMobileCallBriefRoute
+  '/api/public/mobile/pin-sign-in': typeof ApiPublicMobilePinSignInRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -189,6 +207,8 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/leads/$leadId': typeof AuthenticatedLeadsLeadIdRoute
   '/_authenticated/leads/': typeof AuthenticatedLeadsIndexRoute
+  '/api/public/mobile/call-brief': typeof ApiPublicMobileCallBriefRoute
+  '/api/public/mobile/pin-sign-in': typeof ApiPublicMobilePinSignInRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -211,6 +231,8 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/leads/$leadId'
     | '/leads/'
+    | '/api/public/mobile/call-brief'
+    | '/api/public/mobile/pin-sign-in'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -231,6 +253,8 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/leads/$leadId'
     | '/leads'
+    | '/api/public/mobile/call-brief'
+    | '/api/public/mobile/pin-sign-in'
   id:
     | '__root__'
     | '/'
@@ -252,6 +276,8 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/_authenticated/leads/$leadId'
     | '/_authenticated/leads/'
+    | '/api/public/mobile/call-brief'
+    | '/api/public/mobile/pin-sign-in'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,6 +287,8 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicMobileCallBriefRoute: typeof ApiPublicMobileCallBriefRoute
+  ApiPublicMobilePinSignInRoute: typeof ApiPublicMobilePinSignInRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -398,6 +426,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLeadsLeadIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/mobile/call-brief': {
+      id: '/api/public/mobile/call-brief'
+      path: '/api/public/mobile/call-brief'
+      fullPath: '/api/public/mobile/call-brief'
+      preLoaderRoute: typeof ApiPublicMobileCallBriefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/pin-sign-in': {
+      id: '/api/public/mobile/pin-sign-in'
+      path: '/api/public/mobile/pin-sign-in'
+      fullPath: '/api/public/mobile/pin-sign-in'
+      preLoaderRoute: typeof ApiPublicMobilePinSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -444,6 +486,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicMobileCallBriefRoute: ApiPublicMobileCallBriefRoute,
+  ApiPublicMobilePinSignInRoute: ApiPublicMobilePinSignInRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

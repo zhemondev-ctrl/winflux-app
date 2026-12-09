@@ -1,19 +1,52 @@
-# DakJog — Android foundation (development only)
+# WinFlux — native Android app (in-house)
 
-New native Android client for the **winflux-app** repository, independent of the legacy Winstone Connect app. Package com.trendflux.dakjog is provisional; debug uses a separate package. Kotlin / Compose / Material 3, Android API 26+.
+Kotlin / Jetpack Compose / Material 3, Android 8.0+ (API 26). App id `space.trendflux.winflux.agent`.
+For company staff only; installed from the APK, never from a store.
+
+## What it does
+
+- Sign-in with Employee ID + PIN through the WinFlux server (`/api/public/mobile/pin-sign-in`,
+  the same check as the web sign-in page). The PIN is never stored; the session is kept encrypted
+  with a key in the phone's secure key store, renewed when it expires and forgotten on sign-out.
+- A starting PIN must be replaced before anything else; the database enforces that.
+- Today / Leads / Calls / Intelligence / Profile, Bengali first with an English switch.
+- Leads assigned to the signed-in agent, most urgent first; lead details and contact history.
+- Call opens the phone's own dialler (`ACTION_DIAL`). The app never learns whether a call happened.
+- After-call report with the same rules as the web app (`Rules.kt` mirrors `src/lib/call-report.ts`);
+  saved by the database function `lead_report_contact`, one report id per opened form.
+- "On a call" is only the agent's own tap (`call_signal_report`).
+- Dictation opens the phone's speech-to-text screen on a tap and puts editable text in the note.
+- AI guide before a call comes from the WinFlux server (`/api/public/mobile/call-brief`) under the
+  agent's session.
+- Every list says whether it is loading, current (and as of when) or could not be fetched.
+
+Permissions: internet only. No call log, phone state, contacts, microphone, location or storage.
+The app holds only the public key every WinFlux browser receives; all access is the signed-in
+person's own, decided by the database.
+
+## Not in this version
+
+- Offline queue for reports (a report needs a connection; what was typed stays on screen to resend).
+- Sign-in for the owner and Operators (they have no ID + PIN; they use the website).
+- Creating, assigning or reopening leads (web app).
 
 ## Build
 
-JDK 17, Gradle 8.9, Android SDK 35 (install via Android Studio). From android/:
+JDK 17, Gradle 8.9+, Android SDK platform 35 and build-tools 35.0.0. From the repository root:
 
-    gradle :app:testDebugUnitTest :app:assembleDebug
+    gradle -p android :app:testDebugUnitTest :app:assembleDebug
 
-A Gradle wrapper is not committed yet. Debug APK output: app/build/outputs/apk/debug/app-debug.apk. No release signing configuration is included. Never use this debug app as a production release.
+APK: `android/app/build/outputs/apk/debug/app-debug.apk`. GitHub builds it on every push to `main`
+that touches `android/` (`.github/workflows/android-native.yml`) and uploads the APK, its SHA-256
+and the signature report as the artifact **WinFlux-Android-Native**.
 
-## Implemented
+Signing: set the GitHub secrets `WINFLUX_KEYSTORE_BASE64`, `WINFLUX_KEYSTORE_PASSWORD`,
+`WINFLUX_KEY_ALIAS` and `WINFLUX_KEY_PASSWORD` to sign every build with one company key, so a new
+build installs over the old one. Without them each build has a throwaway key and the previous app
+must be uninstalled first.
 
-Five-tab Bangla-first training/demo UI, sample lead briefing, guided quick reporting, consent and classification validation and unit test sources. Demo data only; practice counter is UI state, not durable storage or synced reports. No real calling, auth, network access, background collection, or customer data.
+## Tests
 
-## Integration gates
-
-Use the existing Lovable-owned backend, not the legacy CRM. Read AGENTS.md. Do not modify generated files, migrations or Drizzle by hand. See docs/android-integration-contract.md. API endpoints, user-session exchange, Room outbox, server-side validation, AI gateway and native dialer launch need follow-up implementation and staging verification. Never embed service role keys or request personal call history. Do not publish without approval.
+`RulesTest` (report and sign-in rules) and `ApiTest` (requests, session renewal, refusals) run
+everywhere. `LiveCheck` runs the real client against a running WinFlux as one temporary test agent
+and is skipped unless `WINFLUX_LIVE_STATE` is set; never point it at a real person's ID.

@@ -1,4 +1,8 @@
-# Native Android integration — proposal, not deployed
+# Native Android integration
+
+> Status (9 Dec 2026): the first working slice is implemented in `android/` — see `android/README.md` for what it does and what is left. The text below is the original proposal; its outcome names were replaced by the web app's own (`src/lib/call-report.ts`), which the app now uses unchanged.
+
+## Original proposal
 
 Android is a second client of the new WinFlux/DakJog system. The GitHub main branch currently has src/lib/next-action.ts, with call/message/meeting/site_visit channels and spoke/no_answer outcomes; it requires a valid next action and due date for open leads. The Android practice enum is deliberately richer, **not wire-compatible yet**. Never silently map phone_off, busy, wrong_number, or callback to no_answer or a lead stage.
 
