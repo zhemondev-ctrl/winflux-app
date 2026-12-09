@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { PhoneCall, RefreshCw } from "lucide-react";
 import { useLang } from "@/components/lang";
 import { NoWorkspace, PageLoading } from "@/components/leads/parts";
 import { MemberAvatar } from "@/components/member-avatar";
@@ -15,7 +15,7 @@ import {
   type CallState,
   type Freshness,
 } from "@/lib/profile";
-import { rosterActivityQuery, teamAvatarsQuery } from "@/lib/profile.queries";
+import { callSignalsQuery, rosterActivityQuery, teamAvatarsQuery } from "@/lib/profile.queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/roster")({
@@ -68,6 +68,8 @@ function Roster() {
   const enabled = membership !== null;
   const members = useQuery({ ...orgMembersQuery(), enabled });
   const activity = useQuery({ ...rosterActivityQuery(), enabled });
+  // Only a signal from the person's own device counts; none, or an old one, reads as unknown.
+  const signals = useQuery({ ...callSignalsQuery(), enabled });
   const photos = useQuery(
     teamAvatarsQuery(enabled ? (members.data ?? []).map((member) => member.user_id) : []),
   );
@@ -81,8 +83,6 @@ function Roster() {
   const time = (at: number) =>
     new Date(at).toLocaleTimeString(localeOf(lang), { hour: "numeric", minute: "2-digit" });
   const stale = activity.dataUpdatedAt > 0 && listIsStale(activity.dataUpdatedAt, now);
-  // No phone or device reports call status to WinFlux yet, so there is no signal for anyone.
-  const liveCall = callState(null, new Date(now));
 
   return (
     <main className="page">
@@ -186,7 +186,23 @@ function Roster() {
                       </span>
                     </span>
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">{t(CALL_LABEL[liveCall])}</p>
+                  {(() => {
+                    const live = callState(signals.data?.[member.user_id] ?? null, new Date(now));
+                    return (
+                      <p
+                        className={
+                          live === "on_call"
+                            ? "mt-1 inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground"
+                            : "mt-1 text-xs text-muted-foreground"
+                        }
+                      >
+                        {live === "on_call" ? (
+                          <PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
+                        ) : null}
+                        {t(CALL_LABEL[live])}
+                      </p>
+                    );
+                  })()}
                 </div>
               </li>
             );

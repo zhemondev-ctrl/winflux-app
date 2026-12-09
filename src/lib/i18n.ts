@@ -175,8 +175,8 @@ const MESSAGES = {
   "roster.callOn": ["On a call", "কলে আছেন"],
   "roster.callIdle": ["Not on a call", "কলে নেই"],
   "roster.callNote": [
-    "No phone is connected to WinFlux, so nobody's live call status is known. It is never guessed from tapping a number, and personal calls and location are not tracked.",
-    "WinFlux-এর সাথে কোনো ফোন যুক্ত নেই, তাই কেউ এখন কলে আছেন কি না জানা নেই। নম্বরে চাপ দেওয়া থেকে এটি অনুমান করা হয় না, এবং ব্যক্তিগত কল বা অবস্থান ট্র্যাক করা হয় না।",
+    'A person\'s live call status is shown only when their own phone reports it to WinFlux; otherwise it reads "unknown". It is never guessed from tapping a number, and personal calls and location are not tracked.',
+    'কেউ কলে আছেন কি না তখনই দেখানো হয়, যখন তাঁর নিজের ফোন WinFlux-কে তা জানায়; না হলে "জানা নেই" দেখায়। নম্বরে চাপ দেওয়া থেকে এটি অনুমান করা হয় না, এবং ব্যক্তিগত কল বা অবস্থান ট্র্যাক করা হয় না।',
   ],
   "roster.partial": [
     "You only see work recorded on leads assigned to you, so teammates' times may be incomplete.",
@@ -191,6 +191,18 @@ const MESSAGES = {
   "home.assigned": ["Assigned", "আপনার লিড"],
   "home.done": ["Contacts today", "আজ যোগাযোগ"],
   "home.pending": ["Pending", "বাকি"],
+  "call.title": ["On a call with a client?", "ক্লায়েন্টের সাথে কলে আছেন?"],
+  "call.hint": [
+    "Tap Start when the call begins and End when it finishes, so your operator sees it live.",
+    "কল শুরু হলে শুরু চাপুন, শেষ হলে শেষ চাপুন — অপারেটর তখন তা সরাসরি দেখতে পাবেন।",
+  ],
+  "call.start": ["Start call", "কল শুরু"],
+  "call.end": ["End call", "কল শেষ"],
+  "call.onNow": ["You are marked as on a call", "আপনাকে কলে আছেন দেখানো হচ্ছে"],
+  "call.failed": [
+    "That didn't save. Check your connection and try again.",
+    "সংরক্ষণ হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+  ],
   "home.nextBest": ["Next best action", "এখন যা করবেন"],
   "home.history": ["View history", "ইতিহাস দেখুন"],
   "home.callNow": ["Call customer", "কল করুন"],

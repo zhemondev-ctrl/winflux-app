@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   avatarPath,
   avatarProblem,
+  CALL_HEARTBEAT_MS,
+  CALL_SIGNAL_MAX_AGE_SECONDS,
   callState,
+  heartbeatAllowed,
   initials,
   listIsStale,
   workFreshness,
@@ -49,5 +52,14 @@ describe("live call status", () => {
     expect(callState({ state: "on_call", reportedAt: ago(1) }, now)).toBe("on_call");
     expect(callState({ state: "on_call", reportedAt: ago(2) }, now)).toBe("unknown");
     expect(callState({ state: "idle", reportedAt: "not a time" }, now)).toBe("unknown");
+  });
+
+  it("repeats an on-call signal well inside its 90 seconds, and gives up after 60 minutes", () => {
+    expect(CALL_HEARTBEAT_MS).toBeLessThan(CALL_SIGNAL_MAX_AGE_SECONDS * 1000);
+    const start = 1_800_000_000_000;
+    expect(heartbeatAllowed(start, start + 59 * 60_000)).toBe(true);
+    expect(heartbeatAllowed(start, start + 60 * 60_000)).toBe(false);
+    expect(heartbeatAllowed(0, start)).toBe(false);
+    expect(heartbeatAllowed(Number.NaN, start)).toBe(false);
   });
 });

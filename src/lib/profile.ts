@@ -40,6 +40,13 @@ export function workFreshness(at: string | null, now: Date): Freshness {
 // A live call status is only ever taken from a signal sent by the person's own signed-in device,
 // stamped by the server. Without one, or once it is older than this, the status is unknown.
 export const CALL_SIGNAL_MAX_AGE_SECONDS = 90;
+// While a call is on, the person's open app repeats the signal this often (well inside the limit above).
+export const CALL_HEARTBEAT_MS = 45_000;
+// A call nobody ended is no longer repeated after this long, so it stops showing as "on a call".
+export const CALL_MAX_MINUTES = 60;
+export function heartbeatAllowed(startedAt: number, now: number): boolean {
+  return Number.isFinite(startedAt) && startedAt > 0 && now - startedAt < CALL_MAX_MINUTES * 60_000;
+}
 export type CallSignal = { state: "on_call" | "idle"; reportedAt: string };
 export type CallState = "on_call" | "idle" | "unknown";
 

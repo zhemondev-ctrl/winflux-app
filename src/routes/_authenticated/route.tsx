@@ -25,13 +25,13 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function SignedIn() {
-  const { pinChangeRequired } = Route.useRouteContext();
+  const { pinChangeRequired, userId } = Route.useRouteContext();
   return (
     <LangProvider>
       {pinChangeRequired ? (
         <PinChangeOnly />
       ) : (
-        <AppShell>
+        <AppShell userId={userId}>
           <Outlet />
         </AppShell>
       )}

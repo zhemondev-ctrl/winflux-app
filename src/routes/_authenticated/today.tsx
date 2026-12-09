@@ -2,6 +2,7 @@ import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-route
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Clock, Phone, PhoneCall, Users } from "lucide-react";
+import { CallSwitch } from "@/components/call-switch";
 import { useLang } from "@/components/lang";
 import { CallBriefButton } from "@/components/leads/call-brief";
 import { ReportButton } from "@/components/leads/call-report";
@@ -142,6 +143,7 @@ function Today() {
               </div>
             ))}
           </dl>
+          <CallSwitch userId={userId} />
           {best ? (
             <section
               aria-labelledby="next-best-title"

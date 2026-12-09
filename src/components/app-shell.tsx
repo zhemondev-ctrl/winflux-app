@@ -24,6 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CallHeartbeat } from "@/components/call-switch";
 import { useLang } from "@/components/lang";
 import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,7 +47,7 @@ const MORE = [
 ] as const;
 
 // Navigation around every signed-in page: a bottom bar on phones, a side bar on wide screens.
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ userId, children }: { userId: string; children: ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { lang, setLang, t } = useLang();
@@ -175,6 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="app-content"
         className="flex min-h-[calc(100vh-3.5rem)] flex-col pb-24 has-[[data-floating-action]]:pb-40 sm:has-[[data-floating-action]]:pb-24 md:min-h-screen md:pb-0! md:pl-60"
       >
+        <CallHeartbeat userId={userId} />
         <div className="mx-auto w-full max-w-5xl px-4 pt-3 md:px-8 md:pt-6">
           <BackButton label={t("nav.back")} fallback={backFallback(pathname)} />
         </div>

@@ -1,10 +1,14 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { PhoneCall } from "lucide-react";
+import { useEffect, useState } from "react";
 import { LoginIdManager } from "@/components/login-id-manager";
 import { TeamMembers } from "@/components/team-members";
 import { LoadError, Loading, NoWorkspace, Page, PageLoading } from "@/components/leads/parts";
 import { STAGE_LABELS, STAGES } from "@/lib/leads";
-import { leadSummaryQuery, membershipQuery } from "@/lib/leads.queries";
+import { leadSummaryQuery, membershipQuery, orgMembersQuery } from "@/lib/leads.queries";
+import { callState } from "@/lib/profile";
+import { callSignalsQuery } from "@/lib/profile.queries";
 
 export const Route = createFileRoute("/_authenticated/command-center")({
   loader: ({ context }) => {
@@ -46,6 +50,19 @@ function CommandCenter() {
   const { userId } = Route.useRouteContext();
   const { data: membership } = useSuspenseQuery(membershipQuery(userId));
   const summary = useQuery({ ...leadSummaryQuery(), enabled: membership !== null });
+  const members = useQuery({ ...orgMembersQuery(), enabled: membership !== null });
+  const signals = useQuery({ ...callSignalsQuery(), enabled: membership !== null });
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 10_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  // Only people whose own device sent a fresh "on a call" signal; everyone else is not listed.
+  const onCall = (members.data ?? []).filter(
+    (member) =>
+      member.active &&
+      callState(signals.data?.[member.user_id] ?? null, new Date(now)) === "on_call",
+  );
   if (!membership) return <NoWorkspace />;
   const manager = membership.role === "manager";
   const counts = summary.data;
@@ -55,6 +72,47 @@ function CommandCenter() {
       title="Command Center"
       intro={`${membership.orgName} · ${manager ? "Counts cover every lead in your workspace." : "Counts cover the leads assigned to you."}`}
     >
+      <section
+        aria-labelledby="live-calls-title"
+        className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-xs"
+      >
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h2
+            id="live-calls-title"
+            className="flex items-center gap-2 text-sm font-semibold text-foreground"
+          >
+            <span
+              className={`size-2.5 shrink-0 rounded-full ${onCall.length > 0 ? "animate-pulse bg-primary" : "bg-border"}`}
+              aria-hidden="true"
+            />
+            On a call now
+          </h2>
+          <Link
+            to="/roster"
+            className="text-sm font-medium text-foreground underline underline-offset-4"
+          >
+            Team roster
+          </Link>
+        </div>
+        {onCall.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Nobody is marked as on a call. People appear here when they tap Start call on their own
+            phone.
+          </p>
+        ) : (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {onCall.map((member) => (
+              <li
+                key={member.user_id}
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+              >
+                <PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
+                {member.display_name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {summary.isPending ? (
         <Loading label="Loading counts…" />
       ) : summary.isError || !counts ? (

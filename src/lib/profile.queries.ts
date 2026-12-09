@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { avatarPath, ROSTER_REFRESH_MS, ROSTER_WINDOW_DAYS } from "@/lib/profile";
+import { avatarPath, ROSTER_REFRESH_MS, ROSTER_WINDOW_DAYS, type CallSignal } from "@/lib/profile";
 import { USER_FILES_BUCKET } from "@/lib/user-files";
 
 // Photos are fetched with the viewer's own sign-in and shown from the browser's memory, never
@@ -90,5 +90,24 @@ export const teamAvatarsQuery = (userIds: string[]) =>
         if (userId && url) urls[userId] = url;
       });
       return urls;
+    },
+  });
+
+// Each person's latest call signal, as reported by their own signed-in device and stamped by the server.
+export const callSignalsQuery = () =>
+  queryOptions({
+    queryKey: ["call-signals"],
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("call_signals")
+        .select("user_id, state, reported_at");
+      if (error) throw error;
+      const signals: Record<string, CallSignal> = {};
+      for (const row of data) {
+        if (row.state === "on_call" || row.state === "idle")
+          signals[row.user_id] = { state: row.state, reportedAt: row.reported_at };
+      }
+      return signals;
     },
   });

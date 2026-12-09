@@ -51,4 +51,5 @@ Next (each needs a database change; the owner approved applying them)
 - [x] 16f. Design audit: smarter, friendlier look on every page (home, sign-in, five modules and inner pages) — owner confirmed "Every page".
 - [x] 16g. Footer on every page: "© 2026 TrendFlux Digital. All Rights Reserved." / "Developed & Powered by Zahid Hasan Emon." (name links to https://trendflux.digital/founder). Phone-first restyle from home to all pages.
 - [x] 16h. One page listing every after-call report, sortable/filterable for the operator (owner: only if not already available).
-- [ ] 16i. Live tracking dashboard in Command Center: owner asked whether it exists; real live call status needs a phone/device signal connected (none yet) — waiting on the owner.
+- [x] 16i. Live call status: agent taps Start call / End call in WinFlux (owner chose this over a helper app); roster and Command Center show who is on a call.
+- [ ] 16j. Owner: "from GitHub get here" — check GitHub for the Android app and bring anything missing into the project.
