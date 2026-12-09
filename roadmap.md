@@ -45,3 +45,4 @@ Next (each needs a database change; the owner approved applying them)
 - [x] Logo in the header, home page, browser tab and app icon
 - [x] Owner's photo (white background, AI edit to confirm) and photos in the Command Center team list
 - [x] Show "Operator" instead of the manager label on the Command Center team list
+- [x] Call log: team-list email needs a confirmed account email and a provider-verified identity; checked with `db/test-call-access.sh` (throwaway database)
