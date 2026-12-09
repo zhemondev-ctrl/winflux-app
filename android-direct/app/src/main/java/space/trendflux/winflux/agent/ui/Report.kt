@@ -96,6 +96,12 @@ fun ReportScreen(model: AppModel) {
         Text(lead.name.ifBlank { lead.phone }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(tr("কী হলো, আর এরপর কী হবে।", "What happened, and what happens next."), color = Muted)
 
+        if (draft.channel == Channel.CALL && !locked && !lead.doNotContact) {
+            BusinessCallLogPanel(lead.id, lead.phone, draft.summary) { note ->
+                model.draft = model.draft.copy(summary = note)
+            }
+        }
+
         Label(tr("কীভাবে যোগাযোগ করেছেন?", "How did you contact the client?"))
         Chips(Channel.entries, draft.channel, !locked, { channelLabel(it.wire, bn) }) { model.draft = draft.copy(channel = it) }
 

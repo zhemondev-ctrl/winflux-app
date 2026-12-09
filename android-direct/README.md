@@ -20,7 +20,7 @@ For company staff only; installed from the APK, never from a store.
   agent's session.
 - Every list says whether it is loading, current (and as of when) or could not be fetched.
 
-Permissions: internet only. No call log, phone state, contacts, microphone, location or storage.
+Permissions: internet and optional READ_CALL_LOG. The report screen can explicitly request the device user's permission to view up to 20 exact-number matches for the current CRM lead over seven days. A user can select a record to add its time, direction and duration to an editable report note. Nothing is uploaded until normal report submission; no background collection, full history upload, or server-side verification. Android may deny this hard-restricted permission; manual reporting remains available. No phone state, contacts, microphone, location or storage.
 The app holds only the public key every WinFlux browser receives; all access is the signed-in
 person's own, decided by the database.
 
