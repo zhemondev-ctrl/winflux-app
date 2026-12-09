@@ -32,6 +32,8 @@ Version 3.0.5 adds a persistent-in-session, dismissible post-dial review banner 
 
 Version 3.0.6 narrows explicit post-dial call-log review to the selected lead's outgoing records within the current attempt window. Older attempts cannot silently expand to full history. Records remain local until the agent selects and submits a report. No connection, talking or live call state is inferred. No new permission or web change.
 
+Version 3.0.7 refreshes native Today and Leads UI with a deadline-based next-best-action card, accessible lead initials, wrapping status labels, explicit filter chips and clearer connected-report counts. Blocked or closed leads are never recommended for outreach. No AI prediction, new permission, database or web changes.
+
 ## Not in this version
 
 - Offline queue for reports (a report needs a connection; what was typed stays on screen to resend).

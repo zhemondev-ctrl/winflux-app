@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,11 +58,11 @@ val Ink = Color(0xFF0B272B)
 val Cream = Color(0xFFF9F5EA)
 val Emerald = Color(0xFF19C27F)
 val Lime = Color(0xFF9DE811)
-val Paper = Color(0xFFFFFDF7)
-val Line = Color(0xFFE4DCC6)
+val Paper = Color(0xFFFFFFFF)
+val Line = Color(0xFFE0E7E3)
 val Muted = Color(0xFF5A6B6D)
 val Danger = Color(0xFFB3261E)
-val Amber = Color(0xFFB26A00)
+val Amber = Color(0xFF805000)
 
 val WinFluxColors = lightColorScheme(
     primary = Emerald, onPrimary = Ink,
@@ -158,25 +160,32 @@ fun EmptyNote(title: String, body: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LeadRow(lead: Lead, onOpen: () -> Unit, onCall: (() -> Unit)? = null) {
     val bn = LocalBengali.current
     val status = actionStatus(lead.nextFollowUpAt, Instant.now(), ZoneId.systemDefault())
     Panel(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFE3EEE9), modifier = Modifier.size(42.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(lead.name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.ifBlank { "L" }, fontWeight = FontWeight.Bold, color = Ink)
+                }
+            }
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(lead.name.ifBlank { lead.phone }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     actionLabel(lead.nextAction, bn) + if (lead.nextFollowUpAt != null) " · " + whenLabel(lead.nextFollowUpAt, bn) else "",
                     Modifier.padding(top = 2.dp), color = Muted, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     StatusPill(status)
                     Pill(stageLabel(lead.stage, bn), Color(0xFFE3EEE9), Ink)
                     if (lead.doNotContact) Pill(tr("যোগাযোগ নিষেধ", "Do not contact"), Danger, Color.White)
                 }
             }
-            if (onCall != null && !lead.doNotContact) {
+            if (onCall != null && space.trendflux.winflux.agent.eligibleSalesLead(lead)) {
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = onCall, shape = CircleShape, contentPadding = PaddingValues(0.dp),

@@ -75,7 +75,7 @@ fun CallsScreen(model: AppModel) {
 fun IntelligenceScreen(model: AppModel) {
     val bn = LocalBengali.current
     val contacts = model.recent
-    val reached = contacts.count { it.result !in setOf("no_answer", "phone_off", "wrong_number") }
+    val reached = contacts.count { it.result == "connected" }
     val moved = contacts.count { it.progressed }
     val submitted = submittedCallStats(contacts, Instant.now())
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -84,7 +84,7 @@ fun IntelligenceScreen(model: AppModel) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Figure(numberLabel(contacts.size, bn), tr("যোগাযোগ", "Contacts"), Modifier.weight(1f))
-                Figure(numberLabel(reached, bn), tr("ক্লায়েন্ট পেয়েছি", "Reached client"), Modifier.weight(1f))
+                Figure(numberLabel(reached, bn), tr("সংযুক্ত রিপোর্ট", "Connected reports"), Modifier.weight(1f))
                 Figure(numberLabel(moved, bn), tr("বিক্রি এগিয়েছে", "Moved forward"), Modifier.weight(1f))
             }
         }
@@ -189,6 +189,6 @@ fun ProfileScreen(model: AppModel) {
         Button(onClick = model::signOut, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("sign-out"), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Cream)) {
             Text(tr("সাইন আউট", "Sign out"), fontWeight = FontWeight.SemiBold)
         }
-        Text("WinFlux 3.0.6", color = Muted, style = MaterialTheme.typography.bodySmall)
+        Text("WinFlux 3.0.7", color = Muted, style = MaterialTheme.typography.bodySmall)
     }
 }

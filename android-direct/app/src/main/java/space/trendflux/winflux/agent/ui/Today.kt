@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +27,9 @@ import space.trendflux.winflux.agent.Sync
 import space.trendflux.winflux.agent.actionStatus
 import space.trendflux.winflux.agent.byUrgency
 import space.trendflux.winflux.agent.numberLabel
+import space.trendflux.winflux.agent.eligibleSalesLead
+import space.trendflux.winflux.agent.nextFocusLead
+import space.trendflux.winflux.agent.actionLabel
 import java.time.Instant
 import java.time.ZoneId
 
@@ -35,7 +39,8 @@ fun TodayScreen(model: AppModel, onAllLeads: () -> Unit) {
     val context = LocalContext.current
     val now = Instant.now()
     val zone = ZoneId.systemDefault()
-    val ordered = byUrgency(model.leads, now, zone) { it.nextFollowUpAt }
+    val ordered = byUrgency(model.leads.filter(::eligibleSalesLead), now, zone) { it.nextFollowUpAt }
+    val focus = nextFocusLead(ordered, now, zone)
     val status = { at: Instant? -> actionStatus(at, now, zone) }
     val late = ordered.count { status(it.nextFollowUpAt).let { s -> s == ActionStatus.OVERDUE || s == ActionStatus.ESCALATED } }
     val today = ordered.count { status(it.nextFollowUpAt) == ActionStatus.TODAY }
@@ -72,13 +77,25 @@ fun TodayScreen(model: AppModel, onAllLeads: () -> Unit) {
         if (model.memberKnown && model.member == null) item {
             EmptyNote(tr("আপনি এখনও কোনো দলে নেই", "You are not on a team yet"), tr("ম্যানেজারকে বলুন আপনাকে WinFlux-এর দলে যুক্ত করতে।", "Ask your manager to add you to the WinFlux team."))
         }
+        if (focus != null && model.leadsSync is Sync.Done) item {
+            Panel {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(tr("পরবর্তী সেরা কাজ", "Next best action"), color = Muted, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Text(focus.name.ifBlank { focus.phone }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(actionLabel(focus.nextAction, bn), style = MaterialTheme.typography.bodyLarge)
+                    StatusPill(status(focus.nextFollowUpAt))
+                    Text(tr("নির্ধারিত ফলোআপের সময় ও অগ্রাধিকারের ভিত্তিতে।", "Based on recorded follow-up deadlines and priority."), color = Muted, style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { model.open(focus.id) }, modifier = Modifier.fillMaxWidth()) { Text(tr("লিড খুলে প্রস্তুতি নিন", "Open lead and prepare")) }
+                }
+            }
+        }
         if (tasks.isNotEmpty()) {
             item { SectionTitle(tr("এখন যা করতে হবে", "Do these now")) }
             items(tasks, key = { it.id }) { lead -> LeadRow(lead, onOpen = { model.open(lead.id) }, onCall = { call(lead.id, lead.phone) }) }
         } else if (model.leadsSync is Sync.Done) item {
             EmptyNote(
                 tr("আজকের কাজ শেষ", "All caught up"),
-                if (ordered.isEmpty()) tr("আপনাকে এখনও কোনো লিড দেওয়া হয়নি। ম্যানেজার লিড দিলে এখানে দেখাবে।", "No leads are assigned to you yet. They appear here when your manager assigns them.")
+                if (ordered.isEmpty()) tr("এখন যোগাযোগযোগ্য খোলা লিড নেই। সব লিড তালিকায় দেখতে পারেন।", "No contactable open leads right now. Review the full lead list.")
                 else tr("সব লিডের পরের ধাপ সামনের দিনে ঠিক করা আছে।", "Every lead has its next step planned for a later day."),
             )
         }
