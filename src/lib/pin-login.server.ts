@@ -1,14 +1,7 @@
-// Server-only half of ID + PIN sign-in. Not reachable while PIN_LOGIN_ENABLED is false.
+// Server-only half of ID + PIN sign-in: the one place that uses the service-role client.
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { PinCode } from "@/lib/pin-login";
-
-// The functions of the prepared database change are not in the generated types until it is
-// applied; once it is, call them through the typed client and delete this.
-type LooseRpc = (
-  fn: string,
-  args: Record<string, unknown>,
-) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
 export type PinSignIn =
   | { ok: true; accessToken: string; refreshToken: string; mustChange: boolean }
@@ -21,10 +14,12 @@ export async function signInWithPin(loginId: string, pin: string): Promise<PinSi
     console.error(`[pin-login] ${step} failed${message ? `: ${message}` : ""}`);
     return { ok: false, code: "failed" };
   };
-  const rpc = supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as LooseRpc;
-  const checked = await rpc("pin_login_verify", { p_login_id: loginId, p_pin: pin });
+  const checked = await supabaseAdmin.rpc("pin_login_verify", { p_login_id: loginId, p_pin: pin });
   if (checked.error) return failed("verify", checked.error.message);
-  const verdict = (checked.data ?? {}) as Record<string, unknown>;
+  const verdict: Record<string, unknown> =
+    checked.data !== null && typeof checked.data === "object" && !Array.isArray(checked.data)
+      ? checked.data
+      : {};
   if (verdict["ok"] !== true)
     return { ok: false, code: verdict["code"] === "locked" ? "locked" : "invalid" };
   const userId = verdict["user_id"];

@@ -12,11 +12,6 @@ import {
 import type { PinSignIn } from "@/lib/pin-login.server";
 
 type Done = { ok: true } | { ok: false; code: PinCode };
-type LooseRpc = (
-  fn: string,
-  args: Record<string, unknown>,
-) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
-
 const loginId = z
   .string()
   .max(40)
@@ -39,8 +34,7 @@ export const provisionAgentLogin = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ userId: z.uuid(), loginId, pin: newPin }).parse(input))
   .handler(async ({ data, context }): Promise<Done> => {
     if (!PIN_LOGIN_ENABLED) return { ok: false, code: "not_enabled" };
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as LooseRpc;
-    const { error } = await rpc("agent_login_provision", {
+    const { error } = await context.supabase.rpc("agent_login_provision", {
       p_user_id: data.userId,
       p_login_id: normalizeLoginId(data.loginId),
       p_pin: data.pin,
@@ -54,8 +48,7 @@ export const changeMyPin = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ current: anyPin, next: newPin }).parse(input))
   .handler(async ({ data, context }): Promise<Done> => {
     if (!PIN_LOGIN_ENABLED) return { ok: false, code: "not_enabled" };
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as LooseRpc;
-    const { data: verdict, error } = await rpc("agent_login_change_pin", {
+    const { data: verdict, error } = await context.supabase.rpc("agent_login_change_pin", {
       p_current: data.current,
       p_new: data.next,
     });

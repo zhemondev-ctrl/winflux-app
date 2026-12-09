@@ -59,3 +59,34 @@ export const rosterActivityQuery = () =>
       return last;
     },
   });
+
+// Sign-in IDs without their PINs: a manager gets the whole workspace, anyone else their own.
+export const agentLoginsQuery = () =>
+  queryOptions({
+    queryKey: ["agent-logins"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("agent_login_overview");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+// Short-lived links to the photos of the people in the viewer's workspace, by member id.
+export const teamAvatarsQuery = (userIds: string[]) =>
+  queryOptions({
+    queryKey: ["team-avatars", userIds],
+    staleTime: 30 * 60_000,
+    enabled: userIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from(USER_FILES_BUCKET)
+        .createSignedUrls(userIds.map(avatarPath), 3600);
+      if (error) throw error;
+      const urls: Record<string, string> = {};
+      data.forEach((item, index) => {
+        const userId = userIds[index];
+        if (userId && !item.error && item.signedUrl) urls[userId] = item.signedUrl;
+      });
+      return urls;
+    },
+  });

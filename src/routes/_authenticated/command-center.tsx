@@ -1,5 +1,6 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { LoginIdManager } from "@/components/login-id-manager";
 import { LoadError, Loading, NoWorkspace, Page, PageLoading } from "@/components/leads/parts";
 import { STAGE_LABELS, STAGES } from "@/lib/leads";
 import { leadSummaryQuery, membershipQuery } from "@/lib/leads.queries";
@@ -130,18 +131,7 @@ function CommandCenter() {
               </li>
             ))}
           </ul>
-          {manager ? (
-            <div className="mt-6 rounded-xl border border-dashed border-border p-4">
-              <p className="text-sm font-medium text-foreground">
-                Employee sign-in IDs and PINs · not turned on yet
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Giving each agent a short ID and a 6-digit PIN (with a 15-minute lock after 5 wrong
-                tries, reset by a manager) is built and tested on a separate test database. It
-                starts working here once its database change is applied.
-              </p>
-            </div>
-          ) : null}
+          {manager ? <LoginIdManager /> : null}
           {counts.total === 0 ? (
             <p className="mt-6 text-sm text-muted-foreground">
               No leads yet. Add the first one in{" "}

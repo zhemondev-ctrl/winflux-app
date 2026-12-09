@@ -1,15 +1,5 @@
--- PREPARED, NOT APPLIED.
--- This file is not in drizzle/migrations, so nothing runs it. It is the database change that
--- employee ID + PIN sign-in, shared team photos and device call signals wait for. To turn those
--- on, the owner asks Lovable to apply it; until then the app keeps `PIN_LOGIN_ENABLED = false`
--- (src/lib/pin-login.ts) and shows those parts as "not turned on yet".
--- Checked only against a throwaway local database by db/pending/test-agent-identity.sh.
-
 create extension if not exists pgcrypto with schema extensions;
 
--- 1. Employee sign-in IDs and PINs ---------------------------------------------------------
--- PIN hashes are readable by nobody through the data API: no grants to signed-in users and no
--- policies. Everything goes through the functions below.
 create table public.agent_logins (
   user_id uuid primary key,
   org_id uuid not null,
@@ -25,10 +15,10 @@ create table public.agent_logins (
   constraint agent_logins_login_id_format check (login_id ~ '^[a-z0-9]{4,12}$'),
   foreign key (org_id, user_id) references public.org_members (org_id, user_id) on delete cascade
 );
+create index agent_logins_org_idx on public.agent_logins (org_id);
 grant all on public.agent_logins to service_role;
 alter table public.agent_logins enable row level security;
 
--- Audit trail: who gave, reset or changed a PIN, and sign-in successes, failures and lockouts.
 create table public.agent_login_events (
   id bigint generated always as identity primary key,
   org_id uuid not null references public.organizations (id),
@@ -45,7 +35,6 @@ create policy "Managers can read their organization's sign-in history"
 on public.agent_login_events for select to authenticated
 using (org_id = (select public.my_org_id()) and (select public.my_org_role()) = 'manager');
 
--- Six digits, not one repeated digit and not the obvious runs.
 create or replace function public.pin_is_acceptable(p_pin text)
 returns boolean language sql immutable
 as $$
@@ -53,7 +42,6 @@ as $$
     and p_pin not in ('123456', '654321', '012345', '543210'), false)
 $$;
 
--- One wrong PIN. The fifth in a row locks the ID for 15 minutes.
 create or replace function public._agent_login_fail(p_user_id uuid)
 returns void language plpgsql security definer set search_path = public
 as $$
@@ -72,8 +60,6 @@ begin
 end $$;
 revoke execute on function public._agent_login_fail(uuid) from public, anon, authenticated;
 
--- A manager gives an active member of their own organization an ID and a starting PIN, or
--- resets them. The member must choose a new PIN at next sign-in.
 create or replace function public.agent_login_provision(p_user_id uuid, p_login_id text, p_pin text)
 returns void language plpgsql security definer set search_path = public
 as $$
@@ -106,8 +92,6 @@ end $$;
 revoke execute on function public.agent_login_provision(uuid, text, text) from public, anon;
 grant execute on function public.agent_login_provision(uuid, text, text) to authenticated, service_role;
 
--- The signed-in person changes their own PIN. Returns 'ok', 'invalid' (wrong current PIN, which
--- counts toward the lockout) or 'locked'; it returns rather than raises so the count is kept.
 create or replace function public.agent_login_change_pin(p_current text, p_new text)
 returns text language plpgsql security definer set search_path = public
 as $$
@@ -133,7 +117,6 @@ end $$;
 revoke execute on function public.agent_login_change_pin(text, text) from public, anon;
 grant execute on function public.agent_login_change_pin(text, text) to authenticated, service_role;
 
--- IDs and their state without the hashes: a manager sees their organization, anyone sees their own.
 create or replace function public.agent_login_overview()
 returns table (user_id uuid, login_id text, must_change boolean, locked_until timestamptz,
                last_login_at timestamptz, pin_set_at timestamptz)
@@ -147,9 +130,6 @@ $$;
 revoke execute on function public.agent_login_overview() from public, anon;
 grant execute on function public.agent_login_overview() to authenticated, service_role;
 
--- Checks an ID and PIN for the sign-in server only (never callable from a browser). It returns
--- instead of raising so that a failed attempt is always recorded. An unknown ID costs the same
--- hashing work as a known one.
 create or replace function public.pin_login_verify(p_login_id text, p_pin text)
 returns jsonb language plpgsql security definer set search_path = public
 as $$
@@ -187,15 +167,13 @@ end $$;
 revoke execute on function public.pin_login_verify(text, text) from public, anon, authenticated;
 grant execute on function public.pin_login_verify(text, text) to service_role;
 
--- 2. Live call signals -----------------------------------------------------------------------
--- One row per person, written only by that person's own signed-in device through the function,
--- stamped with the server's time. Nothing writes it yet: no device app reports calls.
 create table public.call_signals (
   user_id uuid primary key,
   org_id uuid not null references public.organizations (id),
   state text not null check (state in ('on_call', 'idle')),
   reported_at timestamptz not null default now()
 );
+create index call_signals_org_idx on public.call_signals (org_id);
 grant select on public.call_signals to authenticated;
 grant all on public.call_signals to service_role;
 alter table public.call_signals enable row level security;
@@ -218,9 +196,6 @@ end $$;
 revoke execute on function public.call_signal_report(text) from public, anon;
 grant execute on function public.call_signal_report(text) to authenticated, service_role;
 
--- 3. Shared team photos ----------------------------------------------------------------------
--- A profile photo lives at <userId>/profile/avatar in the private user-files bucket. Members of
--- the same organization may view each other's photo; every other file stays owner-only.
 drop policy "Users can view their own files" on storage.objects;
 create policy "Users can view their own files and teammates' profile photos"
 on storage.objects for select to authenticated

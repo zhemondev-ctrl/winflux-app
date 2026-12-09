@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs 0006_agent_identity.sql against a throwaway local database (never a shared one) with
+# Runs drizzle/migrations/0006_agent_identity.sql against a throwaway local database (never a shared one) with
 # minimal stand-ins for the tables and helpers it builds on, then checks the sign-in rules.
 set -euo pipefail
 # PostgreSQL refuses to run as root, so hand over to an unprivileged account when needed.
@@ -34,7 +34,7 @@ insert into public.org_members (org_id, user_id, role, display_name, active) val
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a2', 'agent', 'Agent A2', true),
   ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000b1', 'agent', 'Agent B1', true);
 SQL
-run -f "$DIR/0006_agent_identity.sql"
+run -f "$DIR/../drizzle/migrations/0006_agent_identity.sql"
 
 run <<'SQL'
 \set mgr 'a0000000-0000-4000-8000-0000000000aa'

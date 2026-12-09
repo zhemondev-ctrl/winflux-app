@@ -1,7 +1,6 @@
-// Employee ID + PIN sign-in rules shared by pages and server functions. The database change it
-// needs (db/pending/0006_agent_identity.sql) is prepared but NOT applied, so the feature is off:
-// turn this on only after that change is applied and the generated database types include it.
-export const PIN_LOGIN_ENABLED = false;
+// Employee ID + PIN sign-in rules shared by pages and server functions. The database enforces
+// them (drizzle/migrations/0006_agent_identity.sql); this switch turns the feature off everywhere.
+export const PIN_LOGIN_ENABLED = true;
 
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MINUTES = 15;
@@ -57,4 +56,13 @@ const DB_CODES: PinCode[] = [
 ];
 export function pinErrorCode(message: string | undefined): PinCode {
   return DB_CODES.find((code) => message?.includes(code)) ?? "failed";
+}
+
+// A random 6-digit starting PIN that passes the rules, for a manager to hand over.
+export function randomPin(): string {
+  for (;;) {
+    const numbers = crypto.getRandomValues(new Uint32Array(1));
+    const pin = String((numbers[0] ?? 0) % 1_000_000).padStart(6, "0");
+    if (pinProblem(pin) === null) return pin;
+  }
 }

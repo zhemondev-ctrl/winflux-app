@@ -43,6 +43,13 @@
       "when": 1796789992763,
       "tag": "0005_next_action_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796793452948,
+      "tag": "0006_agent_identity",
+      "breakpoints": true
     }
   ]
 }

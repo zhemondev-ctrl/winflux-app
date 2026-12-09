@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { ChangePin } from "@/components/change-pin";
 import { useLang } from "@/components/lang";
 import { NoWorkspace, PageLoading } from "@/components/leads/parts";
 import { MemberAvatar } from "@/components/member-avatar";
@@ -10,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LANG_NAMES, LANGS } from "@/lib/i18n";
 import { membershipQuery } from "@/lib/leads.queries";
 import { avatarPath, avatarProblem } from "@/lib/profile";
-import { myAvatarQuery, myEmailQuery } from "@/lib/profile.queries";
+import { agentLoginsQuery, myAvatarQuery, myEmailQuery } from "@/lib/profile.queries";
 import { USER_FILES_BUCKET } from "@/lib/user-files";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -51,6 +52,8 @@ function Profile() {
   const { data: membership } = useSuspenseQuery(membershipQuery(userId));
   const avatar = useQuery(myAvatarQuery(userId));
   const email = useQuery(myEmailQuery(userId));
+  const logins = useQuery({ ...agentLoginsQuery(), enabled: membership !== null });
+  const myLogin = logins.data?.find((login) => login.user_id === userId);
   const picker = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   if (!membership) return <NoWorkspace />;
@@ -151,10 +154,15 @@ function Profile() {
         />
         <Field label={t("profile.workspace")} value={membership.orgName} />
         <Field label={t("profile.email")} value={email.data || "—"} />
-        <Field label={t("profile.loginId")} value={t("profile.notTurnedOn")} muted>
-          {t("profile.loginIdGated")}
-        </Field>
+        {myLogin ? (
+          <Field label={t("profile.loginId")} value={myLogin.login_id} />
+        ) : (
+          <Field label={t("profile.loginId")} value={t("profile.loginIdNone")} muted>
+            {t("profile.loginIdHint")}
+          </Field>
+        )}
       </dl>
+      {myLogin ? <ChangePin mustChange={myLogin.must_change} /> : null}
 
       <fieldset className="mt-4 rounded-2xl border border-border bg-card p-4">
         <legend className="px-1 text-sm font-semibold text-foreground">{t("nav.language")}</legend>

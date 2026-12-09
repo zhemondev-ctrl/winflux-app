@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { loginIdProblem, PIN_LOGIN_ENABLED, PIN_MESSAGES } from "@/lib/pin-login";
+import { loginIdProblem, PIN_MESSAGES } from "@/lib/pin-login";
 import { pinSignIn } from "@/lib/pin-login.functions";
 
 // Employee ID + masked PIN. `next` is an already validated local path to go to once signed in.
@@ -44,11 +44,6 @@ export function PinSignIn({ next }: { next: string }) {
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-foreground">
         Employee ID and PIN
       </summary>
-      {!PIN_LOGIN_ENABLED ? (
-        <p role="note" className="mb-3 rounded-md bg-muted p-3 text-sm text-muted-foreground">
-          {PIN_MESSAGES.not_enabled} Use the buttons above for now.
-        </p>
-      ) : null}
       <form onSubmit={submit} className="grid gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="pin-login-id">Employee ID</Label>
@@ -59,7 +54,7 @@ export function PinSignIn({ next }: { next: string }) {
             autoComplete="username"
             autoCapitalize="none"
             maxLength={12}
-            disabled={!PIN_LOGIN_ENABLED || busy}
+            disabled={busy}
             className="h-11"
           />
         </div>
@@ -73,7 +68,7 @@ export function PinSignIn({ next }: { next: string }) {
             value={pin}
             onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
             autoComplete="current-password"
-            disabled={!PIN_LOGIN_ENABLED || busy}
+            disabled={busy}
             className="h-11 tracking-widest"
           />
         </div>
@@ -82,7 +77,7 @@ export function PinSignIn({ next }: { next: string }) {
             {error}
           </p>
         ) : null}
-        <Button type="submit" className="h-11" disabled={!PIN_LOGIN_ENABLED || busy}>
+        <Button type="submit" className="h-11" disabled={busy}>
           Sign in
         </Button>
       </form>

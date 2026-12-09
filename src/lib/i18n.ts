@@ -92,8 +92,8 @@ const MESSAGES = {
   "profile.change": ["Change photo", "ছবি বদলান"],
   "profile.remove": ["Remove photo", "ছবি সরান"],
   "profile.photoHint": [
-    "JPG, PNG or WebP, up to 2 MB. For now only you can see it; teammates see your initials until shared team photos are turned on.",
-    "JPG, PNG বা WebP, সর্বোচ্চ ২ MB। আপাতত শুধু আপনি ছবিটি দেখবেন; টিমের ছবি শেয়ার চালু না হওয়া পর্যন্ত অন্যরা আপনার নামের আদ্যক্ষর দেখবেন।",
+    "JPG, PNG or WebP, up to 2 MB. People in your workspace can see it.",
+    "JPG, PNG বা WebP, সর্বোচ্চ ২ MB। আপনার ওয়ার্কস্পেসের সদস্যরা এটি দেখতে পাবেন।",
   ],
   "profile.photoType": ["Choose a JPG, PNG or WebP picture.", "JPG, PNG বা WebP ছবি বেছে নিন।"],
   "profile.photoSize": ["The picture must be 2 MB or smaller.", "ছবি ২ MB বা তার ছোট হতে হবে।"],
@@ -109,11 +109,33 @@ const MESSAGES = {
   "profile.workspace": ["Workspace", "ওয়ার্কস্পেস"],
   "profile.email": ["Sign-in email", "সাইন-ইন ইমেইল"],
   "profile.loginId": ["Employee login ID", "কর্মী লগইন আইডি"],
-  "profile.loginIdGated": [
-    "Not set up. Signing in with an ID and PIN is built but not turned on yet.",
-    "সেট করা নেই। আইডি ও পিন দিয়ে সাইন-ইন তৈরি আছে, কিন্তু এখনও চালু হয়নি।",
+  "profile.loginIdNone": ["Not set", "সেট করা নেই"],
+  "profile.loginIdHint": [
+    "Your manager gives you an ID and a starting PIN in Command Center.",
+    "ম্যানেজার কমান্ড সেন্টার থেকে আপনাকে আইডি ও প্রাথমিক পিন দেবেন।",
   ],
-  "profile.notTurnedOn": ["Not turned on yet", "এখনও চালু হয়নি"],
+  "profile.pinTitle": ["Change PIN", "পিন বদলান"],
+  "profile.pinMust": [
+    "Your PIN was set by your manager. Choose your own PIN now.",
+    "আপনার পিন ম্যানেজার ঠিক করেছেন। এখনই নিজের পিন বেছে নিন।",
+  ],
+  "profile.pinCurrent": ["Current PIN", "বর্তমান পিন"],
+  "profile.pinNew": ["New PIN (6 digits)", "নতুন পিন (৬ সংখ্যা)"],
+  "profile.pinSave": ["Save new PIN", "নতুন পিন সংরক্ষণ করুন"],
+  "profile.pinSaved": ["Your PIN was changed.", "আপনার পিন বদলানো হয়েছে।"],
+  "profile.pinWrong": ["The current PIN is not correct.", "বর্তমান পিন সঠিক নয়।"],
+  "profile.pinLocked": [
+    "Too many wrong tries. Try again in 15 minutes.",
+    "অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।",
+  ],
+  "profile.pinWeak": [
+    "Choose 6 digits that are harder to guess and different from the current PIN.",
+    "৬ সংখ্যার এমন পিন দিন যা অনুমান করা কঠিন এবং বর্তমান পিন থেকে আলাদা।",
+  ],
+  "profile.pinFailed": [
+    "The PIN couldn't be changed. Try again.",
+    "পিন বদলানো যায়নি। আবার চেষ্টা করুন।",
+  ],
 
   "roster.title": ["Team roster", "টিম রোস্টার"],
   "roster.intro": [

@@ -14,6 +14,123 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_login_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: number
+          kind: string
+          org_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          kind: string
+          org_id: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: never
+          kind?: string
+          org_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_login_events_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_logins: {
+        Row: {
+          created_at: string
+          failed_attempts: number
+          last_login_at: string | null
+          locked_until: string | null
+          login_id: string
+          must_change: boolean
+          org_id: string
+          pin_hash: string
+          pin_set_at: string
+          set_by: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          failed_attempts?: number
+          last_login_at?: string | null
+          locked_until?: string | null
+          login_id: string
+          must_change?: boolean
+          org_id: string
+          pin_hash: string
+          pin_set_at?: string
+          set_by: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          failed_attempts?: number
+          last_login_at?: string | null
+          locked_until?: string | null
+          login_id?: string
+          must_change?: boolean
+          org_id?: string
+          pin_hash?: string
+          pin_set_at?: string
+          set_by?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_logins_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+        ]
+      }
+      call_signals: {
+        Row: {
+          org_id: string
+          reported_at: string
+          state: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          org_id: string
+          reported_at?: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          org_id?: string
+          reported_at?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_signals_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       calls: {
         Row: {
           called_at: string
@@ -338,6 +455,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _agent_login_fail: { Args: { p_user_id: string }; Returns: undefined }
       _lead_for_write: {
         Args: {
           p_lead_id: string
@@ -369,6 +487,26 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      agent_login_change_pin: {
+        Args: { p_current: string; p_new: string }
+        Returns: string
+      }
+      agent_login_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          last_login_at: string
+          locked_until: string
+          login_id: string
+          must_change: boolean
+          pin_set_at: string
+          user_id: string
+        }[]
+      }
+      agent_login_provision: {
+        Args: { p_login_id: string; p_pin: string; p_user_id: string }
+        Returns: undefined
+      }
+      call_signal_report: { Args: { p_state: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -434,6 +572,11 @@ export type Database = {
         Returns: Database["public"]["Enums"]["org_role"]
       }
       normalize_phone: { Args: { p: string }; Returns: string }
+      pin_is_acceptable: { Args: { p_pin: string }; Returns: boolean }
+      pin_login_verify: {
+        Args: { p_login_id: string; p_pin: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"

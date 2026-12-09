@@ -15,7 +15,7 @@ import {
   type CallState,
   type Freshness,
 } from "@/lib/profile";
-import { myAvatarQuery, rosterActivityQuery } from "@/lib/profile.queries";
+import { rosterActivityQuery, teamAvatarsQuery } from "@/lib/profile.queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/roster")({
@@ -68,7 +68,9 @@ function Roster() {
   const enabled = membership !== null;
   const members = useQuery({ ...orgMembersQuery(), enabled });
   const activity = useQuery({ ...rosterActivityQuery(), enabled });
-  const myPhoto = useQuery({ ...myAvatarQuery(userId), enabled });
+  const photos = useQuery(
+    teamAvatarsQuery(enabled ? (members.data ?? []).map((member) => member.user_id) : []),
+  );
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15_000);
@@ -147,7 +149,7 @@ function Roster() {
               >
                 <MemberAvatar
                   name={member.display_name}
-                  url={member.user_id === userId ? (myPhoto.data ?? null) : null}
+                  url={photos.data?.[member.user_id] ?? null}
                   className="size-12"
                 />
                 <div className="min-w-0">
