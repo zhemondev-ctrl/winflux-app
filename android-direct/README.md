@@ -60,3 +60,8 @@ must be uninstalled first.
 `RulesTest` (report and sign-in rules) and `ApiTest` (requests, session renewal, refusals) run
 everywhere. `LiveCheck` runs the real client against a running WinFlux as one temporary test agent
 and is skipped unless `WINFLUX_LIVE_STATE` is set; never point it at a real person's ID.
+
+
+## Backend project boundary
+
+The native client and repository Supabase config both target `jiltgrsdszzmnmfylkxe`. Run `python3 android-direct/scripts/check_backend.py` (Python 3.11+) before release. CI runs negative cases and checks both references without authenticating or querying production. The separately connected `wfsnehebhvygwbtzteys` has DakJog infrastructure but is not a drop-in replacement: read-only metadata inspection on 2026-12-09 found `lead_activities`, `org_members` and `organizations` absent. Reuse its architecture only after a separately approved compatibility and ownership review; no cross-project migration or endpoint switch is authorized. Never place PostgreSQL credentials in the APK. Runtime acceptance still requires a test session on the intended backend.
