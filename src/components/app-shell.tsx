@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import {
   BarChart3,
   CalendarCheck,
+  CircleUserRound,
+  Contact,
   FolderOpen,
   Languages,
   LayoutDashboard,
@@ -34,6 +36,8 @@ const PRIMARY = [
 ] as const;
 
 const MORE = [
+  { to: "/profile", label: "nav.profile", icon: CircleUserRound },
+  { to: "/roster", label: "nav.roster", icon: Contact },
   { to: "/team", label: "nav.team", icon: UsersRound },
   { to: "/files", label: "nav.files", icon: FolderOpen },
 ] as const;
@@ -124,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Menu className="size-5 shrink-0" aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="bottom" className="w-48">
+          <DropdownMenuContent align="end" side="bottom" className="w-56">
             {MORE.map((item) => (
               <DropdownMenuItem key={item.to} asChild>
                 <Link to={item.to}>

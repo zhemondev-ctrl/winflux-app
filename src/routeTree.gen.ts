@@ -19,6 +19,8 @@ import { Route as AuthenticatedCommandCenterRouteImport } from './routes/_authen
 import { Route as AuthenticatedFilesRouteImport } from './routes/_authenticated/files'
 import { Route as AuthenticatedIntelligenceRouteImport } from './routes/_authenticated/intelligence'
 import { Route as AuthenticatedPipelineRouteImport } from './routes/_authenticated/pipeline'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedRosterRouteImport } from './routes/_authenticated/roster'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
 import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/today'
 import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
@@ -78,6 +80,16 @@ const AuthenticatedPipelineRoute = AuthenticatedPipelineRouteImport.update({
   path: '/pipeline',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRosterRoute = AuthenticatedRosterRouteImport.update({
+  id: '/roster',
+  path: '/roster',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTeamRoute = AuthenticatedTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -120,6 +132,8 @@ export interface FileRoutesByFullPath {
   '/files': typeof AuthenticatedFilesRoute
   '/intelligence': typeof AuthenticatedIntelligenceRoute
   '/pipeline': typeof AuthenticatedPipelineRoute
+  '/profile': typeof AuthenticatedProfileRoute
+  '/roster': typeof AuthenticatedRosterRoute
   '/team': typeof AuthenticatedTeamRoute
   '/today': typeof AuthenticatedTodayRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
@@ -137,6 +151,8 @@ export interface FileRoutesByTo {
   '/files': typeof AuthenticatedFilesRoute
   '/intelligence': typeof AuthenticatedIntelligenceRoute
   '/pipeline': typeof AuthenticatedPipelineRoute
+  '/profile': typeof AuthenticatedProfileRoute
+  '/roster': typeof AuthenticatedRosterRoute
   '/team': typeof AuthenticatedTeamRoute
   '/today': typeof AuthenticatedTodayRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
@@ -156,6 +172,8 @@ export interface FileRoutesById {
   '/_authenticated/files': typeof AuthenticatedFilesRoute
   '/_authenticated/intelligence': typeof AuthenticatedIntelligenceRoute
   '/_authenticated/pipeline': typeof AuthenticatedPipelineRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/roster': typeof AuthenticatedRosterRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/_authenticated/today': typeof AuthenticatedTodayRoute
   '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
@@ -175,6 +193,8 @@ export interface FileRouteTypes {
     | '/files'
     | '/intelligence'
     | '/pipeline'
+    | '/profile'
+    | '/roster'
     | '/team'
     | '/today'
     | '/workspace'
@@ -192,6 +212,8 @@ export interface FileRouteTypes {
     | '/files'
     | '/intelligence'
     | '/pipeline'
+    | '/profile'
+    | '/roster'
     | '/team'
     | '/today'
     | '/workspace'
@@ -210,6 +232,8 @@ export interface FileRouteTypes {
     | '/_authenticated/files'
     | '/_authenticated/intelligence'
     | '/_authenticated/pipeline'
+    | '/_authenticated/profile'
+    | '/_authenticated/roster'
     | '/_authenticated/team'
     | '/_authenticated/today'
     | '/_authenticated/workspace'
@@ -299,6 +323,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPipelineRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/roster': {
+      id: '/_authenticated/roster'
+      path: '/roster'
+      fullPath: '/roster'
+      preLoaderRoute: typeof AuthenticatedRosterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/team': {
       id: '/_authenticated/team'
       path: '/team'
@@ -350,6 +388,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFilesRoute: typeof AuthenticatedFilesRoute
   AuthenticatedIntelligenceRoute: typeof AuthenticatedIntelligenceRoute
   AuthenticatedPipelineRoute: typeof AuthenticatedPipelineRoute
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedRosterRoute: typeof AuthenticatedRosterRoute
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
   AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
   AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
@@ -363,6 +403,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFilesRoute: AuthenticatedFilesRoute,
   AuthenticatedIntelligenceRoute: AuthenticatedIntelligenceRoute,
   AuthenticatedPipelineRoute: AuthenticatedPipelineRoute,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedRosterRoute: AuthenticatedRosterRoute,
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
   AuthenticatedTodayRoute: AuthenticatedTodayRoute,
   AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,

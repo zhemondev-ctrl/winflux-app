@@ -4,9 +4,18 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Phone } from "lucide-react";
 import { useLang } from "@/components/lang";
 import { NoWorkspace, PageLoading } from "@/components/leads/parts";
+import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
 import { VoicePanel } from "@/components/voice/voice-panel";
-import { actionLabel, formatNumber, formatWhenIn, stageLabel, type MessageKey } from "@/lib/i18n";
+import {
+  actionLabel,
+  formatNumber,
+  formatWhenIn,
+  localeOf,
+  stageLabel,
+  type MessageKey,
+} from "@/lib/i18n";
+import { myAvatarQuery } from "@/lib/profile.queries";
 import { nextActionStatus, type ActionStatus } from "@/lib/next-action";
 import { cn } from "@/lib/utils";
 import { membershipQuery, myLeadsQuery } from "@/lib/leads.queries";
@@ -55,6 +64,7 @@ function Today() {
   const { lang, t } = useLang();
   const { data: membership } = useSuspenseQuery(membershipQuery(userId));
   const leads = useQuery({ ...myLeadsQuery(userId), enabled: membership !== null });
+  const photo = useQuery({ ...myAvatarQuery(userId), enabled: membership !== null });
   if (!membership) return <NoWorkspace />;
   const now = new Date();
   const grouped = GROUPS.map((group) => ({
@@ -66,16 +76,31 @@ function Today() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-5 md:py-10">
-      <p className="text-sm text-muted-foreground">
-        {now.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-        })}
-      </p>
-      <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-        {t("today.title")}
-      </h1>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">
+            {now.toLocaleDateString(localeOf(lang), {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
+          </p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+            {t("today.title")}
+          </h1>
+        </div>
+        <Link
+          to="/profile"
+          aria-label={t("nav.profile")}
+          className="shrink-0 rounded-full outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <MemberAvatar
+            name={membership.displayName}
+            url={photo.data ?? null}
+            className="size-12"
+          />
+        </Link>
+      </div>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         {t("today.intro", { name: membership.displayName })}
       </p>

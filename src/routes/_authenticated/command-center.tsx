@@ -110,11 +110,12 @@ function CommandCenter() {
             ))}
           </ul>
           <h2 className="mt-8 text-sm font-medium text-muted-foreground">Manage</h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {(
               [
                 { to: "/pipeline", label: "Sales pipeline", hint: "Leads by stage" },
-                { to: "/team", label: "Team", hint: "Who can use the call log" },
+                { to: "/roster", label: "Team roster", hint: "Members and last recorded work" },
+                { to: "/team", label: "Call log team", hint: "Who can use the call log" },
                 { to: "/files", label: "Your files", hint: "Uploaded documents" },
               ] as const
             ).map((item) => (
