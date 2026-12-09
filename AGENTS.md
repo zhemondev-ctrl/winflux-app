@@ -49,8 +49,8 @@ use the editor.
 
 ## Call log
 
-- Call and team rules (validation, search, length formatting) live in `src/lib/calls.ts`; access is enforced in the database by `is_staff()` (manager role or a provider-verified team-list email, never the bare session email) and `has_role()` (caller only), and pages only read those through `teamAccessQuery` — never decide access in the browser.
-- Call recordings go to the private `call-recordings` bucket under `<userId>/…`; the staff name on a call is set by a database trigger from the signed-in account, not sent by the page.
+- Call rules: `src/lib/calls.ts`. The database scopes calls, recordings and call signals by active `org_members` (`my_call_org()`, `my_call_managed_org()`): agents their own, managers their organization; `has_role('admin')`/`is_staff()` grant no call access. Pages read `callAccessQuery`; test: `src/test/call-access.db.test.ts` (local draft only).
+- Call recordings: private `call-recordings` bucket under `<userId>/…`; a call's `org_id` and staff name are set by database triggers, not sent by the page.
 - Recordings and photos load by `.download()` under the viewer's session, never signed links; a copied recording link is the call-log address (`recordingLink`), so removal ends access at once.
 
 ## LeadHub (CRM)

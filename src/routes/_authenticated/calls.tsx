@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { NotOnTeam } from "@/components/not-on-team";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -52,7 +51,7 @@ import {
   sharedRecordingId,
   type Direction,
 } from "@/lib/calls";
-import { teamAccessQuery } from "@/lib/team-access";
+import { callAccessQuery } from "@/lib/team-access";
 import { storagePath } from "@/lib/user-files";
 
 const callsQuery = () =>
@@ -81,7 +80,7 @@ export const Route = createFileRoute("/_authenticated/calls")({
     };
   },
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(teamAccessQuery(context.userId));
+    context.queryClient.ensureQueryData(callAccessQuery(context.userId));
     context.queryClient.ensureQueryData(callsQuery());
   },
   head: () => ({
@@ -145,7 +144,7 @@ function Calls() {
   const { q = "", recording } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
-  const { data: access } = useSuspenseQuery(teamAccessQuery(userId));
+  const { data: access } = useSuspenseQuery(callAccessQuery(userId));
   const { data: calls } = useSuspenseQuery(callsQuery());
   const [adding, setAdding] = useState(false);
   const [toDelete, setToDelete] = useState<(typeof calls)[number] | null>(null);
@@ -227,22 +226,36 @@ function Calls() {
     } catch {
       return void toast.error("The link couldn't be copied. Check that copying is allowed.");
     }
-    toast.success("Recording link copied. Only signed-in team members can open it.");
+    toast.success(
+      "Recording link copied. Only the person who added the call and your managers can open it.",
+    );
   }
 
   // Arriving from a copied link: open that recording once, if this person may still see it.
   const openedLink = useRef<string | null>(null);
   useEffect(() => {
-    if (!recording || !access.onTeam || openedLink.current === recording) return;
+    if (!recording || !access.member || openedLink.current === recording) return;
     openedLink.current = recording;
     const call = calls.find((item) => item.id === recording);
     if (!call?.recording_path) return void toast.error("That recording is no longer available.");
     void openRecording(call.id, call.recording_path).then(() =>
       document.getElementById(`call-${call.id}`)?.scrollIntoView({ block: "center" }),
     );
-  }, [recording, access.onTeam, calls]);
+  }, [recording, access.member, calls]);
 
-  if (!access.onTeam) return <NotOnTeam email={access.email} />;
+  if (!access.member) {
+    return (
+      <main className="page page-narrow">
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
+          The call log is for active workspace members
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Your account isn't an active member of a workspace, so no calls are shown. Ask your
+          manager to add you; after that you can see and add your own calls here.
+        </p>
+      </main>
+    );
+  }
 
   const shown = calls.filter((call) => matchesSearch(call, q));
   const setSearch = (value: string) =>
@@ -261,7 +274,9 @@ function Calls() {
             Call log
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every call your team has added. Everyone on the team can see them.
+            {access.manager
+              ? "Every call added in your workspace. Agents see only their own."
+              : "The calls you have added. Your workspace's managers can see them too."}
           </p>
         </div>
         {/* Pinned within thumb reach on phones, in the heading row on wider screens. */}
@@ -402,7 +417,7 @@ function Calls() {
                         variant="ghost"
                         size="icon"
                         className={`size-11 [&_svg]:size-5 ${FOCUS}`}
-                        title="Copy a link to this recording (team members only)"
+                        title="Copy a link to this recording (opens only for its author and your managers)"
                         aria-label={`Copy link to recording of call with ${call.contact_name || call.phone_number}`}
                         onClick={() => copyLink(call.id)}
                       >

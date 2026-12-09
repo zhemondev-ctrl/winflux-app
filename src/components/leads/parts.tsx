@@ -56,7 +56,7 @@ export function NoWorkspace() {
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           Leads are only shown to active workspace members, so nothing is displayed here. Ask your
-          manager to add you. The call log, team and files are still available from the menu.
+          manager to add you. Your files are still available from the menu.
         </p>
       </div>
     </Page>

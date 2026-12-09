@@ -20,3 +20,15 @@ export const teamAccessQuery = (userId: string) =>
       };
     },
   });
+
+// Whether the signed-in person may use the call log, and whether they manage their workspace.
+// Decided by the database from their active workspace membership; the page only reads the answer.
+export const callAccessQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["call-access", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("call_access");
+      if (error) throw error;
+      return { member: data === "member" || data === "manager", manager: data === "manager" };
+    },
+  });

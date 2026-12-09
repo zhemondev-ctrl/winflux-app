@@ -20,7 +20,8 @@ FROM (VALUES
   (8,  'b0000000-0000-4000-8000-000000000004', 'test.inactive.a@example.com','Test Inactive A'),
   (9,  'c0000000-0000-4000-8000-000000000001', 'test.manager.b@example.com', 'Test Manager B'),
   (10, 'c0000000-0000-4000-8000-000000000002', 'test.agent.b@example.com',   'Test Agent B'),
-  (11, 'd0000000-0000-4000-8000-000000000001', 'test.outsider@example.com',  'Test Outsider')
+  (11, 'd0000000-0000-4000-8000-000000000001', 'test.outsider@example.com',  'Test Outsider'),
+  (12, 'b0000000-0000-4000-8000-000000000005', 'test.temppin.a@example.com', 'Test Temp PIN A')
 ) AS u(n, id, email, name);
 
 INSERT INTO auth.identities (id, user_id, provider, provider_id, identity_data, created_at, updated_at)
@@ -34,10 +35,6 @@ INSERT INTO public.user_roles (user_id, role) VALUES
 INSERT INTO public.staff_emails (email, added_by) VALUES
   ('agent.rima@example.com',   'a0000000-0000-4000-8000-000000000001'),
   ('agent.tanvir@example.com', 'a0000000-0000-4000-8000-000000000001');
-INSERT INTO public.calls (user_id, staff_name, phone_number, contact_name, direction, called_at, duration_seconds, notes) VALUES
-  ('a0000000-0000-4000-8000-000000000001', 'Nadia Rahman (example)', '+880 1700-000001', 'Example Traders',  'outgoing', now() - interval '2 days',  312, 'Confirmed the delivery window.'),
-  ('a0000000-0000-4000-8000-000000000002', 'Rima Akter (example)',   '+880 1700-000002', 'Sample Garments',  'incoming', now() - interval '5 hours', 184, 'Asked about the renewal invoice.'),
-  ('a0000000-0000-4000-8000-000000000003', 'Tanvir Hasan (example)', '+880 1700-000003', 'Demo Electronics', 'missed',   now() - interval '9 days',  0,   'Left a callback request.');
 
 -- Organizations and members ---------------------------------------------------------------------
 INSERT INTO public.organizations (id, name) VALUES
@@ -55,7 +52,23 @@ INSERT INTO public.org_members (org_id, user_id, role, display_name, active) VAL
   ('e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000003', 'agent',   'Test Agent A2',   true),
   ('e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000004', 'agent',   'Test Inactive A', false),
   ('e0000000-0000-4000-8000-00000000000c', 'c0000000-0000-4000-8000-000000000001', 'manager', 'Test Manager B',  true),
-  ('e0000000-0000-4000-8000-00000000000c', 'c0000000-0000-4000-8000-000000000002', 'agent',   'Test Agent B',    true);
+  ('e0000000-0000-4000-8000-00000000000c', 'c0000000-0000-4000-8000-000000000002', 'agent',   'Test Agent B',    true),
+  ('e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000005', 'agent',   'Test Temp PIN A', true);
+
+-- Calls: each belongs to the workspace of the person who added it --------------------------------
+INSERT INTO public.calls (org_id, user_id, staff_name, phone_number, contact_name, direction, called_at, duration_seconds, notes) VALUES
+  ('e0000000-0000-4000-8000-00000000000a', 'a0000000-0000-4000-8000-000000000001', 'Nadia Rahman (example)', '+880 1700-000001', 'Example Traders',  'outgoing', now() - interval '2 days',  312, 'Confirmed the delivery window.'),
+  ('e0000000-0000-4000-8000-00000000000a', 'a0000000-0000-4000-8000-000000000002', 'Rima Akter (example)',   '+880 1700-000002', 'Sample Garments',  'incoming', now() - interval '5 hours', 184, 'Asked about the renewal invoice.'),
+  ('e0000000-0000-4000-8000-00000000000a', 'a0000000-0000-4000-8000-000000000003', 'Tanvir Hasan (example)', '+880 1700-000003', 'Demo Electronics', 'missed',   now() - interval '9 days',  0,   'Left a callback request.');
+
+-- Two-workspace call fixtures for the access tests (src/test/call-access.db.test.ts)
+INSERT INTO public.calls (id, org_id, user_id, staff_name, phone_number, contact_name, direction, called_at, duration_seconds, notes) VALUES
+  ('90000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000001', 'Test Manager A',  '+880 1700-000011', 'Fixture A-M',  'outgoing', now() - interval '1 day',   60, 'Fixture call by manager A.'),
+  ('90000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000002', 'Test Agent A1',   '+880 1700-000012', 'Fixture A-1',  'outgoing', now() - interval '2 hours', 90, 'Fixture call by agent A1.'),
+  ('90000000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000003', 'Test Agent A2',   '+880 1700-000013', 'Fixture A-2',  'incoming', now() - interval '3 hours', 45, 'Fixture call by agent A2.'),
+  ('90000000-0000-4000-8000-000000000004', 'e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000004', 'Test Inactive A', '+880 1700-000014', 'Fixture A-X',  'missed',   now() - interval '40 days', 0,  'Fixture call by a member who has since been switched off.'),
+  ('90000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-00000000000b', 'b0000000-0000-4000-8000-000000000005', 'Test Temp PIN A', '+880 1700-000015', 'Fixture A-T',  'outgoing', now() - interval '4 hours', 30, 'Fixture call by the starting-PIN fixture.'),
+  ('90000000-0000-4000-8000-000000000006', 'e0000000-0000-4000-8000-00000000000c', 'c0000000-0000-4000-8000-000000000002', 'Test Agent B',    '+880 1700-000016', 'Fixture B-1',  'outgoing', now() - interval '5 hours', 75, 'Fixture call by agent B.');
 
 -- Example leads for the demo organization ---------------------------------------------------------
 INSERT INTO public.leads (id, org_id, full_name, phone_e164, phone_entered, email, source, notes, stage, assigned_to, next_follow_up_at, created_by) VALUES
