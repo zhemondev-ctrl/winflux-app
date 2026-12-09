@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       calls: {
@@ -23,6 +28,7 @@ export type Database = {
           staff_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           called_at?: string
           contact_name?: string
@@ -62,6 +68,7 @@ export type Database = {
           org_id: string
           to_value: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -116,6 +123,7 @@ export type Database = {
           stage: Database["public"]["Enums"]["lead_stage"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           created_at?: string
@@ -175,6 +183,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -209,6 +218,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -227,6 +237,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string
           created_at?: string
@@ -245,6 +256,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -298,7 +310,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_staff: { Args: never; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       lead_assign: {
         Args: { p_assignee: string; p_lead_id: string }
         Returns: undefined
@@ -325,7 +337,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      lead_summary: { Args: never; Returns: Json }
+      lead_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       lead_update: {
         Args: {
           p_email?: string
@@ -337,9 +349,9 @@ export type Database = {
         }
         Returns: undefined
       }
-      my_org_id: { Args: never; Returns: string }
+      my_org_id: { Args: Record<PropertyKey, never>; Returns: string }
       my_org_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["org_role"]
       }
       normalize_phone: { Args: { p: string }; Returns: string }
@@ -487,4 +499,3 @@ export const Constants = {
     },
   },
 } as const
-
