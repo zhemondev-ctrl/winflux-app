@@ -1,5 +1,4 @@
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Download, FileText, Trash2, Upload } from "lucide-react";
@@ -16,7 +15,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { saveUploadCopies } from "@/lib/upload-copies.functions";
 import {
   displayName,
   formatBytes,
@@ -76,8 +74,6 @@ function Files() {
   const input = useRef<HTMLInputElement>(null);
   const [toDelete, setToDelete] = useState<{ storedName: string; name: string } | null>(null);
 
-  const saveCopies = useServerFn(saveUploadCopies);
-
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["user-files", userId] });
 
   const upload = useMutation({
@@ -98,16 +94,6 @@ function Files() {
           continue;
         }
         done += 1;
-        try {
-          const { failed } = await saveCopies({
-            data: { storedName: path.slice(userId.length + 1) },
-          });
-          if (failed.length > 0) {
-            toast.warning(`"${file.name}" was uploaded, but not copied to ${failed.join(" or ")}.`);
-          }
-        } catch {
-          toast.warning(`"${file.name}" was uploaded, but its backup copy failed.`);
-        }
       }
       return done;
     },
@@ -150,7 +136,7 @@ function Files() {
             Your files
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Only you can see these. Up to 20 MB per file.
+            Stored in private application storage. Up to 20 MB per file.
           </p>
         </div>
         <Button disabled={upload.isPending} onClick={() => input.current?.click()}>
