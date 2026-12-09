@@ -2,13 +2,16 @@ import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import {
+  Phone,
   PhoneIncoming,
   PhoneMissed,
   PhoneOutgoing,
   Play,
   Plus,
   Search,
+  SearchX,
   Trash2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { NotOnTeam } from "@/components/not-on-team";
@@ -86,9 +89,13 @@ export const Route = createFileRoute("/_authenticated/calls")({
     ],
   }),
   component: Calls,
-  pendingComponent: () => <main className="p-8 text-sm text-muted-foreground">Loading calls…</main>,
+  pendingComponent: () => (
+    <main className="mx-auto max-w-2xl px-4 py-6 text-sm text-muted-foreground sm:px-6 sm:py-12">
+      Loading calls…
+    </main>
+  ),
   errorComponent: ({ error }: ErrorComponentProps) => (
-    <main className="mx-auto max-w-2xl px-4 py-16">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
       <h1 className="text-xl font-semibold text-foreground">The call log couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
@@ -97,6 +104,13 @@ export const Route = createFileRoute("/_authenticated/calls")({
   ),
   notFoundComponent: () => <main className="p-8 text-foreground">Page not found.</main>,
 });
+
+// A clearly visible keyboard focus outline, shared by the controls on this page.
+const FOCUS =
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const NAV_LINK = `inline-flex min-h-11 items-center rounded-md px-2 underline-offset-4 hover:text-foreground hover:underline ${FOCUS}`;
+// Text boxes are taller on phones so they are easy to tap.
+const FIELD = `h-11 sm:h-10 ${FOCUS}`;
 
 const DIRECTION_ICONS = {
   incoming: PhoneIncoming,
@@ -158,7 +172,8 @@ function Calls() {
         recording_path: recordingPath,
       });
       if (error) {
-        if (recordingPath) await supabase.storage.from(CALL_RECORDINGS_BUCKET).remove([recordingPath]);
+        if (recordingPath)
+          await supabase.storage.from(CALL_RECORDINGS_BUCKET).remove([recordingPath]);
         throw new Error("The call couldn't be saved.");
       }
     },
@@ -197,102 +212,155 @@ function Calls() {
   if (!access.onTeam) return <NotOnTeam email={access.email} />;
 
   const shown = calls.filter((call) => matchesSearch(call, q));
+  const setSearch = (value: string) =>
+    navigate({ to: ".", search: value ? { q: value } : {}, replace: true });
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
-      <div className="flex gap-4 text-sm text-muted-foreground">
-        <Link to="/" className="underline-offset-4 hover:underline">
+    <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 pb-28 pt-4 sm:px-6 sm:py-12">
+      <nav aria-label="Pages" className="-mx-2 flex gap-2 text-sm text-muted-foreground">
+        <Link to="/" className={NAV_LINK}>
           ← Home
         </Link>
-        <Link to="/team" className="underline-offset-4 hover:underline">
+        <Link to="/team" className={NAV_LINK}>
           Team
         </Link>
-      </div>
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+      </nav>
+      <div className="mt-2 sm:mt-4 sm:flex sm:items-end sm:justify-between sm:gap-6">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Call log</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Call log
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Every call your team has added. Everyone on the team can see them.
           </p>
         </div>
-        <Button onClick={() => setAdding(true)}>
+        {/* Pinned within thumb reach on phones, in the heading row on wider screens. */}
+        <Button
+          onClick={() => setAdding(true)}
+          className={`fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 h-12 text-base shadow-lg sm:static sm:h-10 sm:shrink-0 sm:text-sm sm:shadow ${FOCUS}`}
+        >
           <Plus />
           Add call
         </Button>
       </div>
 
-      <div className="relative mt-6">
+      <div className="relative mt-5 sm:mt-6">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
           type="search"
           aria-label="Search calls"
           placeholder="Search by number, name or notes"
-          className="pl-9"
+          enterKeyHint="search"
+          className={`h-12 bg-card pl-10 pr-12 sm:h-11 [&::-webkit-search-cancel-button]:hidden ${FOCUS}`}
           value={q}
-          onChange={(event) =>
-            navigate({
-              to: ".",
-              search: event.target.value ? { q: event.target.value } : {},
-              replace: true,
-            })
-          }
+          onChange={(event) => setSearch(event.target.value)}
         />
+        {q ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Clear search"
+            className={`absolute right-0.5 top-1/2 size-11 -translate-y-1/2 text-muted-foreground sm:size-10 ${FOCUS}`}
+            onClick={() => setSearch("")}
+          >
+            <X />
+          </Button>
+        ) : null}
       </div>
 
+      <p role="status" className="mt-3 text-xs text-muted-foreground">
+        {calls.length === 0
+          ? ""
+          : q
+            ? `${shown.length} of ${calls.length} ${calls.length === 1 ? "call" : "calls"} match`
+            : `${calls.length} ${calls.length === 1 ? "call" : "calls"}`}
+      </p>
+
       {shown.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border p-10 text-center">
-          <p className="font-medium text-foreground">
+        <div className="mt-3 flex flex-col items-center rounded-xl border border-dashed border-border px-6 py-12 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            {calls.length === 0 ? (
+              <Phone className="size-5" aria-hidden="true" />
+            ) : (
+              <SearchX className="size-5" aria-hidden="true" />
+            )}
+          </span>
+          <p className="mt-4 font-medium text-foreground">
             {calls.length === 0 ? "No calls yet" : "No calls match your search"}
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 max-w-xs text-sm text-muted-foreground">
             {calls.length === 0
               ? "Add a call after you finish it to start the log."
               : "Try a different number or name."}
           </p>
+          {calls.length === 0 ? (
+            // Phones already show the pinned "Add call" button.
+            <Button
+              variant="outline"
+              className={`mt-5 hidden h-10 sm:inline-flex ${FOCUS}`}
+              onClick={() => setAdding(true)}
+            >
+              <Plus />
+              Add call
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className={`mt-5 h-11 sm:h-10 ${FOCUS}`}
+              onClick={() => setSearch("")}
+            >
+              Clear search
+            </Button>
+          )}
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
+        <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {shown.map((call) => {
             const direction = isDirection(call.direction) ? call.direction : "incoming";
             const Icon = DIRECTION_ICONS[direction];
             const canDelete = access.manager || call.user_id === userId;
+            const missed = direction === "missed";
             return (
-              <li key={call.id} className="p-4">
+              <li key={call.id} className="px-3 py-3 sm:px-4 sm:py-4">
                 <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
-                  <Icon
-                    className={`mt-0.5 size-5 shrink-0 ${direction === "missed" ? "text-destructive" : "text-muted-foreground"}`}
-                    aria-hidden="true"
-                  />
+                  <span
+                    className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full ${missed ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-base font-semibold leading-6 text-foreground">
                       {call.contact_name || call.phone_number}
                     </p>
                     {call.contact_name ? (
                       <p className="truncate text-sm text-muted-foreground">{call.phone_number}</p>
                     ) : null}
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {DIRECTION_LABELS[direction]}
-                      {direction === "missed" ? "" : ` · ${formatDuration(call.duration_seconds)}`}
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      <span
+                        className={
+                          missed ? "font-medium text-destructive" : "font-medium text-foreground"
+                        }
+                      >
+                        {DIRECTION_LABELS[direction]}
+                      </span>
+                      {missed ? "" : ` · ${formatDuration(call.duration_seconds)}`}
                       {` · ${new Date(call.called_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       Added by {call.staff_name || "a team member"}
                     </p>
-                    {call.notes ? (
-                      <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">
-                        {call.notes}
-                      </p>
-                    ) : null}
                   </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="-mr-1 flex shrink-0">
                     {call.recording_path ? (
                       <Button
                         variant="ghost"
                         size="icon"
+                        className={`size-11 [&_svg]:size-5 ${FOCUS}`}
                         aria-label={`Play recording of call with ${call.contact_name || call.phone_number}`}
+                        aria-pressed={playing?.id === call.id}
                         onClick={() => call.recording_path && play(call.id, call.recording_path)}
                       >
                         <Play />
@@ -302,6 +370,7 @@ function Calls() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        className={`size-11 text-muted-foreground hover:text-destructive [&_svg]:size-5 ${FOCUS}`}
                         aria-label={`Delete call with ${call.contact_name || call.phone_number}`}
                         onClick={() => setToDelete(call)}
                       >
@@ -310,6 +379,11 @@ function Calls() {
                     ) : null}
                   </div>
                 </div>
+                {call.notes ? (
+                  <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-muted px-3 py-2 text-sm text-foreground sm:ml-[3.25rem]">
+                    {call.notes}
+                  </p>
+                ) : null}
                 {playing?.id === call.id ? (
                   <audio controls autoPlay src={playing.url} className="mt-3 w-full">
                     <track kind="captions" />
@@ -322,12 +396,14 @@ function Calls() {
       )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add a call</DialogTitle>
             <DialogDescription>Fill this in after the call ends.</DialogDescription>
           </DialogHeader>
-          {adding ? <AddCallForm saving={add.isPending} onSave={(call) => add.mutate(call)} /> : null}
+          {adding ? (
+            <AddCallForm saving={add.isPending} onSave={(call) => add.mutate(call)} />
+          ) : null}
         </DialogContent>
       </Dialog>
 
@@ -386,6 +462,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
         <Label htmlFor="call-phone">Phone number</Label>
         <Input
           id="call-phone"
+          className={FIELD}
           type="tel"
           inputMode="tel"
           autoComplete="off"
@@ -398,6 +475,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
         <Label htmlFor="call-contact">Name (optional)</Label>
         <Input
           id="call-contact"
+          className={FIELD}
           maxLength={120}
           value={call.contactName}
           onChange={(event) => set({ contactName: event.target.value })}
@@ -410,6 +488,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
             <Button
               key={direction}
               type="button"
+              className={`h-11 px-2 sm:h-10 ${FOCUS}`}
               variant={call.direction === direction ? "default" : "outline"}
               aria-pressed={call.direction === direction}
               onClick={() => set({ direction })}
@@ -423,6 +502,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
         <Label htmlFor="call-when">When</Label>
         <Input
           id="call-when"
+          className={FIELD}
           type="datetime-local"
           value={call.calledAt}
           onChange={(event) => set({ calledAt: event.target.value })}
@@ -434,6 +514,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
             <Label htmlFor="call-minutes">Minutes</Label>
             <Input
               id="call-minutes"
+              className={FIELD}
               inputMode="numeric"
               maxLength={4}
               placeholder="0"
@@ -445,6 +526,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
             <Label htmlFor="call-seconds">Seconds</Label>
             <Input
               id="call-seconds"
+              className={FIELD}
               inputMode="numeric"
               maxLength={2}
               placeholder="0"
@@ -458,6 +540,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
         <Label htmlFor="call-notes">Notes (optional)</Label>
         <Textarea
           id="call-notes"
+          className={FOCUS}
           rows={3}
           maxLength={2000}
           value={call.notes}
@@ -468,6 +551,7 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
         <Label htmlFor="call-recording">Recording (optional, up to 50 MB)</Label>
         <Input
           id="call-recording"
+          className={FIELD}
           type="file"
           accept="audio/*,.amr,.3gp,.m4a,.mp3,.wav,.ogg,.aac"
           onChange={(event) => set({ recording: event.target.files?.[0] ?? null })}
@@ -479,7 +563,11 @@ function AddCallForm({ saving, onSave }: { saving: boolean; onSave: (call: NewCa
         </p>
       ) : null}
       <DialogFooter>
-        <Button type="submit" disabled={saving}>
+        <Button
+          type="submit"
+          disabled={saving}
+          className={`h-12 w-full text-base sm:h-10 sm:w-auto sm:text-sm ${FOCUS}`}
+        >
           {saving ? "Saving…" : "Save call"}
         </Button>
       </DialogFooter>
