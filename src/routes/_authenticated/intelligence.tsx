@@ -18,8 +18,8 @@ import {
   recentActivitiesQuery,
 } from "@/lib/leads.queries";
 import { executionStats, nextActionStatus } from "@/lib/next-action";
-
-const STALLED_DAYS = 7;
+import { OperatingPlanPanel, type PlanState } from "@/components/leads/operating-plan-panel";
+import { buildOperationalPlan, STALLED_DAYS } from "@/lib/operating-plan";
 
 export const Route = createFileRoute("/_authenticated/intelligence")({
   loader: ({ context }) => {
@@ -64,10 +64,17 @@ function Intelligence() {
   const members = useQuery({ ...orgMembersQuery(), enabled });
   if (!membership) return <NoWorkspace />;
   const manager = membership.role === "manager";
+  const memberName = (id: string) =>
+    members.data?.find((member) => member.user_id === id)?.display_name ??
+    (id === userId ? membership.displayName : null);
+  const planPanel = (state: PlanState) => (
+    <OperatingPlanPanel state={state} manager={manager} userId={userId} nameOf={memberName} />
+  );
 
   if (leads.isPending || activities.isPending) {
     return (
       <Page title="Intelligence">
+        {planPanel({ status: "loading" })}
         <Loading label="Reading your sales data…" />
       </Page>
     );
@@ -75,6 +82,13 @@ function Intelligence() {
   if (leads.isError || activities.isError) {
     return (
       <Page title="Intelligence">
+        {planPanel({
+          status: "error",
+          onRetry: () => {
+            leads.refetch();
+            activities.refetch();
+          },
+        })}
         <LoadError
           what="The insights"
           onRetry={() => {
@@ -102,6 +116,22 @@ function Intelligence() {
   const stats = executionStats(activities.data);
   const nameOf = (id: string | null) =>
     members.data?.find((member) => member.user_id === id)?.display_name ?? "Unassigned";
+
+  // Owners are checked against the member list only when a manager's list has loaded.
+  const plan = buildOperationalPlan({
+    leads: leads.data.leads,
+    total: leads.data.total,
+    userId,
+    role: manager ? "manager" : "agent",
+    now,
+    ...(manager && members.data
+      ? {
+          activeOwnerIds: members.data
+            .filter((member) => member.active)
+            .map((member) => member.user_id),
+        }
+      : {}),
+  });
 
   const coaching: string[] = [];
   if (stats.contacts === 0 && open.length > 0)
@@ -154,6 +184,7 @@ function Intelligence() {
           : "Your real progress, not just the number of calls."
       }
     >
+      {planPanel({ status: "ready", plan })}
       <Link
         to="/reports"
         className="mt-5 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xs outline-hidden transition-colors hover:border-primary/60 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
