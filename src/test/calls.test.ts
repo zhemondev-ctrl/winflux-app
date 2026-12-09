@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { callProblem, durationSeconds, formatDuration, matchesSearch, teamEmail } from "@/lib/calls";
+import {
+  callProblem,
+  durationSeconds,
+  formatDuration,
+  matchesSearch,
+  recordingLinkExpiry,
+  teamEmail,
+} from "@/lib/calls";
 
 describe("call log", () => {
   it("requires a phone number and a valid length", () => {
@@ -34,5 +41,10 @@ describe("call log", () => {
   it("stores team emails in lowercase and rejects non-emails", () => {
     expect(teamEmail("  Rahim@Example.com ")).toBe("rahim@example.com");
     expect(teamEmail("rahim")).toBeNull();
+  });
+
+  it("makes shared recording links stop working after 7 days", () => {
+    const made = new Date("2026-12-09T04:00:00Z");
+    expect(recordingLinkExpiry(made).toISOString()).toBe("2026-12-16T04:00:00.000Z");
   });
 });

@@ -2,6 +2,7 @@ import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import {
+  Link2,
   Phone,
   PhoneIncoming,
   PhoneMissed,
@@ -47,6 +48,9 @@ import {
   formatDuration,
   isDirection,
   matchesSearch,
+  RECORDING_LINK_DAYS,
+  RECORDING_LINK_SECONDS,
+  recordingLinkExpiry,
   type Direction,
 } from "@/lib/calls";
 import { teamAccessQuery } from "@/lib/team-access";
@@ -209,6 +213,21 @@ function Calls() {
     setPlaying({ id, url: data.signedUrl });
   }
 
+  // Only team members can make a link; whoever receives it can open that one recording without signing in.
+  async function copyLink(path: string) {
+    const { data, error } = await supabase.storage
+      .from(CALL_RECORDINGS_BUCKET)
+      .createSignedUrl(path, RECORDING_LINK_SECONDS);
+    if (error || !data) return void toast.error("The recording link couldn't be created.");
+    try {
+      await navigator.clipboard.writeText(data.signedUrl);
+    } catch {
+      return void toast.error("The link couldn't be copied. Check that copying is allowed.");
+    }
+    const until = recordingLinkExpiry(new Date()).toLocaleDateString([], { dateStyle: "medium" });
+    toast.success(`Recording link copied. Anyone with it can listen until ${until}.`);
+  }
+
   if (!access.onTeam) return <NotOnTeam email={access.email} />;
 
   const shown = calls.filter((call) => matchesSearch(call, q));
@@ -364,6 +383,18 @@ function Calls() {
                         onClick={() => call.recording_path && play(call.id, call.recording_path)}
                       >
                         <Play />
+                      </Button>
+                    ) : null}
+                    {call.recording_path ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={`size-11 [&_svg]:size-5 ${FOCUS}`}
+                        title={`Copy a link to this recording (works for ${RECORDING_LINK_DAYS} days)`}
+                        aria-label={`Copy link to recording of call with ${call.contact_name || call.phone_number}`}
+                        onClick={() => call.recording_path && copyLink(call.recording_path)}
+                      >
+                        <Link2 />
                       </Button>
                     ) : null}
                     {canDelete ? (

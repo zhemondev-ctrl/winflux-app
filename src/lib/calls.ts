@@ -1,6 +1,15 @@
 export const CALL_RECORDINGS_BUCKET = "call-recordings";
 export const MAX_RECORDING_BYTES = 50 * 1024 * 1024;
 
+// A shared recording link opens without signing in, for this long. The workspace blocks public
+// file storage, so links are time-limited ones made by a team member, never a public address.
+export const RECORDING_LINK_DAYS = 7;
+export const RECORDING_LINK_SECONDS = RECORDING_LINK_DAYS * 24 * 60 * 60;
+
+export function recordingLinkExpiry(now: Date): Date {
+  return new Date(now.getTime() + RECORDING_LINK_SECONDS * 1000);
+}
+
 export const DIRECTIONS = ["incoming", "outgoing", "missed"] as const;
 export type Direction = (typeof DIRECTIONS)[number];
 
