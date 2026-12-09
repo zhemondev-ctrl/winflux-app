@@ -154,7 +154,7 @@ public final class SalesActivity extends Activity {
             return;
         }
         new AlertDialog.Builder(this).setTitle(target.label)
-            .setMessage("Winstone ওয়ার্কস্পেসে এই পেজ খুলবেন?")
+            .setMessage("WinFlux ওয়ার্কস্পেসে এই পেজ খুলবেন?")
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("খুলুন", (dialog, which) -> open(target)).show();
     }

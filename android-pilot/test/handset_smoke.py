@@ -24,7 +24,7 @@ wait_for_text("আজকের কাজ")
 adb("shell", "am", "force-stop", PACKAGE)
 adb("shell", "am", "start", "-W", "-n", ACTIVITY, "-a", "android.intent.action.SEND",
     "-t", "text/plain", "--es", "android.intent.extra.TEXT", "today")
-wait_for_text("Winstone ওয়ার্কস্পেসে এই পেজ খুলবেন?")
+wait_for_text("WinFlux ওয়ার্কস্পেসে এই পেজ খুলবেন?")
 adb("shell", "input", "keyevent", "4")
 wait_for_text("WinFlux")
 adb("shell", "am", "force-stop", PACKAGE)
