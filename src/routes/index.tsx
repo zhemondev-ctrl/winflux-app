@@ -54,6 +54,9 @@ function Index() {
               <span className="min-w-0 truncate text-sm text-foreground">
                 Signed in as {account.data}
               </span>
+              <Button asChild>
+                <Link to="/files">Your files</Link>
+              </Button>
               <Button variant="outline" onClick={handleSignOut}>
                 Sign out
               </Button>
