@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import space.trendflux.winflux.agent.AppModel
 import space.trendflux.winflux.agent.BriefState
+import space.trendflux.winflux.agent.Sync
 import space.trendflux.winflux.agent.Contact
 import space.trendflux.winflux.agent.actionLabel
 import space.trendflux.winflux.agent.actionStatus
@@ -108,9 +109,9 @@ fun LeadScreen(model: AppModel) {
                     Text(tr("কল করুন", "Call"), fontWeight = FontWeight.SemiBold)
                 }
                 // Reopening a closed lead is a manager's decision, made in the web app.
-                OutlinedButton(onClick = model::startReport, enabled = !closed, modifier = Modifier.weight(1f).height(52.dp).testTag("lead-report"), shape = RoundedCornerShape(14.dp)) {
+                OutlinedButton(onClick = model::startReport, enabled = !closed && !lead.doNotContact && model.detailSync is Sync.Done, modifier = Modifier.weight(1f).height(52.dp).testTag("lead-report"), shape = RoundedCornerShape(14.dp)) {
                     Icon(Icons.Filled.Create, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                    Text(tr("রিপোর্ট দিন", "Report"), fontWeight = FontWeight.SemiBold, color = if (closed) Muted else Ink)
+                    Text(if (model.hasPendingReport(lead.id)) tr("খসড়া খুলুন", "Resume draft") else tr("রিপোর্ট দিন", "Report"), fontWeight = FontWeight.SemiBold, color = if (closed) Muted else Ink)
                 }
             }
         }

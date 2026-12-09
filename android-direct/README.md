@@ -71,3 +71,6 @@ Version 3.0.8 fails closed when session verification is unavailable or unknown, 
 
 
 Version 3.0.9 adds bilingual first-install instructions for manager-issued Employee ID and temporary PIN, normalizes Bengali keyboard digits to the existing ASCII server contract, and keeps PIN input out of Compose saved-instance state. PIN fields clear after successful change. Existing server policy remains authoritative; no default or shared PIN, new database, direct OpenAI key, or permissions are embedded in the APK.
+
+
+Version 3.0.10 adds tap-to-hear generic guided interview questions using an installed offline Android TTS voice, with text fallback and lifecycle shutdown. No customer text is read out and no microphone permission is added. Unfinished report drafts (including the same report UUID after a failed save) can be resumed from the same lead within the active app session. Drafts are memory-only, cleared at sign-out; not a persistent offline queue. Interview answers must first be added to the draft. Report opening requires a fresh lead and respects closed/do-not-contact state. No production database or web changes.

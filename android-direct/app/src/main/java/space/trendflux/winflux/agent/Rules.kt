@@ -52,6 +52,11 @@ data class ReportDraft(
     val nextDueAt: Instant? = null,
 )
 
+// A paused, unsent draft is retained in memory only until session end.
+fun ReportDraft.hasReportWork(): Boolean =
+    result != null || summary.isNotBlank() || channel != Channel.CALL ||
+        reason != null || verified || progressed || nextAction != null || nextDueAt != null
+
 enum class ReportField { RESULT, SUMMARY, REASON, VERIFIED, NEXT_ACTION, NEXT_DUE }
 enum class ReportProblem {
     RESULT_REQUIRED, CALL_ONLY, NOTE_REQUIRED, NOTE_TOO_LONG, REASON_REQUIRED, VERIFY_WRONG_NUMBER,

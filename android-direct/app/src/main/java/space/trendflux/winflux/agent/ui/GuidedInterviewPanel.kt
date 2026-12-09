@@ -1,6 +1,10 @@
 package space.trendflux.winflux.agent.ui
 
 import android.content.ActivityNotFoundException
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +17,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import space.trendflux.winflux.agent.*
@@ -36,6 +43,26 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
     val index = step.coerceIn(0, questions.lastIndex)
     val q = questions[index]
     val question = if (bn) q.bn else q.en
+    val context = LocalContext.current.applicationContext
+    var speaker by remember { mutableStateOf<TextToSpeech?>(null) }
+    var speakerReady by remember { mutableStateOf(false) }
+    DisposableEffect(context) {
+        var disposed = false
+        val main = Handler(Looper.getMainLooper())
+        val engine = TextToSpeech(context) { code ->
+            main.post { if (!disposed) speakerReady = code == TextToSpeech.SUCCESS }
+        }
+        speaker = engine
+        onDispose {
+            disposed = true
+            speakerReady = false
+            engine.stop()
+            engine.shutdown()
+            speaker = null
+        }
+    }
+    LaunchedEffect(question, locked) { speaker?.stop() }
+    val readError = tr("এই ভাষায় প্রশ্ন শোনার সুবিধা নেই। প্রশ্নটি পড়ে উত্তর দিন।", "Question playback is unavailable in this language. Read the question instead.")
     val voiceError = tr("ভয়েস সুবিধা নেই। লিখে উত্তর দিন।", "Voice input unavailable. Type your answer.")
     val merged = mergeInterview(model.draft.summary, questions, answers, bn)
     val applied = merged != null && merged == model.draft.summary
@@ -54,6 +81,16 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
             Text(tr("একটি করে উত্তর দিন। না জানলে ফাঁকা রাখুন। এটি আপনার নিজের বর্ণনা, কল রেকর্ডিং নয়।", "Answer one question at a time. Leave unknown answers blank. This is your account, not a call recording."), color = Muted)
             Text("${index + 1} / ${questions.size}", color = Muted)
             Text(question, fontWeight = FontWeight.SemiBold)
+            OutlinedButton(onClick = {
+                val engine = speaker
+                val locale = if (bn) Locale.forLanguageTag("bn-BD") else Locale.US
+                val voice = engine?.voices?.firstOrNull { it.locale.language == locale.language && !it.isNetworkConnectionRequired }
+                if (engine == null || voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS ||
+                    engine.speak(question, TextToSpeech.QUEUE_FLUSH, null, "interview-question") != TextToSpeech.SUCCESS) {
+                    status = readError
+                } else status = ""
+            }, enabled = speakerReady && !locked && voiceStep == -1) { Text(tr("প্রশ্ন শুনুন", "Hear question")) }
+            if (!speakerReady) Text(tr("প্রশ্ন পড়ে উত্তর দিতে পারবেন।", "You can still read and answer the question."), color = Muted, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = answers[index],
                 onValueChange = { value -> answers = ArrayList(answers).apply { this[index] = value.take(220) }; status = "" },
@@ -61,6 +98,7 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
                 label = { Text(tr("উত্তর", "Answer")) }, minLines = 2,
             )
             OutlinedButton(onClick = {
+                speaker?.stop()
                 voiceStep = index
                 try { launcher.launch(dictationIntent(bn, question)) }
                 catch (_: ActivityNotFoundException) { voiceStep = -1; status = voiceError }

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -73,6 +74,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var draft by mutableStateOf(ReportDraft())
     var save by mutableStateOf<SaveState>(SaveState.Editing); private set
     private var reportId: UUID = UUID.randomUUID()
+    private data class PendingReport(val id: UUID, val draft: ReportDraft, val state: SaveState)
+    private val pendingReports = mutableStateMapOf<String, PendingReport>()
+    fun hasPendingReport(leadId: String): Boolean = pendingReports.containsKey(leadId)
 
     var callMark by mutableStateOf<CallMark?>(null); private set
     var callBusy by mutableStateOf(false); private set
@@ -162,7 +166,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         leads = emptyList(); recent = emptyList(); history = emptyList()
         leadsSync = Sync.Idle; recentSync = Sync.Idle; detailSync = Sync.Idle
         openLeadId = null; openLead = null; brief = BriefState.None; dismissDialReview()
-        reporting = false; draft = ReportDraft(); save = SaveState.Editing
+        reporting = false; draft = ReportDraft(); save = SaveState.Editing; pendingReports.clear()
         callMark = null; callStartedAt = null; callFailed = null
         verificationFailure = null
         notice = why
@@ -276,17 +280,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // One opened form makes one report id, so a retry or double tap never saves a second report.
     fun startReport() {
         val lead = openLead ?: return
-        reportId = UUID.randomUUID()
-        draft = ReportDraft(stage = if (isClosedStage(lead.stage)) "contacted" else lead.stage)
-        save = SaveState.Editing
+        if (reporting || detailSync !is Sync.Done || isClosedStage(lead.stage) || lead.doNotContact) return
+        val pending = pendingReports.remove(lead.id)
+        reportId = pending?.id ?: UUID.randomUUID()
+        draft = pending?.draft ?: ReportDraft(stage = lead.stage)
+        save = pending?.state ?: SaveState.Editing
         reporting = true
     }
 
     fun cancelReport() {
         if (save == SaveState.Sending) return
+        val id = openLeadId
+        val wasSaved = save is SaveState.Saved
+        if (id != null) {
+            if (!wasSaved && (save is SaveState.Failed || draft.hasReportWork())) {
+                pendingReports[id] = PendingReport(reportId, draft, save)
+            } else pendingReports.remove(id)
+        }
         reporting = false
-        if (save is SaveState.Saved) refresh()
+        draft = ReportDraft()
         save = SaveState.Editing
+        if (wasSaved) refresh()
     }
 
     fun sendReport() {
@@ -298,6 +312,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val id = reportId
         save = SaveState.Sending
         ask({ api.report(lead.id, id, toSend) }) { reply ->
+            if (phase != Phase.READY || !reporting || reportId != id || openLeadId != lead.id) return@ask
             save = when (reply) {
                 is Reply.Ok -> {
                     if (dialledLeadId == lead.id) dismissDialReview()

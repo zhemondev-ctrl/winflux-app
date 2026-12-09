@@ -116,4 +116,12 @@ class RulesTest {
         assertFalse(pinStrongEnough(pinInput("১২৩৪৫৬")))
     }
 
+
+    @Test fun `only meaningful unfinished report work needs retention`() {
+        assertFalse(ReportDraft(stage = "qualified").hasReportWork())
+        assertTrue(ReportDraft(summary = "Client requested details").hasReportWork())
+        assertTrue(ReportDraft(result = CallResult.NO_ANSWER).hasReportWork())
+        assertTrue(ReportDraft(channel = Channel.MEETING).hasReportWork())
+    }
+
 }

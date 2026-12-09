@@ -95,6 +95,7 @@ fun ReportScreen(model: AppModel) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(lead.name.ifBlank { lead.phone }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(tr("কী হলো, আর এরপর কী হবে।", "What happened, and what happens next."), color = Muted)
+        Text(tr("ফিরে গেলে রিপোর্টের লেখা এই সেশনে থাকবে। ইন্টারভিউয়ের উত্তর আগে খসড়ায় যুক্ত করুন। লগ আউট বা অ্যাপ বন্ধ হলে অসম্পূর্ণ লেখা হারাতে পারে।", "Going back keeps your report draft in this session. Add interview answers to the draft first. Signing out or closing the app may lose unfinished work."), color = Muted, style = MaterialTheme.typography.bodySmall)
         if (model.dialledLeadId == lead.id) {
             Text(tr("ডায়ালার খোলা হয়েছে; সংযোগ ও কথোপকথনের ফল নিজে নিশ্চিত করুন।", "Dialler opened; confirm whether the call happened and its outcome yourself."), color = Muted, style = MaterialTheme.typography.bodySmall)
         }
