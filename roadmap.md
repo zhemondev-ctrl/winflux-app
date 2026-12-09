@@ -10,3 +10,5 @@
 - [ ] Owner's uploads (Winflux-App-Web-Android-Lovable.zip, _1.zip, Winflux-App-Source.zip, Winflux-App-v0.7.0-preview.apk): inspect, report what is inside, decide with the owner what to bring into this app (web AI chat, Android setup).
 - [ ] Full A–Z audit and user-friendly redesign of every screen: write the plan here as numbered steps, then work through them one by one.
 - [ ] Guided Sales Execution Engine (owner's blueprint, 05:10 UTC): Phase 1 Smart Today with next best action, before-call brief, guided script, quick after-call report with outcome-specific questions, mistake prevention; Phase 2 AI coaching per agent (record-based only), Bengali voice reporting, objection help; Phase 3 lead quality vs execution view, manager commands. Detailed numbered plan to be written below.
+- [ ] Owner approved applying database changes to the live database (05:15 UTC): apply db/pending/0006_agent_identity.sql, turn on ID + PIN sign-in, manager provisioning and PIN change screens, shared team photos.
+- [x] Owner chose: build the ZIP's features (AI, the rest) here in WinFlux; no old DakJog data is brought over.

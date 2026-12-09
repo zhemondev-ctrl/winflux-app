@@ -151,6 +151,42 @@ const MESSAGES = {
   "roster.inactive": ["Inactive", "নিষ্ক্রিয়"],
   "roster.you": ["You", "আপনি"],
 
+  "home.morning": ["Good morning, {name}", "সুপ্রভাত, {name}"],
+  "home.afternoon": ["Good afternoon, {name}", "শুভ অপরাহ্ন, {name}"],
+  "home.evening": ["Good evening, {name}", "শুভ সন্ধ্যা, {name}"],
+  "home.assigned": ["Assigned", "আপনার লিড"],
+  "home.done": ["Contacts today", "আজ যোগাযোগ"],
+  "home.pending": ["Pending", "বাকি"],
+  "home.nextBest": ["Next best action", "এখন যা করবেন"],
+  "home.history": ["View history", "ইতিহাস দেখুন"],
+  "home.callNow": ["Call customer", "কল করুন"],
+  "home.setPlan": [
+    "No next action is set. Call and agree the next step.",
+    "পরবর্তী কাজ ঠিক করা নেই। কল করে পরের ধাপ ঠিক করুন।",
+  ],
+  "home.lateBy": ["{status}: {action} · {when}", "{status}: {action} · {when}"],
+
+  "brief.button": ["Get AI guidance", "AI গাইড নিন"],
+  "brief.title": ["Before the call", "কলের আগে"],
+  "brief.note": [
+    "An AI draft from this lead's recorded notes and contacts. The client's name, phone and email are not sent. Check it against what you know.",
+    "এই লিডের রেকর্ড করা নোট ও যোগাযোগ থেকে AI-এর খসড়া। ক্লায়েন্টের নাম, ফোন ও ইমেইল পাঠানো হয় না। নিজের জানা তথ্যের সাথে মিলিয়ে নিন।",
+  ],
+  "brief.loading": ["Preparing the brief…", "গাইড তৈরি হচ্ছে…"],
+  "brief.failed": [
+    "The brief couldn't be prepared. Try again.",
+    "গাইড তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+  ],
+  "brief.busy": [
+    "The AI service is busy or out of credit right now. Try again later.",
+    "AI সার্ভিস এখন ব্যস্ত অথবা ক্রেডিট শেষ। পরে আবার চেষ্টা করুন।",
+  ],
+  "brief.known": ["Already known", "যা জানা আছে"],
+  "brief.missing": ["Still to find out", "যা জানা বাকি"],
+  "brief.script": ["Suggested opening", "যেভাবে শুরু করতে পারেন"],
+  "brief.expected": ["Aim for", "লক্ষ্য"],
+  "brief.none": ["Nothing recorded yet.", "এখনও কিছু রেকর্ড নেই।"],
+
   "voice.title": ["Voice actions", "ভয়েস কমান্ড"],
   "voice.hold": ["Hold to talk", "চেপে ধরে বলুন"],
   "voice.listening": ["Listening… release to send", "শুনছি… ছেড়ে দিলে পাঠানো হবে"],

@@ -4,6 +4,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ClipboardCheck, Pencil } from "lucide-react";
 import { LeadForm } from "@/components/leads/lead-form";
+import { CallBriefButton } from "@/components/leads/call-brief";
 import { LogActivityForm } from "@/components/leads/log-activity";
 import {
   FollowUp,
@@ -341,12 +342,15 @@ function NextActionCard({ lead, role, ownerName }: { lead: Lead; role: Role; own
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Responsible: {ownerName}</p>
         </div>
-        {closed && role !== "manager" ? null : (
-          <Button className="h-12 text-base sm:h-10 sm:text-sm" onClick={() => setLogging(true)}>
-            <ClipboardCheck />
-            Log activity
-          </Button>
-        )}
+        <div className="grid gap-2 sm:grid-flow-col">
+          {closed ? null : <CallBriefButton leadId={lead.id} className="h-12 sm:h-10" />}
+          {closed && role !== "manager" ? null : (
+            <Button className="h-12 text-base sm:h-10 sm:text-sm" onClick={() => setLogging(true)}>
+              <ClipboardCheck />
+              Log activity
+            </Button>
+          )}
+        </div>
       </div>
       <Dialog open={logging} onOpenChange={setLogging}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">

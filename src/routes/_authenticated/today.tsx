@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Phone } from "lucide-react";
 import { useLang } from "@/components/lang";
+import { CallBriefButton } from "@/components/leads/call-brief";
 import { NoWorkspace, PageLoading } from "@/components/leads/parts";
 import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,8 @@ import {
 import { myAvatarQuery } from "@/lib/profile.queries";
 import { nextActionStatus, type ActionStatus } from "@/lib/next-action";
 import { cn } from "@/lib/utils";
-import { membershipQuery, myLeadsQuery } from "@/lib/leads.queries";
+import { nextBestLead, pendingCount } from "@/lib/lead-brief";
+import { membershipQuery, myContactsTodayQuery, myLeadsQuery } from "@/lib/leads.queries";
 
 export const Route = createFileRoute("/_authenticated/today")({
   loader: ({ context }) => {
@@ -65,8 +67,14 @@ function Today() {
   const { data: membership } = useSuspenseQuery(membershipQuery(userId));
   const leads = useQuery({ ...myLeadsQuery(userId), enabled: membership !== null });
   const photo = useQuery({ ...myAvatarQuery(userId), enabled: membership !== null });
+  const doneToday = useQuery({ ...myContactsTodayQuery(userId), enabled: membership !== null });
   if (!membership) return <NoWorkspace />;
   const now = new Date();
+  const best = nextBestLead(leads.data ?? [], now);
+  const bestStatus = best ? nextActionStatus(best.next_follow_up_at, now) : "none";
+  const hour = now.getHours();
+  const greeting: MessageKey =
+    hour < 12 ? "home.morning" : hour < 17 ? "home.afternoon" : "home.evening";
   const grouped = GROUPS.map((group) => ({
     ...group,
     rows: (leads.data ?? []).filter(
@@ -85,8 +93,8 @@ function Today() {
               month: "long",
             })}
           </p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-            {t("today.title")}
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight break-words text-foreground md:text-3xl">
+            {t(greeting, { name: membership.displayName.split(" ").slice(-1)[0] ?? "" })}
           </h1>
         </div>
         <Link
@@ -101,9 +109,69 @@ function Today() {
           />
         </Link>
       </div>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-        {t("today.intro", { name: membership.displayName })}
-      </p>
+      {leads.data ? (
+        <>
+          <dl className="mt-4 grid grid-cols-3 gap-2">
+            {(
+              [
+                ["home.assigned", leads.data.length],
+                ["home.done", doneToday.data ?? 0],
+                ["home.pending", pendingCount(leads.data, now)],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-border bg-card px-3 py-2.5">
+                <dd className="text-2xl font-semibold text-foreground tabular-nums">
+                  {formatNumber(lang, value)}
+                </dd>
+                <dt className="text-xs leading-snug text-muted-foreground">{t(label)}</dt>
+              </div>
+            ))}
+          </dl>
+          {best ? (
+            <section
+              aria-labelledby="next-best-title"
+              className="mt-3 rounded-2xl border border-primary/40 bg-card p-4"
+            >
+              <h2 id="next-best-title" className="text-xs font-semibold text-muted-foreground">
+                {t("home.nextBest")}
+              </h2>
+              <p className="mt-1 truncate text-lg font-semibold text-foreground">
+                {best.full_name}
+              </p>
+              <p
+                className={cn(
+                  "text-sm leading-relaxed break-words",
+                  bestStatus === "upcoming" || bestStatus === "today"
+                    ? "text-foreground"
+                    : "font-medium text-destructive",
+                )}
+              >
+                {best.next_follow_up_at
+                  ? t("home.lateBy", {
+                      status: t(`status.${bestStatus}`),
+                      action: actionLabel(lang, best.next_action),
+                      when: formatWhenIn(lang, new Date(best.next_follow_up_at)),
+                    })
+                  : t("home.setPlan")}
+              </p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                <Button asChild className="h-11">
+                  <a href={`tel:${best.phone_e164}`}>
+                    <Phone aria-hidden="true" />
+                    {t("home.callNow")}
+                  </a>
+                </Button>
+                <CallBriefButton leadId={best.id} className="h-11" />
+                <Button asChild variant="outline" className="h-11">
+                  <Link to="/leads/$leadId" params={{ leadId: best.id }}>
+                    {t("home.history")}
+                  </Link>
+                </Button>
+              </div>
+            </section>
+          ) : null}
+        </>
+      ) : null}
 
       <VoicePanel isManager={membership.role === "manager"} myLeads={leads.data ?? null} />
 
@@ -120,37 +188,6 @@ function Today() {
         </div>
       ) : (
         <>
-          <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {grouped
-              .filter((group) => group.status !== "upcoming")
-              .map((group) => (
-                <li key={group.status}>
-                  <a
-                    href={`#group-${group.status}`}
-                    aria-disabled={group.rows.length === 0}
-                    className={cn(
-                      "block rounded-xl border border-border bg-card px-3 py-2.5 outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50",
-                      group.rows.length === 0 && "pointer-events-none opacity-60",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "block text-2xl font-semibold tabular-nums",
-                        group.urgent && group.rows.length > 0
-                          ? "text-destructive"
-                          : "text-foreground",
-                      )}
-                    >
-                      {formatNumber(lang, group.rows.length)}
-                    </span>
-                    <span className="block text-xs leading-snug text-muted-foreground">
-                      {t(group.chip)}
-                    </span>
-                  </a>
-                </li>
-              ))}
-          </ul>
-
           {leads.data.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center">
               <p className="font-medium text-foreground">{t("today.emptyTitle")}</p>

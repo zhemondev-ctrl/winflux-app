@@ -197,3 +197,20 @@ export const openLeadNamesQuery = () =>
       return data;
     },
   });
+
+// How many contacts this person has logged since the start of their own day.
+export const myContactsTodayQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["leads", "my-contacts-today", userId],
+    queryFn: async () => {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const { count, error } = await supabase
+        .from("lead_activities")
+        .select("id", { count: "exact", head: true })
+        .eq("actor_id", userId)
+        .gte("created_at", start);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
