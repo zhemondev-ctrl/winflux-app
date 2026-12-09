@@ -74,3 +74,6 @@ Version 3.0.9 adds bilingual first-install instructions for manager-issued Emplo
 
 
 Version 3.0.10 adds tap-to-hear generic guided interview questions using an installed offline Android TTS voice, with text fallback and lifecycle shutdown. No customer text is read out and no microphone permission is added. Unfinished report drafts (including the same report UUID after a failed save) can be resumed from the same lead within the active app session. Drafts are memory-only, cleared at sign-out; not a persistent offline queue. Interview answers must first be added to the draft. Report opening requires a fresh lead and respects closed/do-not-contact state. No production database or web changes.
+
+
+Version 3.0.11 isolates in-flight responses across sign-out and sign-in, rejects refresh responses naming another account, and clears the workspace before logout completes. Old responses cannot reopen the workspace or retry using a different account. Adds API regression tests and a bilingual sign-out state. No new permissions or backend changes.

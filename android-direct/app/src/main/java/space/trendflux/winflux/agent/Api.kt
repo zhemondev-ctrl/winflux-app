@@ -28,8 +28,11 @@ class WinFluxApi(
     private val publicKey: String = Config.PUBLIC_KEY,
 ) {
     val session: Session? get() = store.load()
+    // Identity lifetime, not token lifetime. Refreshing a token does not change the epoch.
+    @Volatile private var sessionEpoch = 0L
 
     // Employee ID + PIN. Ok(true) means the starting PIN must be replaced before anything else.
+    @Synchronized
     fun signIn(loginId: String, pin: String): Reply<Boolean> {
         val body = JSONObject().put("loginId", normalizeLoginId(loginId)).put("pin", pin).toString()
         val response = try {
@@ -48,11 +51,14 @@ class WinFluxApi(
         val userId = userIdOf(access) ?: return Reply.Fail(Problem.SERVER)
         if (refresh.isBlank() || !isUuid(userId)) return Reply.Fail(Problem.SERVER)
         store.save(Session(access, refresh, userId))
+        sessionEpoch++
         return Reply.Ok(json.optBoolean("mustChange"))
     }
 
+    @Synchronized
     fun signOut() {
         val current = store.load()
+        sessionEpoch++
         store.clear()
         if (current != null) try {
             transport.send("POST", "$dataUrl/auth/v1/logout?scope=local", headers(current.accessToken), "{}")
@@ -187,14 +193,21 @@ class WinFluxApi(
     // Runs one request as the signed-in person. An expired session is renewed once and the request
     // repeated; a session the server no longer accepts is forgotten.
     private fun authed(call: (String) -> HttpResponse): Reply<String> {
-        val first = store.load() ?: return Reply.Fail(Problem.SIGNED_OUT)
+        val snapshot = synchronized(this) { store.load()?.let { it to sessionEpoch } }
+            ?: return Reply.Fail(Problem.SIGNED_OUT)
+        val (first, epoch) = snapshot
         return try {
             var response = call(first.accessToken)
+            if (sessionEpoch != epoch) return Reply.Fail(Problem.SERVER)
             if (response.status == 401) {
-                val renewed = renew(first.accessToken) ?: return Reply.Fail(Problem.SIGNED_OUT)
+                val renewed = renew(first, epoch) ?: return if (sessionEpoch != epoch) Reply.Fail(Problem.SERVER) else Reply.Fail(Problem.SIGNED_OUT)
                 response = call(renewed.accessToken)
+                if (sessionEpoch != epoch) return Reply.Fail(Problem.SERVER)
                 if (response.status == 401) {
-                    store.clear()
+                    synchronized(this) {
+                        if (sessionEpoch != epoch || store.load()?.accessToken != renewed.accessToken) return Reply.Fail(Problem.SERVER)
+                        store.clear()
+                    }
                     return Reply.Fail(Problem.SIGNED_OUT)
                 }
             }
@@ -210,9 +223,11 @@ class WinFluxApi(
     // Swaps the stored session for a fresh one. Returns null (and forgets the session) when the
     // server refuses; throws IOException when it cannot be reached, leaving the session in place.
     @Synchronized
-    private fun renew(staleAccessToken: String): Session? {
+    private fun renew(first: Session, epoch: Long): Session? {
+        if (sessionEpoch != epoch) return null
         val current = store.load() ?: return null
-        if (current.accessToken != staleAccessToken) return current // another request already renewed it
+        if (current.userId != first.userId) return null
+        if (current.accessToken != first.accessToken) return current // another request already renewed it
         val body = JSONObject().put("refresh_token", current.refreshToken).toString()
         val response = transport.send("POST", "$dataUrl/auth/v1/token?grant_type=refresh_token", mapOf("apikey" to publicKey), body)
         if (response.status >= 500) throw IOException("renew unavailable")
@@ -220,7 +235,7 @@ class WinFluxApi(
         val access = json?.optString("access_token").orEmpty()
         val refresh = json?.optString("refresh_token").orEmpty()
         val userId = userIdOf(access)
-        if (access.isBlank() || refresh.isBlank() || userId == null) {
+        if (access.isBlank() || refresh.isBlank() || userId != current.userId) {
             store.clear()
             return null
         }
