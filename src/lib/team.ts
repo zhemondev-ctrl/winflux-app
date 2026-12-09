@@ -5,7 +5,7 @@ export const MEMBER_ROLES = ["agent", "manager"] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
 export const MEMBER_ROLE_LABELS: Record<MemberRole, string> = {
   agent: "Agent",
-  manager: "Manager",
+  manager: "Operator",
 };
 
 export function isMemberRole(value: string): value is MemberRole {

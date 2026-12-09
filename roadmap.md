@@ -36,10 +36,12 @@ Next (each needs a database change; the owner approved applying them)
 - [ ] Not yet checked on a real phone: microphone speech recognition and spoken replies (checked with a simulated microphone only).
 
 ## Asked on 9 Dec (security list pasted back by the owner)
-- [ ] Call log team access: stop trusting an unverified sign-in email (critical)
-- [ ] 7-day recording links keep working after a member is removed — owner's decision on length
+- [x] Call log team access: a team-list email counts only when the sign-in confirmed the mailbox (owner path checked; not tried as an impostor)
+- [x] 7-day recording links: owner confirmed keeping 7 days (9 Dec)
 - [ ] Playback (10 min) and team photo (1 h) links outlive removal
-- [ ] Any signed-in person can check whether an account is an admin (`has_role`)
+- [x] `has_role` answers only for the caller's own account
 - [ ] PIN sign-in: managers resetting other managers; starting PINs never expire
-- [ ] Unclear note "mail maske clik embaded" — asked the owner what it means
+- [x] Email addresses hidden until tapped (profile, lead page, call-log team list)
 - [x] Logo in the header, home page, browser tab and app icon
+- [x] Owner's photo (white background, AI edit to confirm) and photos in the Command Center team list
+- [x] Show "Operator" instead of the manager label on the Command Center team list

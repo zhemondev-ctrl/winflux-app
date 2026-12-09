@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { MaskedEmail } from "@/components/masked-email";
 
 export function NotOnTeam({ email }: { email: string }) {
   return (
@@ -10,8 +11,8 @@ export function NotOnTeam({ email }: { email: string }) {
         You're not on the team yet
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Ask a manager to add {email || "your email address"} to the team. After that you can see
-        and add calls here.
+        Ask a manager to add {email ? <MaskedEmail email={email} /> : "your email address"} to the
+        team. After that you can see and add calls here.
       </p>
     </main>
   );

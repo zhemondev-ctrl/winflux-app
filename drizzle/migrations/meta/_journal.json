@@ -64,6 +64,20 @@
       "when": 1796794872186,
       "tag": "0008_team_members",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796795682241,
+      "tag": "0009_verified_staff_email_and_own_role_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796795718096,
+      "tag": "0010_staff_email_any_verified_provider",
+      "breakpoints": true
     }
   ]
 }

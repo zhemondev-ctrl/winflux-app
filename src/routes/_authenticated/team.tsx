@@ -3,7 +3,9 @@ import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@ta
 import { useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { MaskedEmail } from "@/components/masked-email";
 import { NotOnTeam } from "@/components/not-on-team";
+import { maskEmail } from "@/lib/mask-email";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -150,12 +152,12 @@ function Team() {
         <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
           {emails.map((email) => (
             <li key={email} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
-              <span className="min-w-0 truncate text-sm text-foreground">{email}</span>
+              <MaskedEmail email={email} className="min-w-0 justify-self-start text-sm text-foreground" />
               {access.manager ? (
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Remove ${email}`}
+                  aria-label={`Remove ${maskEmail(email)}`}
                   onClick={() => remove.mutate(email)}
                 >
                   <Trash2 />

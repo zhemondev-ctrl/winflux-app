@@ -82,7 +82,7 @@ const MESSAGES = {
   "today.call": ["Call {name}", "{name}-কে কল করুন"],
   "today.open": ["Open {name}", "{name} খুলুন"],
 
-  "role.manager": ["Manager", "ম্যানেজার"],
+  "role.manager": ["Operator", "অপারেটর"],
   "role.agent": ["Agent", "এজেন্ট"],
 
   "profile.title": ["My profile", "আমার প্রোফাইল"],
@@ -108,6 +108,8 @@ const MESSAGES = {
   "profile.role": ["Role", "ভূমিকা"],
   "profile.workspace": ["Workspace", "ওয়ার্কস্পেস"],
   "profile.email": ["Sign-in email", "সাইন-ইন ইমেইল"],
+  "email.show": ["Show email address", "ইমেইল ঠিকানা দেখান"],
+  "email.hide": ["Hide email address", "ইমেইল ঠিকানা লুকান"],
   "profile.loginId": ["Employee login ID", "কর্মী লগইন আইডি"],
   "profile.loginIdNone": ["Not set", "সেট করা নেই"],
   "profile.loginIdHint": [

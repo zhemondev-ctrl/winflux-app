@@ -25,7 +25,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MemberAvatar } from "@/components/member-avatar";
 import { orgMembersQuery } from "@/lib/leads.queries";
+import { teamAvatarsQuery } from "@/lib/profile.queries";
 import {
   isMemberRole,
   MEMBER_ROLE_LABELS,
@@ -50,6 +52,9 @@ const messageOf = (error: unknown) =>
 export function TeamMembers({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const members = useQuery(orgMembersQuery());
+  const photos = useQuery(
+    teamAvatarsQuery((members.data ?? []).map((member) => member.user_id)),
+  );
   const [adding, setAdding] = useState(false);
   const change = useServerFn(setMemberActive);
   const setActive = useMutation({
@@ -93,8 +98,13 @@ export function TeamMembers({ userId }: { userId: string }) {
           {members.data.map((member) => (
             <li
               key={member.user_id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4"
             >
+              <MemberAvatar
+                name={member.display_name}
+                url={photos.data?.[member.user_id] ?? null}
+                className="shrink-0"
+              />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-foreground">
                   {member.display_name}

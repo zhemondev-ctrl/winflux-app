@@ -1,3 +1,4 @@
+import { MaskedEmail } from "@/components/masked-email";
 import { useRef, useState } from "react";
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -153,7 +154,12 @@ function Profile() {
           value={t(membership.role === "manager" ? "role.manager" : "role.agent")}
         />
         <Field label={t("profile.workspace")} value={membership.orgName} />
-        <Field label={t("profile.email")} value={email.data || "—"} />
+        <div className="p-4">
+          <dt className="text-xs text-muted-foreground">{t("profile.email")}</dt>
+          <dd className="mt-0.5 text-base font-medium text-foreground">
+            <MaskedEmail email={email.data ?? ""} />
+          </dd>
+        </div>
         {myLogin ? (
           <Field label={t("profile.loginId")} value={myLogin.login_id} />
         ) : (

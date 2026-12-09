@@ -7,6 +7,7 @@ import { LeadForm } from "@/components/leads/lead-form";
 import { CallBriefButton } from "@/components/leads/call-brief";
 import { ReportButton } from "@/components/leads/call-report";
 import { useLang } from "@/components/lang";
+import { MaskedEmail } from "@/components/masked-email";
 import {
   FollowUp,
   LoadError,
@@ -324,7 +325,9 @@ function Details({ lead, manager }: { lead: Lead; manager: boolean }) {
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div className="min-w-0">
           <dt className="text-muted-foreground">Email</dt>
-          <dd className="break-words text-foreground">{lead.email || "—"}</dd>
+          <dd className="text-foreground">
+            <MaskedEmail email={lead.email} />
+          </dd>
         </div>
         <div className="min-w-0">
           <dt className="text-muted-foreground">Source</dt>
