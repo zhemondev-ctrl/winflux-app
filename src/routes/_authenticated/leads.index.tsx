@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Plus, Search } from "lucide-react";
+import { CsvImport } from "@/components/leads/csv-import";
 import { LeadForm } from "@/components/leads/lead-form";
 import {
   Empty,
@@ -125,15 +126,18 @@ function LeadHub() {
       title="Leads"
       intro={manager ? "Every lead in your workspace." : "The leads assigned to you."}
       action={
-        <Button
-          onClick={() => {
-            add.reset();
-            setAdding(true);
-          }}
-        >
-          <Plus />
-          Add lead
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {manager && members.isSuccess ? <CsvImport members={members.data} /> : null}
+          <Button
+            onClick={() => {
+              add.reset();
+              setAdding(true);
+            }}
+          >
+            <Plus />
+            Add lead
+          </Button>
+        </div>
       }
     >
       <p className="mt-3 text-sm">
