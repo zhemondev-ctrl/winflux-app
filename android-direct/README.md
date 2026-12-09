@@ -24,6 +24,8 @@ Permissions: internet and optional READ_CALL_LOG. The report screen can explicit
 The app holds only the public key every WinFlux browser receives; all access is the signed-in
 person's own, decided by the database.
 
+The Intelligence screen summarizes selected metadata already submitted in saved call report notes, deduplicated per lead, timestamp, direction and duration. This is editable, agent-submitted evidence, not independent verification or a complete call history. No new data collection, permission or database migration.
+
 ## Not in this version
 
 - Offline queue for reports (a report needs a connection; what was typed stays on screen to resend).

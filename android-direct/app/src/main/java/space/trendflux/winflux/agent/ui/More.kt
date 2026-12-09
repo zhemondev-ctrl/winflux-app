@@ -37,6 +37,8 @@ import space.trendflux.winflux.agent.failureLabel
 import space.trendflux.winflux.agent.numberLabel
 import space.trendflux.winflux.agent.resultLabel
 import space.trendflux.winflux.agent.stageLabel
+import space.trendflux.winflux.agent.submittedCallStats
+import java.time.Instant
 
 @Composable
 fun CallsScreen(model: AppModel) {
@@ -75,6 +77,7 @@ fun IntelligenceScreen(model: AppModel) {
     val contacts = model.recent
     val reached = contacts.count { it.result !in setOf("no_answer", "phone_off", "wrong_number") }
     val moved = contacts.count { it.progressed }
+    val submitted = submittedCallStats(contacts, Instant.now())
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { SectionTitle(tr("গত ৭ দিনে আমার কাজ", "My work in the last 7 days")) }
         item { SyncLine(model.recentSync, contacts.isNotEmpty(), model::refresh) }
@@ -92,6 +95,23 @@ fun IntelligenceScreen(model: AppModel) {
                     contacts.groupingBy { it.result }.eachCount().entries.sortedByDescending { it.value }.forEach { (result, count) ->
                         Row { Text(resultLabel(result, bn), Modifier.weight(1f)); Text(numberLabel(count, bn), fontWeight = FontWeight.SemiBold) }
                     }
+                }
+            }
+        }
+        item {
+            Panel {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("জমা দেওয়া কলের তথ্য", "Submitted call-log evidence"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    listOf(
+                        tr("আউটগোয়িং", "Outgoing") to submitted.outgoing,
+                        tr("ইনকামিং", "Incoming") to submitted.incoming,
+                        tr("মিসড", "Missed") to submitted.missed,
+                        tr("সংশ্লিষ্ট লিড", "Matched leads") to submitted.leads,
+                    ).forEach { (label, count) ->
+                        Row { Text(label, Modifier.weight(1f)); Text(numberLabel(count, bn), fontWeight = FontWeight.SemiBold) }
+                    }
+                    Text(tr("মোট সময়: ${submitted.seconds} সেকেন্ড", "Total duration: ${submitted.seconds} seconds"), fontWeight = FontWeight.Medium)
+                    Text(tr("গত ৭ দিনের সংরক্ষিত রিপোর্টের নির্বাচিত কল তথ্য। একই তথ্য একবার গোনা হয়। নোট সম্পাদনাযোগ্য; সার্ভার যাচাই করেনি। তালিকা অসম্পূর্ণ হতে পারে।", "Selected call metadata from saved reports in the last seven days, counted once per matching entry. Notes are editable and not server verified. Coverage may be incomplete."), color = Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -161,7 +181,7 @@ fun ProfileScreen(model: AppModel) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(tr("এই অ্যাপ যা করে না", "What this app does not do"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    tr("ফোনের কল লগ, কন্টাক্ট, লোকেশন বা মাইক্রোফোন ব্যবহার করে না। কল রেকর্ড করে না। শুধু ইন্টারনেট ব্যবহার করে।", "It does not use the phone's call log, contacts, location or microphone, and does not record calls. It uses only the internet."),
+                    tr("অনুমতি ও আপনার অনুরোধে শুধু বর্তমান লিডের কল লগ দেখা যায়। ব্যক্তিগত কল আপলোড বা কল রেকর্ড করা হয় না। কন্টাক্ট, লোকেশন ও মাইক্রোফোন ব্যবহার করা হয় না।", "With permission and your request, the current lead’s call history can be reviewed. No personal call uploads or recording; no contacts, location or microphone access."),
                     color = Muted, style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -169,6 +189,6 @@ fun ProfileScreen(model: AppModel) {
         Button(onClick = model::signOut, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("sign-out"), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Cream)) {
             Text(tr("সাইন আউট", "Sign out"), fontWeight = FontWeight.SemiBold)
         }
-        Text("WinFlux 3.0.0", color = Muted, style = MaterialTheme.typography.bodySmall)
+        Text("WinFlux 3.0.3", color = Muted, style = MaterialTheme.typography.bodySmall)
     }
 }
