@@ -35,6 +35,27 @@ private fun token(userId: String, mark: String = "a"): String {
 }
 
 class ApiTest {
+    @Test fun `malformed list responses become a retryable server error`() {
+        for (body in listOf("<html>Unavailable</html>", "{}", "")) {
+            val server = FakeServer { HttpResponse(200, body) }
+            val store = signedIn()
+            val client = api(server, store)
+            assertEquals(Reply.Fail(Problem.SERVER), client.myLeads())
+            assertEquals(Reply.Fail(Problem.SERVER), client.membership())
+            assertEquals(Reply.Fail(Problem.SERVER), client.contacts(leadId))
+            assertEquals(Reply.Fail(Problem.SERVER), client.myCallMark())
+            assertEquals(user, store.session?.userId)
+        }
+    }
+
+    @Test fun `report requires an explicit save acknowledgement`() {
+        val draft = ReportDraft(result = CallResult.NO_ANSWER)
+        for (body in listOf("", "null", "{}", "\"unexpected\"", "<html>Unavailable</html>")) {
+            val server = FakeServer { HttpResponse(200, body) }
+            assertEquals(Reply.Fail(Problem.SERVER), api(server, signedIn()).report(leadId, UUID.randomUUID(), draft))
+        }
+    }
+
     private val user = "8abf8650-73cb-4a40-9b0f-c847a1ed4e57"
     private val leadId = "11111111-2222-3333-4444-555555555555"
     private fun api(server: Transport, store: SessionStore) = WinFluxApi(server, store, "https://app.test", "https://data.test", "public-key")

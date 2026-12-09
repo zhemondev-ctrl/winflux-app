@@ -130,7 +130,13 @@ class WinFluxApi(
             .put("p_stage", draft.stage)
             .put("p_next_action", if (closing) "" else draft.nextAction?.wire ?: "")
         if (!closing && draft.nextDueAt != null) body.put("p_next_due_at", draft.nextDueAt.toString())
-        return rpc("lead_report_contact", body).map { it.trim().trim('"') == "already_saved" }
+        return rpc("lead_report_contact", body).flatMap {
+            when (it.trim()) {
+                "\"saved\"" -> Reply.Ok(false)
+                "\"already_saved\"" -> Reply.Ok(true)
+                else -> Reply.Fail(Problem.SERVER)
+            }
+        }
     }
 
     // The agent's own "I am on a call" mark, set only by their tap. Never inferred from dialling.
@@ -239,7 +245,11 @@ class WinFluxApi(
 }
 
 inline fun <T, R> Reply<T>.map(transform: (T) -> R): Reply<R> = when (this) {
-    is Reply.Ok -> Reply.Ok(transform(value))
+    is Reply.Ok -> try {
+        Reply.Ok(transform(value))
+    } catch (_: org.json.JSONException) {
+        Reply.Fail(Problem.SERVER)
+    }
     is Reply.Fail -> this
 }
 
