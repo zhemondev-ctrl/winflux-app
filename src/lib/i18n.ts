@@ -1,0 +1,242 @@
+// Interface text in English and Bengali. Pages inside the signed-in shell read it through
+// `useLang()`; rules and database messages stay in their own modules.
+
+export const LANGS = ["en", "bn"] as const;
+export type Lang = (typeof LANGS)[number];
+export const LANG_NAMES: Record<Lang, string> = { en: "English", bn: "বাংলা" };
+
+export function isLang(value: unknown): value is Lang {
+  return value === "en" || value === "bn";
+}
+export function localeOf(lang: Lang): string {
+  return lang === "bn" ? "bn-BD" : "en-GB";
+}
+
+// [English, Bengali]. `{name}` marks a value filled in by the caller.
+const MESSAGES = {
+  "nav.today": ["Today", "আজ"],
+  "nav.leads": ["Leads", "লিড"],
+  "nav.calls": ["Calls", "কল"],
+  "nav.intelligence": ["Intelligence", "ইনসাইট"],
+  "nav.insights": ["Insights", "ইনসাইট"],
+  "nav.command": ["Command Center", "কমান্ড সেন্টার"],
+  "nav.commandShort": ["Command", "কমান্ড"],
+  "nav.profile": ["My profile", "আমার প্রোফাইল"],
+  "nav.roster": ["Team roster", "টিম রোস্টার"],
+  "nav.team": ["Call log team", "কল লগ টিম"],
+  "nav.files": ["Your files", "আপনার ফাইল"],
+  "nav.signOut": ["Sign out", "সাইন আউট"],
+  "nav.menu": ["Menu", "মেনু"],
+  "nav.main": ["Main", "প্রধান মেনু"],
+  "nav.skip": ["Skip to content", "মূল অংশে যান"],
+  "nav.language": ["Language", "ভাষা"],
+
+  "stage.new": ["New", "নতুন"],
+  "stage.contacted": ["Contacted", "যোগাযোগ হয়েছে"],
+  "stage.qualified": ["Qualified", "যোগ্য"],
+  "stage.proposal": ["Proposal", "প্রস্তাব"],
+  "stage.won": ["Won", "সফল"],
+  "stage.lost": ["Lost", "হারানো"],
+
+  "action.call_back": ["Call back", "আবার কল করুন"],
+  "action.send_details": ["Send project details", "প্রজেক্টের তথ্য পাঠান"],
+  "action.site_visit": ["Arrange site visit", "সাইট ভিজিট ঠিক করুন"],
+  "action.meeting": ["Hold meeting", "মিটিং করুন"],
+  "action.send_offer": ["Send price offer", "মূল্য প্রস্তাব পাঠান"],
+  "action.collect_booking": ["Collect booking money", "বুকিং মানি সংগ্রহ করুন"],
+  "action.other": ["Other follow-up", "অন্য ফলো-আপ"],
+  "action.follow_up": ["Follow up", "ফলো-আপ"],
+
+  "status.escalated": ["Escalated", "এস্কেলেটেড"],
+  "status.overdue": ["Overdue", "সময় পেরিয়েছে"],
+  "status.today": ["Due today", "আজ করতে হবে"],
+  "status.none": ["No next action", "পরবর্তী কাজ নেই"],
+  "status.upcoming": ["Coming up", "সামনে"],
+
+  "today.title": ["Today", "আজকের কাজ"],
+  "today.intro": [
+    "{name} · your open leads, most urgent first",
+    "{name} · আপনার খোলা লিড, জরুরি আগে",
+  ],
+  "today.loading": ["Loading your leads…", "আপনার লিড লোড হচ্ছে…"],
+  "today.loadError": ["Your leads couldn't be loaded.", "আপনার লিড লোড করা যায়নি।"],
+  "today.retry": ["Try again", "আবার চেষ্টা করুন"],
+  "today.emptyTitle": ["Nothing assigned to you", "আপনাকে কোনো লিড দেওয়া হয়নি"],
+  "today.emptyManager": [
+    "Assign a lead to yourself from Leads to see it here.",
+    "লিড থেকে নিজেকে একটি লিড দিলে এখানে দেখা যাবে।",
+  ],
+  "today.emptyAgent": [
+    "Leads appear here when a manager assigns them to you, or when you add one.",
+    "ম্যানেজার আপনাকে লিড দিলে বা আপনি লিড যোগ করলে এখানে দেখা যাবে।",
+  ],
+  "today.allClear": ["Nothing is late. Keep going.", "কোনো কাজ বাকি নেই। চালিয়ে যান।"],
+  "today.group.escalated": [
+    "Escalated — more than 24 hours late",
+    "এস্কেলেটেড — ২৪ ঘণ্টার বেশি দেরি",
+  ],
+  "today.group.overdue": ["Overdue", "সময় পেরিয়েছে"],
+  "today.group.today": ["Due today", "আজ করতে হবে"],
+  "today.group.none": ["No next action — set one now", "পরবর্তী কাজ নেই — এখনই ঠিক করুন"],
+  "today.group.upcoming": ["Coming up", "সামনে"],
+  "today.call": ["Call {name}", "{name}-কে কল করুন"],
+  "today.open": ["Open {name}", "{name} খুলুন"],
+
+  "voice.title": ["Voice actions", "ভয়েস কমান্ড"],
+  "voice.hold": ["Hold to talk", "চেপে ধরে বলুন"],
+  "voice.listening": ["Listening… release to send", "শুনছি… ছেড়ে দিলে পাঠানো হবে"],
+  "voice.unsupported": [
+    "Voice input isn't available in this browser. Type your request instead.",
+    "এই ব্রাউজারে ভয়েস ইনপুট নেই। লিখে বলুন।",
+  ],
+  "voice.micError": [
+    "The microphone couldn't be used ({reason}). Type your request instead.",
+    "মাইক্রোফোন ব্যবহার করা যায়নি ({reason})। লিখে বলুন।",
+  ],
+  "voice.nothingHeard": [
+    "Nothing was heard. Try again or type.",
+    "কিছু শোনা যায়নি। আবার বলুন বা লিখুন।",
+  ],
+  "voice.typeLabel": ["Type a request", "লিখে বলুন"],
+  "voice.placeholder": ["e.g. what is due today", "যেমন: আজকের কাজ কী"],
+  "voice.send": ["Send", "পাঠান"],
+  "voice.speak": ["Read replies aloud", "উত্তর পড়ে শোনান"],
+  "voice.speakUnavailable": [
+    "This device has no voice for this language, so replies are shown as text only.",
+    "এই ডিভাইসে এই ভাষার কণ্ঠ নেই, তাই উত্তর শুধু লেখায় দেখানো হবে।",
+  ],
+  "voice.you": ["You", "আপনি"],
+  "voice.app": ["WinFlux", "WinFlux"],
+  "voice.hintAgent": [
+    "Try: “what is due today”, “what is overdue”.",
+    "বলুন: “আজকের কাজ কী”, “কোন কাজ বাকি”।",
+  ],
+  "voice.hintManager": [
+    "Try: “what is due today”, or “assign Rahim to Karim”, then “confirm”.",
+    "বলুন: “আজকের কাজ কী”, অথবা “Rahim কে Karim এর কাছে দাও”, তারপর “নিশ্চিত করো”।",
+  ],
+  "voice.confirm": ["Confirm", "নিশ্চিত করুন"],
+  "voice.cancel": ["Cancel", "বাতিল"],
+  "voice.expiresIn": ["Expires in {seconds} s", "{seconds} সেকেন্ড পরে বাতিল হবে"],
+  "voice.working": ["Assigning…", "অ্যাসাইন হচ্ছে…"],
+
+  "reply.help": [
+    "I can read your due and overdue work. Managers can also assign a lead: say “assign <lead> to <person>”.",
+    "আমি আপনার আজকের ও বাকি কাজ বলতে পারি। ম্যানেজার লিড দিতে পারেন: বলুন “<লিড> কে <ব্যক্তি> এর কাছে দাও”।",
+  ],
+  "reply.unknown": [
+    "I didn't understand “{text}”. Try “what is due today”.",
+    "“{text}” বুঝতে পারিনি। বলুন “আজকের কাজ কী”।",
+  ],
+  "reply.noLeads": ["You have no open leads assigned to you.", "আপনার কাছে কোনো খোলা লিড নেই।"],
+  "reply.dueNone": [
+    "Nothing is due today and nothing is overdue.",
+    "আজ কোনো কাজ নেই এবং কিছু বাকিও নেই।",
+  ],
+  "reply.dueSummary": [
+    "{today} due today, {overdue} overdue, {escalated} escalated, {none} without a next action.",
+    "আজ {today}টি, সময় পেরিয়েছে {overdue}টি, এস্কেলেটেড {escalated}টি, পরবর্তী কাজ ছাড়া {none}টি।",
+  ],
+  "reply.overdueNone": ["Nothing is overdue.", "কোনো কাজ বাকি নেই।"],
+  "reply.overdueSummary": [
+    "{overdue} overdue, of which {escalated} escalated.",
+    "{overdue}টি কাজের সময় পেরিয়েছে, তার মধ্যে {escalated}টি এস্কেলেটেড।",
+  ],
+  "reply.first": ["First: {list}.", "প্রথমে: {list}।"],
+  "reply.managerOnly": ["Only a manager can assign leads.", "শুধু ম্যানেজার লিড দিতে পারেন।"],
+  "reply.leadsNotReady": [
+    "The lead list is still loading. Try again in a moment.",
+    "লিডের তালিকা এখনও লোড হচ্ছে। একটু পরে আবার বলুন।",
+  ],
+  "reply.noLead": [
+    "No open lead matches “{text}”. Say or type the name as it is saved.",
+    "“{text}” নামে কোনো খোলা লিড পাইনি। সংরক্ষিত নামটি বলুন বা লিখুন।",
+  ],
+  "reply.noMember": [
+    "No active team member matches “{text}”.",
+    "“{text}” নামে কোনো সক্রিয় সদস্য পাইনি।",
+  ],
+  "reply.pickLead": [
+    "{count} leads match “{text}”. Say the number or tap one.",
+    "“{text}” নামে {count}টি লিড আছে। নম্বর বলুন বা একটি বেছে নিন।",
+  ],
+  "reply.pickMember": [
+    "{count} people match “{text}”. Say the number or tap one.",
+    "“{text}” নামে {count}জন আছেন। নম্বর বলুন বা একজনকে বেছে নিন।",
+  ],
+  "reply.already": [
+    "{lead} is already assigned to {member}.",
+    "{lead} আগে থেকেই {member}-এর কাছে আছে।",
+  ],
+  "reply.confirmAsk": [
+    "Assign {lead} ({phone}) to {member}? Now with {current}. Say “confirm” or tap Confirm within {seconds} seconds.",
+    "{lead} ({phone}) কে {member}-এর কাছে দেব? এখন আছে: {current}। {seconds} সেকেন্ডের মধ্যে “নিশ্চিত করো” বলুন বা নিশ্চিত করুন চাপুন।",
+  ],
+  "reply.unassigned": ["nobody", "কারও কাছে নেই"],
+  "reply.nothingPending": [
+    "There is nothing waiting to be confirmed.",
+    "নিশ্চিত করার মতো কিছু নেই।",
+  ],
+  "reply.expired": [
+    "That request expired and nothing was changed. Say it again.",
+    "অনুরোধের সময় শেষ, কিছুই বদলায়নি। আবার বলুন।",
+  ],
+  "reply.cancelled": ["Cancelled. Nothing was changed.", "বাতিল করা হয়েছে। কিছুই বদলায়নি।"],
+  "reply.badChoice": ["Choose a number from the list.", "তালিকা থেকে একটি নম্বর বেছে নিন।"],
+  "reply.needConfirm": ["Say “confirm” or “cancel”.", "“নিশ্চিত করো” অথবা “বাতিল” বলুন।"],
+  "reply.assigned": [
+    "Done. {lead} is now assigned to {member} — checked in the lead's record.",
+    "হয়ে গেছে। {lead} এখন {member}-এর কাছে — লিডের রেকর্ডে মিলিয়ে দেখা হয়েছে।",
+  ],
+  "reply.assignUnverified": [
+    "The change was sent, but the lead's record doesn't show {member} yet. Open the lead to check.",
+    "পরিবর্তন পাঠানো হয়েছে, কিন্তু লিডের রেকর্ডে এখনও {member} দেখাচ্ছে না। লিডটি খুলে দেখুন।",
+  ],
+  "reply.assignFailed": ["Not assigned: {reason}", "অ্যাসাইন হয়নি: {reason}"],
+} as const satisfies Record<string, readonly [string, string]>;
+
+export type MessageKey = keyof typeof MESSAGES;
+export const MESSAGE_KEYS = Object.keys(MESSAGES) as MessageKey[];
+export type Vars = Record<string, string | number>;
+
+export function formatNumber(lang: Lang, value: number): string {
+  return value.toLocaleString(localeOf(lang));
+}
+
+export function translate(lang: Lang, key: MessageKey, vars: Vars = {}): string {
+  const text = MESSAGES[key][lang === "bn" ? 1 : 0];
+  return text.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = vars[name];
+    return typeof value === "number" ? formatNumber(lang, value) : (value ?? "");
+  });
+}
+
+export function formatWhenIn(lang: Lang, date: Date): string {
+  return date.toLocaleString(localeOf(lang), { dateStyle: "medium", timeStyle: "short" });
+}
+
+const ACTION_KEYS: Record<string, MessageKey> = {
+  call_back: "action.call_back",
+  send_details: "action.send_details",
+  site_visit: "action.site_visit",
+  meeting: "action.meeting",
+  send_offer: "action.send_offer",
+  collect_booking: "action.collect_booking",
+  other: "action.other",
+};
+export function actionLabel(lang: Lang, action: string): string {
+  return translate(lang, ACTION_KEYS[action] ?? "action.follow_up");
+}
+
+const STAGE_KEYS: Record<string, MessageKey> = {
+  new: "stage.new",
+  contacted: "stage.contacted",
+  qualified: "stage.qualified",
+  proposal: "stage.proposal",
+  won: "stage.won",
+  lost: "stage.lost",
+};
+export function stageLabel(lang: Lang, stage: string): string {
+  const key = STAGE_KEYS[stage];
+  return key ? translate(lang, key) : stage;
+}

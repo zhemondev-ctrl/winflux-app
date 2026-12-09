@@ -84,11 +84,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "WinFlux" },
-      { name: "description", content: "A starter app with sign-in and a connection for AI assistants." },
+      {
+        name: "description",
+        content:
+          "WinFlux — sales execution for your team: every lead, every action, every opportunity.",
+      },
       { name: "author", content: "Lovable" },
       { name: "theme-color", content: "#111827" },
       { property: "og:title", content: "WinFlux" },
-      { property: "og:description", content: "A starter app with sign-in and a connection for AI assistants." },
+      {
+        property: "og:description",
+        content:
+          "WinFlux — sales execution for your team: every lead, every action, every opportunity.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -97,6 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "manifest", href: "/manifest.webmanifest" },

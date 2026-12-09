@@ -30,6 +30,8 @@
  */
 
 @theme inline {
+  /* Hind Siliguri carries both Latin and Bengali, so mixed text keeps one rhythm. */
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

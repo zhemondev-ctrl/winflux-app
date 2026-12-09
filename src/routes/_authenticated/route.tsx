@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
+import { LangProvider } from "@/components/lang";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -11,8 +12,10 @@ export const Route = createFileRoute("/_authenticated")({
     return { userId: data.user.id };
   },
   component: () => (
-    <AppShell>
-      <Outlet />
-    </AppShell>
+    <LangProvider>
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    </LangProvider>
   ),
 });

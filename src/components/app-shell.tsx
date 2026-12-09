@@ -5,6 +5,7 @@ import {
   BarChart3,
   CalendarCheck,
   FolderOpen,
+  Languages,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -19,26 +20,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLang } from "@/components/lang";
 import { supabase } from "@/integrations/supabase/client";
+import { LANG_NAMES, type Lang } from "@/lib/i18n";
 
 // The five modules. Management and configuration live inside the related module.
 const PRIMARY = [
-  { to: "/today", label: "Today", short: "Today", icon: CalendarCheck },
-  { to: "/leads", label: "Leads", short: "Leads", icon: Users },
-  { to: "/calls", label: "Calls", short: "Calls", icon: Phone },
-  { to: "/intelligence", label: "Intelligence", short: "Insights", icon: BarChart3 },
-  { to: "/command-center", label: "Command Center", short: "Command", icon: LayoutDashboard },
+  { to: "/today", label: "nav.today", short: "nav.today", icon: CalendarCheck },
+  { to: "/leads", label: "nav.leads", short: "nav.leads", icon: Users },
+  { to: "/calls", label: "nav.calls", short: "nav.calls", icon: Phone },
+  { to: "/intelligence", label: "nav.intelligence", short: "nav.insights", icon: BarChart3 },
+  { to: "/command-center", label: "nav.command", short: "nav.commandShort", icon: LayoutDashboard },
 ] as const;
 
 const MORE = [
-  { to: "/team", label: "Team", icon: UsersRound },
-  { to: "/files", label: "Your files", icon: FolderOpen },
+  { to: "/team", label: "nav.team", icon: UsersRound },
+  { to: "/files", label: "nav.files", icon: FolderOpen },
 ] as const;
 
 // Navigation around every signed-in page: a bottom bar on phones, a side bar on wide screens.
 export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { lang, setLang, t } = useLang();
+  const otherLang: Lang = lang === "en" ? "bn" : "en";
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -53,22 +58,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         href="#app-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground"
       >
-        Skip to content
+        {t("nav.skip")}
       </a>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-sidebar-border bg-sidebar p-4 md:flex">
         <Link to="/" className="px-2 text-lg font-semibold tracking-tight text-sidebar-foreground">
           WinFlux
         </Link>
-        <nav aria-label="Main" className="mt-6 grid gap-1">
+        <p className="mt-1 px-2 text-xs leading-snug text-muted-foreground">
+          Every Lead. Every Action. Every Opportunity.
+        </p>
+        <nav aria-label={t("nav.main")} className="mt-6 grid gap-1">
           {PRIMARY.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+              className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
               activeProps={{ className: "bg-sidebar-accent font-medium", "aria-current": "page" }}
             >
               <item.icon className="size-4 shrink-0" aria-hidden="true" />
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
         </nav>
@@ -77,21 +85,31 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+              className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
               activeProps={{ className: "bg-sidebar-accent font-medium", "aria-current": "page" }}
             >
               <item.icon className="size-4 shrink-0" aria-hidden="true" />
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
         </div>
         <button
           type="button"
+          onClick={() => setLang(otherLang)}
+          lang={otherLang}
+          aria-label={`${t("nav.language")}: ${LANG_NAMES[otherLang]}`}
+          className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Languages className="size-4 shrink-0" aria-hidden="true" />
+          {LANG_NAMES[otherLang]}
+        </button>
+        <button
+          type="button"
           onClick={signOut}
-          className="flex items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+          className="flex min-h-10 items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-primary"
         >
           <LogOut className="size-4 shrink-0" aria-hidden="true" />
-          Sign out
+          {t("nav.signOut")}
         </button>
       </aside>
 
@@ -101,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label="Menu"
+            aria-label={t("nav.menu")}
             className="flex size-11 items-center justify-center rounded-md text-foreground outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Menu className="size-5 shrink-0" aria-hidden="true" />
@@ -111,37 +129,43 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuItem key={item.to} asChild>
                 <Link to={item.to}>
                   <item.icon aria-hidden="true" />
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setLang(otherLang)} lang={otherLang}>
+              <Languages aria-hidden="true" />
+              {LANG_NAMES[otherLang]}
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={signOut}>
               <LogOut aria-hidden="true" />
-              Sign out
+              {t("nav.signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
 
-      <div id="app-content" className="pb-20 md:pb-0 md:pl-56">
+      <div id="app-content" className="pb-24 md:pb-0 md:pl-56">
         {children}
       </div>
 
       <nav
-        aria-label="Main"
+        aria-label={t("nav.main")}
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {PRIMARY.map((item) => (
           <Link
             key={item.to}
             to={item.to}
-            aria-label={item.label}
-            className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] text-muted-foreground"
+            aria-label={t(item.label)}
+            className="group flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-xs text-muted-foreground outline-hidden focus-visible:bg-accent"
             activeProps={{ className: "font-semibold text-foreground", "aria-current": "page" }}
           >
-            <item.icon className="size-5 shrink-0" aria-hidden="true" />
-            <span className="max-w-full truncate">{item.short}</span>
+            <span className="flex h-7 w-12 items-center justify-center rounded-full group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground">
+              <item.icon className="size-5 shrink-0" aria-hidden="true" />
+            </span>
+            <span className="max-w-full truncate">{t(item.short)}</span>
           </Link>
         ))}
       </nav>
