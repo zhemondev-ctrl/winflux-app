@@ -44,3 +44,8 @@ use the editor.
 ## Installable app
 
 - Home-screen install is manifest-only (`public/manifest.webmanifest` plus icons in `public/`); no service worker or offline caching, which would serve stale pages in previews.
+
+## Call log
+
+- Call and team rules (validation, search, length formatting) live in `src/lib/calls.ts`; access is enforced in the database by `is_staff()` (team email list or manager role) and `has_role()`, and pages only read those through `teamAccessQuery` — never decide access in the browser.
+- Call recordings go to the private `call-recordings` bucket under `<userId>/…`; the staff name on a call is set by a database trigger from the signed-in account, not sent by the page.
