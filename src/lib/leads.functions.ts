@@ -1,0 +1,103 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isStage, leadErrorCode, leadErrors, LEAD_LIMITS, type LeadErrorCode } from "@/lib/leads";
+
+// Every operation runs as the signed-in person. The database derives their organization and role
+// from their membership, applies the change and writes its history entry in one transaction.
+
+type Result<T = object> = ({ ok: true } & T) | { ok: false; code: LeadErrorCode };
+
+function refused(
+  operation: string,
+  error: { message: string; code?: string },
+): { ok: false; code: LeadErrorCode } {
+  const code = leadErrorCode(error.message);
+  if (code === "failed")
+    console.error(`[leads] ${operation} failed [${error.code ?? "?"}]: ${error.message}`);
+  return { ok: false, code };
+}
+
+const details = z
+  .object({
+    fullName: z.string().max(LEAD_LIMITS.name + 20),
+    phone: z.string().max(LEAD_LIMITS.phone + 20),
+    email: z.string().max(LEAD_LIMITS.email + 20),
+    source: z.string().max(LEAD_LIMITS.source + 20),
+    notes: z.string().max(LEAD_LIMITS.notes + 20),
+  })
+  .refine((input) => Object.keys(leadErrors(input)).length === 0, "invalid_lead");
+
+const instant = z.iso.datetime({ offset: true });
+const stage = z.string().refine(isStage, "invalid_stage");
+
+export const createLead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    details.and(z.object({ nextFollowUpAt: instant.nullable() })).parse(input),
+  )
+  .handler(async ({ data, context }): Promise<Result<{ id: string }>> => {
+    const { data: id, error } = await context.supabase.rpc("lead_create", {
+      p_full_name: data.fullName,
+      p_phone: data.phone,
+      p_email: data.email,
+      p_source: data.source,
+      p_notes: data.notes,
+      ...(data.nextFollowUpAt ? { p_next_follow_up_at: data.nextFollowUpAt } : {}),
+    });
+    if (error) return refused("create", error);
+    return { ok: true, id };
+  });
+
+export const updateLead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => details.and(z.object({ leadId: z.uuid() })).parse(input))
+  .handler(async ({ data, context }): Promise<Result> => {
+    const { error } = await context.supabase.rpc("lead_update", {
+      p_lead_id: data.leadId,
+      p_full_name: data.fullName,
+      p_phone: data.phone,
+      p_email: data.email,
+      p_source: data.source,
+      p_notes: data.notes,
+    });
+    return error ? refused("update", error) : { ok: true };
+  });
+
+export const assignLead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ leadId: z.uuid(), assigneeId: z.uuid().nullable() }).parse(input),
+  )
+  .handler(async ({ data, context }): Promise<Result> => {
+    const { error } = await context.supabase.rpc("lead_assign", {
+      p_lead_id: data.leadId,
+      // The generated types leave out null, which the database accepts as "unassigned".
+      p_assignee: data.assigneeId as string,
+    });
+    return error ? refused("assign", error) : { ok: true };
+  });
+
+export const setLeadStage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ leadId: z.uuid(), stage }).parse(input))
+  .handler(async ({ data, context }): Promise<Result> => {
+    if (!isStage(data.stage)) return { ok: false, code: "invalid_lead" };
+    const { error } = await context.supabase.rpc("lead_set_stage", {
+      p_lead_id: data.leadId,
+      p_stage: data.stage,
+    });
+    return error ? refused("stage", error) : { ok: true };
+  });
+
+export const setLeadFollowUp = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ leadId: z.uuid(), at: instant.nullable() }).parse(input))
+  .handler(async ({ data, context }): Promise<Result> => {
+    const { error } = await context.supabase.rpc("lead_set_follow_up", {
+      p_lead_id: data.leadId,
+      // The generated types leave out null, which the database accepts as "no follow-up".
+      p_at: data.at as string,
+    });
+    return error ? refused("follow-up", error) : { ok: true };
+  });

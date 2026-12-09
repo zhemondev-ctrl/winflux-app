@@ -50,3 +50,11 @@ use the editor.
 - Call and team rules (validation, search, length formatting) live in `src/lib/calls.ts`; access is enforced in the database by `is_staff()` (team email list or manager role) and `has_role()`, and pages only read those through `teamAccessQuery` — never decide access in the browser.
 - Call recordings go to the private `call-recordings` bucket under `<userId>/…`; the staff name on a call is set by a database trigger from the signed-in account, not sent by the page.
 - Recording share links are time-limited signed links made in the browser by a team member (`RECORDING_LINK_SECONDS` in `src/lib/calls.ts`); never add a server endpoint that serves recordings without sign-in — the workspace blocks public storage on purpose.
+
+## LeadHub (CRM)
+
+- Lead rules live in `src/lib/leads.ts`; all lead writes go through `src/lib/leads.functions.ts` → database functions (`lead_create`, `lead_update`, `lead_assign`, `lead_set_stage`, `lead_set_follow_up`), which derive organization and role from `org_members`, so scope is never taken from the browser and each change plus its history entry is one transaction.
+- `organizations`, `org_members`, `leads`, `lead_events` are read-only to signed-in users (RLS: managers see their organization, agents their assigned leads); never grant direct writes or add a service-role path for leads — it would bypass dedupe and history.
+- Phone normalization exists in SQL (`normalize_phone`) and TypeScript (`normalizePhone`); change both together and keep `src/test/phone-vectors.ts` passing for both, or duplicates slip through.
+- `src/test/leadhub.db.test.ts` runs only against a local draft database with the fixtures in `db/seed.sql`; it skips everywhere else and must never be pointed at live data.
+- Signed-in pages render inside `AppShell` (from `_authenticated/route.tsx`); lead pages gate on `membershipQuery` and show `NoWorkspace` when there is no active membership.

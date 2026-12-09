@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.1"
-  }
   public: {
     Tables: {
       calls: {
@@ -28,7 +23,6 @@ export type Database = {
           staff_name: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           called_at?: string
           contact_name?: string
@@ -57,13 +51,182 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_events: {
+        Row: {
+          actor_id: string
+          created_at: string
+          from_value: string | null
+          id: number
+          kind: string
+          lead_id: string
+          org_id: string
+          to_value: string | null
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          from_value?: string | null
+          id?: never
+          kind: string
+          lead_id: string
+          org_id: string
+          to_value?: string | null
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          from_value?: string | null
+          id?: never
+          kind?: string
+          lead_id?: string
+          org_id?: string
+          to_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_events_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_events_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          created_by: string
+          email: string
+          full_name: string
+          id: string
+          next_follow_up_at: string | null
+          notes: string
+          org_id: string
+          phone_e164: string
+          phone_entered: string
+          source: string
+          stage: Database["public"]["Enums"]["lead_stage"]
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by: string
+          email?: string
+          full_name: string
+          id?: string
+          next_follow_up_at?: string | null
+          notes?: string
+          org_id: string
+          phone_e164: string
+          phone_entered: string
+          source?: string
+          stage?: Database["public"]["Enums"]["lead_stage"]
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string
+          full_name?: string
+          id?: string
+          next_follow_up_at?: string | null
+          notes?: string
+          org_id?: string
+          phone_e164?: string
+          phone_entered?: string
+          source?: string
+          stage?: Database["public"]["Enums"]["lead_stage"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_org_id_assigned_to_fkey"
+            columns: ["org_id", "assigned_to"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+          {
+            foreignKeyName: "leads_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          display_name: string
+          id: string
+          org_id: string
+          role: Database["public"]["Enums"]["org_role"]
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          display_name: string
+          id?: string
+          org_id: string
+          role?: Database["public"]["Enums"]["org_role"]
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          display_name?: string
+          id?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["org_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       staff_emails: {
         Row: {
           added_by: string
           created_at: string
           email: string
         }
-        ComputedFields: never
         Insert: {
           added_by?: string
           created_at?: string
@@ -82,7 +245,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -100,6 +262,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _lead_for_write: {
+        Args: {
+          p_lead_id: string
+          p_org: string
+          p_role: Database["public"]["Enums"]["org_role"]
+        }
+        Returns: {
+          assigned_to: string | null
+          created_at: string
+          created_by: string
+          email: string
+          full_name: string
+          id: string
+          next_follow_up_at: string | null
+          notes: string
+          org_id: string
+          phone_e164: string
+          phone_entered: string
+          source: string
+          stage: Database["public"]["Enums"]["lead_stage"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "leads"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -107,10 +298,62 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: never; Returns: boolean }
+      lead_assign: {
+        Args: { p_assignee: string; p_lead_id: string }
+        Returns: undefined
+      }
+      lead_create: {
+        Args: {
+          p_email?: string
+          p_full_name: string
+          p_next_follow_up_at?: string
+          p_notes?: string
+          p_phone: string
+          p_source?: string
+        }
+        Returns: string
+      }
+      lead_set_follow_up: {
+        Args: { p_at: string; p_lead_id: string }
+        Returns: undefined
+      }
+      lead_set_stage: {
+        Args: {
+          p_lead_id: string
+          p_stage: Database["public"]["Enums"]["lead_stage"]
+        }
+        Returns: undefined
+      }
+      lead_summary: { Args: never; Returns: Json }
+      lead_update: {
+        Args: {
+          p_email?: string
+          p_full_name: string
+          p_lead_id: string
+          p_notes?: string
+          p_phone: string
+          p_source?: string
+        }
+        Returns: undefined
+      }
+      my_org_id: { Args: never; Returns: string }
+      my_org_role: {
+        Args: never
+        Returns: Database["public"]["Enums"]["org_role"]
+      }
+      normalize_phone: { Args: { p: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"
+      lead_stage:
+        | "new"
+        | "contacted"
+        | "qualified"
+        | "proposal"
+        | "won"
+        | "lost"
+      org_role: "manager" | "agent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -239,6 +482,9 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      lead_stage: ["new", "contacted", "qualified", "proposal", "won", "lost"],
+      org_role: ["manager", "agent"],
     },
   },
 } as const
+

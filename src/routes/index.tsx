@@ -55,6 +55,9 @@ function Index() {
                 Signed in as {account.data}
               </span>
               <Button asChild>
+                <Link to="/command-center">Open WinFlux</Link>
+              </Button>
+              <Button asChild variant="outline">
                 <Link to="/calls">Call log</Link>
               </Button>
               <Button asChild variant="outline">

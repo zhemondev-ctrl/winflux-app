@@ -22,6 +22,20 @@
       "when": 1796788114900,
       "tag": "0002_share_calls_with_team",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796789009967,
+      "tag": "0003_leadhub_phase1",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796789258216,
+      "tag": "0004_leadhub_explicit_privileges",
+      "breakpoints": true
     }
   ]
 }
