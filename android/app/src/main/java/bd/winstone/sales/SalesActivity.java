@@ -18,7 +18,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 public final class SalesActivity extends Activity {
-    private static final String ORIGIN = "https://id-preview--431bd872-a22c-405c-864c-925ab5f46b6d.lovable.app";
+    private static final String ORIGIN = "https://id-preview-4--431bd872-a22c-405c-864c-925ab5f46b6d.lovable.app";
     private static final int GREEN = Color.rgb(18, 76, 64);
     private LinearLayout body;
     private EditText command;
