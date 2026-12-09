@@ -1,4 +1,5 @@
-import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { ChevronRight, ClipboardList } from "lucide-react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
   Empty,
@@ -153,6 +154,21 @@ function Intelligence() {
           : "Your real progress, not just the number of calls."
       }
     >
+      <Link
+        to="/reports"
+        className="mt-5 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xs outline-hidden transition-colors hover:border-primary/60 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+          <ClipboardList className="size-4" aria-hidden="true" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-foreground">All reports</span>
+          <span className="block text-xs text-muted-foreground">
+            Every after-call report in one place, with filters.
+          </span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
       <h2 className="mt-6 text-sm font-medium text-muted-foreground">Last 7 days</h2>
       <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Contacts logged" value={String(stats.contacts)} />

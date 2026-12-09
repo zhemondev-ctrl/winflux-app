@@ -1,3 +1,4 @@
+import { periodStart, REPORT_LIMIT, type ReportFilters } from "@/lib/reports";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isUuid, leadSearchFilter, type Stage } from "@/lib/leads";
@@ -212,5 +213,27 @@ export const myContactsTodayQuery = (userId: string) =>
         .gte("created_at", start);
       if (error) throw error;
       return count ?? 0;
+    },
+  });
+
+// Every after-call report this person may see (managers: the workspace; agents: their leads).
+export const reportsQuery = (filters: ReportFilters) =>
+  queryOptions({
+    queryKey: ["leads", "reports", filters],
+    queryFn: async () => {
+      let query = supabase
+        .from("lead_activities")
+        .select(
+          "id, lead_id, actor_id, channel, outcome, result, reason, progressed, summary, next_action, next_due_at, created_at, lead:leads(full_name, phone_e164)",
+        )
+        .order("created_at", { ascending: filters.oldestFirst })
+        .limit(REPORT_LIMIT);
+      const start = periodStart(filters.period, new Date());
+      if (start) query = query.gte("created_at", start.toISOString());
+      if (filters.agent) query = query.eq("actor_id", filters.agent);
+      if (filters.result) query = query.eq("result", filters.result);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
     },
   });

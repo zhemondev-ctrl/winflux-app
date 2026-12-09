@@ -115,6 +115,11 @@ function CommandCenter() {
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {(
               [
+                {
+                  to: "/reports",
+                  label: "All reports",
+                  hint: "Every after-call report, with filters",
+                },
                 { to: "/pipeline", label: "Sales pipeline", hint: "Leads by stage" },
                 { to: "/roster", label: "Team roster", hint: "Members and last recorded work" },
                 { to: "/team", label: "Call log team", hint: "Who can use the call log" },

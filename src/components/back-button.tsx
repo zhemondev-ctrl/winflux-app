@@ -21,5 +21,6 @@ export function BackButton({ label, fallback }: { label: string; fallback: strin
 export function backFallback(pathname: string): string {
   if (pathname.startsWith("/leads/") || pathname === "/pipeline") return "/leads";
   if (pathname === "/team") return "/calls";
+  if (pathname === "/reports") return "/intelligence";
   return pathname === "/today" ? "/" : "/today";
 }
