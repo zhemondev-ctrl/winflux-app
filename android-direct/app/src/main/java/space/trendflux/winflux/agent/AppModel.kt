@@ -17,7 +17,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-enum class Phase { STARTING, VERIFY_FAILED, SIGNED_OUT, CHANGE_PIN, READY }
+enum class Phase { STARTING, VERIFY_FAILED, SIGNING_OUT, SIGNED_OUT, CHANGE_PIN, READY }
 
 // Why the sign-in screen is showing, when it is not simply the first visit.
 enum class Notice { PIN_EXPIRED, SESSION_ENDED, SIGNED_OUT }
@@ -91,10 +91,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putBoolean("bengali", useBengali).apply()
     }
 
+    private var uiEpoch = 0L
     private fun <T> ask(call: () -> Reply<T>, then: (Reply<T>) -> Unit) {
+        val epoch = uiEpoch
         viewModelScope.launch {
             val reply = withContext(Dispatchers.IO) { call() }
-            if (reply is Reply.Fail && reply.problem == Problem.SIGNED_OUT) leave(Notice.SESSION_ENDED)
+            if (epoch != uiEpoch || phase == Phase.SIGNING_OUT) return@launch
+            if (reply is Reply.Fail && reply.problem == Problem.SIGNED_OUT) {
+                leave(Notice.SESSION_ENDED)
+                return@launch
+            }
             then(reply)
         }
     }
@@ -147,30 +153,34 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun signOut() {
-        val wasOnCall = callMark?.onCall == true
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                if (wasOnCall) api.reportCall(false)
-                api.signOut()
-            }
-            leave(Notice.SIGNED_OUT)
-        }
+        leave(Notice.SIGNED_OUT)
     }
 
     // Forgets everything shown on screen along with the session.
     private fun leave(why: Notice) {
-        if (phase == Phase.SIGNED_OUT) return
-        viewModelScope.launch(Dispatchers.IO) { api.signOut() }
+        if (phase == Phase.SIGNED_OUT || phase == Phase.SIGNING_OUT) return
+        uiEpoch++
+        phase = Phase.SIGNING_OUT
+        val wasOnCall = callMark?.onCall == true
         heartbeat?.cancel()
         member = null; memberKnown = false
         leads = emptyList(); recent = emptyList(); history = emptyList()
         leadsSync = Sync.Idle; recentSync = Sync.Idle; detailSync = Sync.Idle
         openLeadId = null; openLead = null; brief = BriefState.None; dismissDialReview()
         reporting = false; draft = ReportDraft(); save = SaveState.Editing; pendingReports.clear()
-        callMark = null; callStartedAt = null; callFailed = null
+        callMark = null; callStartedAt = null; callFailed = null; callBusy = false
         verificationFailure = null
         notice = why
-        phase = Phase.SIGNED_OUT
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    if (wasOnCall) api.reportCall(false)
+                    api.signOut()
+                }
+            } finally {
+                phase = Phase.SIGNED_OUT
+            }
+        }
     }
 
     fun refresh() {
