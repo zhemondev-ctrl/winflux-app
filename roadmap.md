@@ -52,5 +52,5 @@ Next (each needs a database change; the owner approved applying them)
 - [x] 16g. Footer on every page: "© 2026 TrendFlux Digital. All Rights Reserved." / "Developed & Powered by Zahid Hasan Emon." (name links to https://trendflux.digital/founder). Phone-first restyle from home to all pages.
 - [x] 16h. One page listing every after-call report, sortable/filterable for the operator (owner: only if not already available).
 - [x] 16i. Live call status: agent taps Start call / End call in WinFlux (owner chose this over a helper app); roster and Command Center show who is on a call.
-- [x] 16j. Brought the Android pilot launcher from GitHub branch `android/agent-companion` into `android-pilot/` (opens WinFlux pages; no call detection). Not built here.
+- [x] 16j. Brought the Android pilot launcher from GitHub branch `android/agent-companion` into `android-pilot/` (opens WinFlux pages; no call detection). Built by GitHub on 9 Dec 2026 and passed its emulator check; APK saved to Files. Not tried on a real phone.
 - [ ] 16k. Waiting on the owner: GitHub branch `feature/winflux-operating-intelligence` has an unmerged "operating plan" panel for Intelligence — bring it in or not. A native Android app that reports calls by itself would be new work outside this project.

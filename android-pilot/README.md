@@ -11,4 +11,4 @@ Changed on import: the address it opens is the live site (https://trendflux.spac
 editor preview, and paths in the build workflow point at `android-pilot/`.
 
 Build: `.github/workflows/android-agent-pilot.yml` builds a debug APK on GitHub when files here
-change on `main`. It was not built or run after the import.
+change on `main`. GitHub built it and passed its emulator check on 9 Dec 2026 (run 8); the APK is the run's "Winstone-Sales-Android-Pilot" download. Not yet tried on a real phone.
