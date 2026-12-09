@@ -10,6 +10,8 @@ import {
   PageLoading,
 } from "@/components/leads/parts";
 import { isClosed, isStage } from "@/lib/leads";
+import { buildOperationalPlan } from "@/lib/operating-plan";
+import { OperatingPlanPanel } from "@/components/leads/operating-plan-panel";
 import {
   leadsQuery,
   membershipQuery,
@@ -102,6 +104,14 @@ function Intelligence() {
   const nameOf = (id: string | null) =>
     members.data?.find((member) => member.user_id === id)?.display_name ?? "Unassigned";
 
+  const plan = buildOperationalPlan({
+    leads: leads.data.leads,
+    total: leads.data.total,
+    role: manager ? "manager" : "agent",
+    userId,
+    now,
+  });
+
   const coaching: string[] = [];
   if (stats.contacts === 0 && open.length > 0)
     coaching.push(
@@ -153,6 +163,7 @@ function Intelligence() {
           : "Your real progress, not just the number of calls."
       }
     >
+      <OperatingPlanPanel plan={plan} nameOf={(id) => id === userId ? membership.displayName : nameOf(id)} />
       <h2 className="mt-6 text-sm font-medium text-muted-foreground">Last 7 days</h2>
       <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Contacts logged" value={String(stats.contacts)} />
