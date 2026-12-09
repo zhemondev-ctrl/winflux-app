@@ -29,12 +29,12 @@ jobs:
       - name: Verify and package pilot
         run: |
           mkdir -p pilot
-          cp android-pilot/app/build/outputs/apk/debug/app-debug.apk pilot/Winstone-Sales-pilot.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify pilot/Winstone-Sales-pilot.apk
-          cd pilot && sha256sum Winstone-Sales-pilot.apk > SHA256SUMS
+          cp android-pilot/app/build/outputs/apk/debug/app-debug.apk pilot/WinFlux-pilot.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify pilot/WinFlux-pilot.apk
+          cd pilot && sha256sum WinFlux-pilot.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: Winstone-Sales-Android-Pilot
+          name: WinFlux-Android-Pilot
           path: pilot/
           if-no-files-found: error
 

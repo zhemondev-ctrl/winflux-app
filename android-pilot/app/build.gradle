@@ -4,7 +4,7 @@ android {
     namespace 'bd.winstone.sales'
     compileSdk 35
     defaultConfig {
-        applicationId 'bd.winstone.sales.pilot'
+        applicationId 'space.trendflux.winflux'
         minSdk 24
         targetSdk 35
         versionCode 1

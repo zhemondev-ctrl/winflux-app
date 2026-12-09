@@ -43,7 +43,7 @@ public final class SalesActivity extends Activity {
         scroll.addView(body);
         setContentView(scroll);
 
-        heading("Winstone Sales", 30);
+        heading("WinFlux", 30);
         caption("আজকের কাজ ও পরবর্তী ফলো-আপ", body);
         action(SalesCommand.TODAY.label, true, () -> open(SalesCommand.TODAY));
         LinearLayout row = new LinearLayout(this);

@@ -1,4 +1,4 @@
-# Winstone Sales — Android pilot launcher
+# WinFlux — Android pilot launcher (formerly "Winstone Sales")
 
 Brought in from the GitHub branch `android/agent-companion` (9 Dec 2026). It lives beside `android/`
 (the Kotlin foundation) because both have their own Gradle settings and cannot share a folder.
@@ -11,4 +11,4 @@ Changed on import: the address it opens is the live site (https://trendflux.spac
 editor preview, and paths in the build workflow point at `android-pilot/`.
 
 Build: `.github/workflows/android-agent-pilot.yml` builds a debug APK on GitHub when files here
-change on `main`. GitHub built it and passed its emulator check on 9 Dec 2026 (run 8); the APK is the run's "Winstone-Sales-Android-Pilot" download. Not yet tried on a real phone.
+change on `main`. GitHub built it and passed its emulator check on 9 Dec 2026 (run 8); the APK is the run's "WinFlux-Android-Pilot" download (renamed to WinFlux afterwards; app id `space.trendflux.winflux`, Java package still `bd.winstone.sales`). Not yet tried on a real phone.

@@ -3,7 +3,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-PACKAGE = "bd.winstone.sales.pilot"
+PACKAGE = "space.trendflux.winflux"
 ACTIVITY = PACKAGE + "/bd.winstone.sales.SalesActivity"
 
 def adb(*args):
@@ -11,8 +11,8 @@ def adb(*args):
 
 def wait_for_text(label):
     for _ in range(12):
-        adb("shell", "uiautomator", "dump", "/sdcard/winstone-window.xml")
-        tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/winstone-window.xml"))
+        adb("shell", "uiautomator", "dump", "/sdcard/winflux-window.xml")
+        tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/winflux-window.xml"))
         if any(node.get("text") == label for node in tree.iter()):
             return
         time.sleep(0.5)
@@ -26,7 +26,7 @@ adb("shell", "am", "start", "-W", "-n", ACTIVITY, "-a", "android.intent.action.S
     "-t", "text/plain", "--es", "android.intent.extra.TEXT", "today")
 wait_for_text("Winstone ওয়ার্কস্পেসে এই পেজ খুলবেন?")
 adb("shell", "input", "keyevent", "4")
-wait_for_text("Winstone Sales")
+wait_for_text("WinFlux")
 adb("shell", "am", "force-stop", PACKAGE)
 adb("shell", "am", "start", "-W", "-n", ACTIVITY, "-a", "android.intent.action.SEND",
     "-t", "text/plain", "--es", "android.intent.extra.TEXT", "unsupported")
