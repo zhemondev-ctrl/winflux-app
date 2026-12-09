@@ -3,21 +3,30 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+// The site this app talks to. Empty builds the offline training demo.
+val baseUrl = providers.gradleProperty("winflux.baseUrl").orElse("").get().trim()
+require(baseUrl.isEmpty() || baseUrl.startsWith("https://")) { "winflux.baseUrl must be an https address or empty" }
+
 android {
-    namespace = "com.trendflux.dakjog"
+    namespace = "space.trendflux.winflux.agent"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
     defaultConfig {
-        applicationId = "com.trendflux.dakjog"
+        applicationId = "space.trendflux.winflux.agent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-dev"
+        versionCode = 3
+        versionName = "3.0.0-dev"
+        buildConfigField("String", "WINFLUX_BASE_URL", "\"$baseUrl\"")
     }
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
         release { isMinifyEnabled = false }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -25,10 +34,12 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation(project(":core"))
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.ui:ui")
-    testImplementation("junit:junit:4.13.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
