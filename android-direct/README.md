@@ -30,6 +30,8 @@ Guided interview in 3.0.4 asks outcome-specific questions with optional tap-to-d
 
 Version 3.0.5 adds a persistent-in-session, dismissible post-dial review banner across the signed-in app. It links to the existing lead/report interview only after the lead has loaded successfully; a dialler launch never establishes a call, connection or duration. No new permissions, background monitoring or automatic reporting. Real live SIM call state is not implemented.
 
+Version 3.0.6 narrows explicit post-dial call-log review to the selected lead's outgoing records within the current attempt window. Older attempts cannot silently expand to full history. Records remain local until the agent selects and submits a report. No connection, talking or live call state is inferred. No new permission or web change.
+
 ## Not in this version
 
 - Offline queue for reports (a report needs a connection; what was typed stays on screen to resend).

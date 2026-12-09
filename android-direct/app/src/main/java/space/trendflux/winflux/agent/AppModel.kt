@@ -66,6 +66,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var brief by mutableStateOf<BriefState>(BriefState.None); private set
     // Set when the agent opened the dialler from a lead, only to remind them to report.
     var dialledLeadId by mutableStateOf<String?>(null); private set
+    var dialledAt by mutableStateOf<Instant?>(null); private set
 
     var reporting by mutableStateOf(false); private set
     var draft by mutableStateOf(ReportDraft())
@@ -153,7 +154,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         member = null; memberKnown = false
         leads = emptyList(); recent = emptyList(); history = emptyList()
         leadsSync = Sync.Idle; recentSync = Sync.Idle; detailSync = Sync.Idle
-        openLeadId = null; openLead = null; brief = BriefState.None; dialledLeadId = null
+        openLeadId = null; openLead = null; brief = BriefState.None; dismissDialReview()
         reporting = false; draft = ReportDraft(); save = SaveState.Editing
         callMark = null; callStartedAt = null; callFailed = null
         notice = why
@@ -227,10 +228,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun noteDialled(leadId: String) {
-        if (phase == Phase.READY) dialledLeadId = leadId
+        if (phase == Phase.READY) { dialledAt = Instant.now(); dialledLeadId = leadId }
     }
 
-    fun dismissDialReview() { dialledLeadId = null }
+    fun dismissDialReview() { dialledLeadId = null; dialledAt = null }
 
     // Opening the system dialler is only a navigation event. Never infer call connection.
     fun openDialReview() {
@@ -291,7 +292,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         ask({ api.report(lead.id, id, toSend) }) { reply ->
             save = when (reply) {
                 is Reply.Ok -> {
-                    if (dialledLeadId == lead.id) dialledLeadId = null
+                    if (dialledLeadId == lead.id) dismissDialReview()
                     SaveState.Saved(reply.value)
                 }
                 is Reply.Fail -> SaveState.Failed(reply.problem, reply.code)

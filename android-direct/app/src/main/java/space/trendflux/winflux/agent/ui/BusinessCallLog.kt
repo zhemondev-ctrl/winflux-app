@@ -28,8 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import space.trendflux.winflux.agent.SUMMARY_MAX
+import space.trendflux.winflux.agent.CallReviewWindow
 import java.time.Instant
-import java.time.Duration
 
 private data class BusinessCall(val at: Long, val duration: Long, val type: Int)
 
@@ -38,11 +38,12 @@ private fun permitted(context: Context) =
 
 // The system provider is asked for one lead number, never for the whole call history.
 // An exact E.164 match is checked again locally; unmatched data is not retained.
-private fun readLeadCalls(context: Context, phone: String): List<BusinessCall> {
+private fun readLeadCalls(context: Context, phone: String, attemptAt: Instant?): List<BusinessCall> {
     if (!permitted(context)) throw SecurityException("Call log permission not granted")
     val normalized = PhoneNumberUtils.formatNumberToE164(phone, "BD") ?: return emptyList()
-    val now = System.currentTimeMillis()
-    val cutoff = now - Duration.ofDays(7).toMillis()
+    val window = CallReviewWindow.forRequest(Instant.now(), attemptAt) ?: return emptyList()
+    val now = window.until.toEpochMilli()
+    val cutoff = window.since.toEpochMilli()
     val uri = Uri.withAppendedPath(CallLog.Calls.CONTENT_FILTER_URI, Uri.encode(normalized))
     val columns = arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.TYPE)
     val calls = linkedSetOf<BusinessCall>()
@@ -55,7 +56,9 @@ private fun readLeadCalls(context: Context, phone: String): List<BusinessCall> {
             if (PhoneNumberUtils.formatNumberToE164(it.getString(0).orEmpty(), "BD") != normalized) continue
             val type = it.getInt(3)
             if (type !in listOf(CallLog.Calls.INCOMING_TYPE, CallLog.Calls.OUTGOING_TYPE, CallLog.Calls.MISSED_TYPE)) continue
-            calls += BusinessCall(it.getLong(1), it.getLong(2).coerceAtLeast(0L), type)
+            val at = it.getLong(1)
+            if (!window.accepts(Instant.ofEpochMilli(at), type == CallLog.Calls.OUTGOING_TYPE)) continue
+            calls += BusinessCall(at, it.getLong(2).coerceAtLeast(0L), type)
         }
     }
     return calls.toList()
@@ -69,16 +72,16 @@ private fun direction(type: Int): String = when (type) {
 
 // Attaching a note is not a new contact event and never asserts a server-verified call.
 @Composable
-fun BusinessCallLogPanel(leadId: String, phone: String, summary: String, onAttach: (String) -> Unit) {
+fun BusinessCallLogPanel(leadId: String, phone: String, summary: String, attemptAt: Instant? = null, onAttach: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var records by remember(leadId, phone) { mutableStateOf<List<BusinessCall>>(emptyList()) }
-    var busy by remember(leadId, phone) { mutableStateOf(false) }
-    var status by remember(leadId, phone) { mutableStateOf("") }
+    var records by remember(leadId, phone, attemptAt) { mutableStateOf<List<BusinessCall>>(emptyList()) }
+    var busy by remember(leadId, phone, attemptAt) { mutableStateOf(false) }
+    var status by remember(leadId, phone, attemptAt) { mutableStateOf("") }
     val denied = tr("কল লগ অনুমতি নেই। ম্যানুয়াল রিপোর্ট দিন।", "Call log permission unavailable. Use a manual report.")
     val ready = tr("অনুমতি পাওয়া গেছে। দেখতে আবার চাপুন।", "Permission granted. Tap again to view.")
     val failed = tr("কল লগ পড়া যায়নি। ম্যানুয়াল রিপোর্ট দিন।", "Unable to read call log. Use a manual report.")
-    val empty = tr("গত সাত দিনে এই লিডের মিল পাওয়া যায়নি।", "No matching calls for this lead in the last seven days.")
+    val empty = if (attemptAt != null) tr("এই কলের চেষ্টার পর কোনো মিল পাওয়া যায়নি। কল শেষ হলে আবার দেখুন।", "No matching outgoing record since this dial attempt. Check again after ending the call.") else tr("গত সাত দিনে এই লিডের মিল পাওয়া যায়নি।", "No matching calls for this lead in the last seven days.")
     val full = tr("নোটে পর্যাপ্ত জায়গা নেই।", "Not enough space in the report note.")
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         records = emptyList()
@@ -91,6 +94,7 @@ fun BusinessCallLogPanel(leadId: String, phone: String, summary: String, onAttac
                 "শুধু আপনার অনুমতিতে এই লিডের গত ৭ দিনের কল দেখা হবে। ব্যক্তিগত কল আপলোড হয় না। আপনি বেছে নিলে কেবল সময়, ধরন ও স্থায়িত্ব রিপোর্টের নোটে যাবে।",
                 "Only with your permission, view this lead's last 7 days of calls. Personal calls are not uploaded. Only a selected time, direction and duration are added to the report note."
             ), color = Muted)
+            if (attemptAt != null) Text(tr("এই ডায়ালার খোলার পরের আউটগোয়িং রেকর্ডই দেখানো হবে। রেকর্ড পাওয়া মানেই গ্রাহকের সঙ্গে কথা হয়েছে এমন নয়।", "Only outgoing records since this dial attempt are shown. A matching record does not prove a conversation."), color = Muted)
             Button(onClick = {
                 records = emptyList()
                 status = ""
@@ -99,7 +103,7 @@ fun BusinessCallLogPanel(leadId: String, phone: String, summary: String, onAttac
                     busy = true
                     scope.launch {
                         try {
-                            val result = withContext(Dispatchers.IO) { readLeadCalls(context, phone) }
+                            val result = withContext(Dispatchers.IO) { readLeadCalls(context, phone, attemptAt) }
                             if (!permitted(context)) status = denied
                             else { records = result; if (result.isEmpty()) status = empty }
                         } catch (cancelled: CancellationException) { throw cancelled }
@@ -122,6 +126,7 @@ fun BusinessCallLogPanel(leadId: String, phone: String, summary: String, onAttac
                 }
                 val local = tr("সেকেন্ড", "seconds")
                 Text("$label · $time · ${record.duration} $local")
+                Text(tr("ডিভাইসের রেকর্ড — সংযোগ বা কথা বলার প্রমাণ নয়।", "Device record — not proof of connection or conversation."), color = Muted)
                 val note = "[Agent-selected device log; not server verified] $dir | $time | ${record.duration}s"
                 OutlinedButton(onClick = {
                     if (!permitted(context)) { records = emptyList(); status = denied }
