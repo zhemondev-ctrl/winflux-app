@@ -5,6 +5,7 @@ import { ChevronRight, Phone } from "lucide-react";
 import { useLang } from "@/components/lang";
 import { NoWorkspace, PageLoading } from "@/components/leads/parts";
 import { Button } from "@/components/ui/button";
+import { VoicePanel } from "@/components/voice/voice-panel";
 import { actionLabel, formatNumber, formatWhenIn, stageLabel, type MessageKey } from "@/lib/i18n";
 import { nextActionStatus, type ActionStatus } from "@/lib/next-action";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,8 @@ function Today() {
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         {t("today.intro", { name: membership.displayName })}
       </p>
+
+      <VoicePanel isManager={membership.role === "manager"} myLeads={leads.data ?? null} />
 
       {leads.isPending ? (
         <p role="status" aria-live="polite" className="mt-6 text-sm text-muted-foreground">

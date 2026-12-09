@@ -181,3 +181,19 @@ export const leadSummaryQuery = () =>
       return summary;
     },
   });
+
+// Names of the open leads this person may see, for matching a spoken or typed lead name.
+export const openLeadNamesQuery = () =>
+  queryOptions({
+    queryKey: ["leads", "open-names"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("leads")
+        .select("id, full_name, phone_e164, assigned_to")
+        .not("stage", "in", "(won,lost)")
+        .order("updated_at", { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });

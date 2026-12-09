@@ -93,6 +93,10 @@ const MESSAGES = {
     "The microphone couldn't be used ({reason}). Type your request instead.",
     "মাইক্রোফোন ব্যবহার করা যায়নি ({reason})। লিখে বলুন।",
   ],
+  "voice.micBlocked": [
+    "The microphone is not allowed for this site. Allow it in the browser settings, or type your request.",
+    "এই সাইটে মাইক্রোফোনের অনুমতি নেই। ব্রাউজারের সেটিংসে অনুমতি দিন, অথবা লিখে বলুন।",
+  ],
   "voice.nothingHeard": [
     "Nothing was heard. Try again or type.",
     "কিছু শোনা যায়নি। আবার বলুন বা লিখুন।",
