@@ -5,7 +5,7 @@ import { isUuid, leadSearchFilter, type Stage } from "@/lib/leads";
 // Reads run in the browser as the signed-in person; the database decides which rows they get.
 
 const LEAD_COLUMNS =
-  "id, full_name, phone_e164, email, source, notes, stage, assigned_to, next_follow_up_at, created_at, updated_at";
+  "id, full_name, phone_e164, email, source, notes, stage, assigned_to, next_follow_up_at, next_action, last_activity_at, created_at, updated_at";
 
 // The signed-in person's workspace and role, or null when they have no active membership.
 export const membershipQuery = (userId: string) =>
@@ -113,12 +113,48 @@ export const leadEventsQuery = (leadId: string) =>
     },
   });
 
+// Contacts logged on one lead, newest first.
+export const leadActivitiesQuery = (leadId: string) =>
+  queryOptions({
+    queryKey: ["leads", "activities", leadId],
+    queryFn: async () => {
+      if (!isUuid(leadId)) return [];
+      const { data, error } = await supabase
+        .from("lead_activities")
+        .select("id, actor_id, channel, outcome, progressed, summary, created_at")
+        .eq("lead_id", leadId)
+        .order("id", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+// Contacts logged in the last 7 days on the leads this person may see.
+export const recentActivitiesQuery = () =>
+  queryOptions({
+    queryKey: ["leads", "recent-activities"],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 7 * 24 * 3_600_000).toISOString();
+      const { data, error } = await supabase
+        .from("lead_activities")
+        .select("actor_id, outcome, progressed, created_at")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+
 const SUMMARY_KEYS = [
   "total",
   "open",
   "unassigned",
   "mine",
   "overdue",
+  "escalated",
+  "no_next_action",
   "due_next_24h",
   "new",
   "contacted",

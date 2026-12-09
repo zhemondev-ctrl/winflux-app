@@ -2,9 +2,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
-  Briefcase,
+  BarChart3,
+  CalendarCheck,
   FolderOpen,
-  KanbanSquare,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -21,15 +21,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 
+// The five modules. Management and configuration live inside the related module.
 const PRIMARY = [
+  { to: "/today", label: "Today", short: "Today", icon: CalendarCheck },
+  { to: "/leads", label: "Leads", short: "Leads", icon: Users },
+  { to: "/calls", label: "Calls", short: "Calls", icon: Phone },
+  { to: "/intelligence", label: "Intelligence", short: "Insights", icon: BarChart3 },
   { to: "/command-center", label: "Command Center", short: "Command", icon: LayoutDashboard },
-  { to: "/leads", label: "LeadHub", short: "Leads", icon: Users },
-  { to: "/workspace", label: "My Workspace", short: "Mine", icon: Briefcase },
-  { to: "/pipeline", label: "Sales Pipeline", short: "Pipeline", icon: KanbanSquare },
 ] as const;
 
 const MORE = [
-  { to: "/calls", label: "Call log", icon: Phone },
   { to: "/team", label: "Team", icon: UsersRound },
   { to: "/files", label: "Your files", icon: FolderOpen },
 ] as const;
@@ -59,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           WinFlux
         </Link>
         <nav aria-label="Main" className="mt-6 grid gap-1">
-          {[...PRIMARY, ...MORE].map((item) => (
+          {PRIMARY.map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -71,15 +72,57 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        <div className="mt-auto grid gap-1 border-t border-sidebar-border pt-3">
+          {MORE.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="flex items-center gap-3 rounded-md px-2 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+              activeProps={{ className: "bg-sidebar-accent font-medium", "aria-current": "page" }}
+            >
+              <item.icon className="size-4 shrink-0" aria-hidden="true" />
+              {item.label}
+            </Link>
+          ))}
+        </div>
         <button
           type="button"
           onClick={signOut}
-          className="mt-auto flex items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+          className="flex items-center gap-3 rounded-md px-2 py-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-accent"
         >
           <LogOut className="size-4 shrink-0" aria-hidden="true" />
           Sign out
         </button>
       </aside>
+
+      <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-border bg-background pl-4 pr-1 md:hidden">
+        <Link to="/" className="text-base font-semibold tracking-tight text-foreground">
+          WinFlux
+        </Link>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label="Menu"
+            className="flex size-11 items-center justify-center rounded-md text-foreground outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Menu className="size-5 shrink-0" aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="bottom" className="w-48">
+            {MORE.map((item) => (
+              <DropdownMenuItem key={item.to} asChild>
+                <Link to={item.to}>
+                  <item.icon aria-hidden="true" />
+                  {item.label}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={signOut}>
+              <LogOut aria-hidden="true" />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </header>
 
       <div id="app-content" className="pb-20 md:pb-0 md:pl-56">
         {children}
@@ -101,27 +144,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="max-w-full truncate">{item.short}</span>
           </Link>
         ))}
-        <DropdownMenu>
-          <DropdownMenuTrigger className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] text-muted-foreground outline-hidden focus-visible:text-foreground">
-            <Menu className="size-5 shrink-0" aria-hidden="true" />
-            <span>More</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="top" className="w-48">
-            {MORE.map((item) => (
-              <DropdownMenuItem key={item.to} asChild>
-                <Link to={item.to}>
-                  <item.icon aria-hidden="true" />
-                  {item.label}
-                </Link>
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={signOut}>
-              <LogOut aria-hidden="true" />
-              Sign out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </nav>
     </div>
   );

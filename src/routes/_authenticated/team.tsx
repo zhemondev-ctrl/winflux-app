@@ -28,9 +28,9 @@ export const Route = createFileRoute("/_authenticated/team")({
   },
   head: () => ({
     meta: [
-      { title: "Team — Database Starter" },
+      { title: "Team — WinFlux" },
       { name: "description", content: "The people who can see and add company calls." },
-      { property: "og:title", content: "Team — Database Starter" },
+      { property: "og:title", content: "Team — WinFlux" },
       { property: "og:description", content: "The people who can see and add company calls." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -65,7 +65,9 @@ function Team() {
       const { error } = await supabase.from("staff_emails").insert({ email });
       if (error) {
         throw new Error(
-          error.code === "23505" ? "That person is already on the team." : "They couldn't be added.",
+          error.code === "23505"
+            ? "That person is already on the team."
+            : "They couldn't be added.",
         );
       }
     },
@@ -100,7 +102,10 @@ function Team() {
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-12">
-      <Link to="/calls" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+      <Link
+        to="/calls"
+        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+      >
         ← Call log
       </Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">Team</h1>

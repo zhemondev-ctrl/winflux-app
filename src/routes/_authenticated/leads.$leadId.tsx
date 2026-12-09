@@ -2,8 +2,9 @@ import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { ClipboardCheck, Pencil } from "lucide-react";
 import { LeadForm } from "@/components/leads/lead-form";
+import { LogActivityForm } from "@/components/leads/log-activity";
 import {
   FollowUp,
   LoadError,
@@ -23,21 +24,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   describeEvent,
   formatWhen,
-  fromLocalInput,
   isClosed,
   isStage,
   STAGE_LABELS,
   STAGES,
   stageChangeProblem,
-  toLocalInput,
 } from "@/lib/leads";
-import { assignLead, setLeadFollowUp, setLeadStage, updateLead } from "@/lib/leads.functions";
-import { leadEventsQuery, leadQuery, membershipQuery, orgMembersQuery } from "@/lib/leads.queries";
+import { assignLead, setLeadStage, updateLead } from "@/lib/leads.functions";
+import {
+  leadActivitiesQuery,
+  leadEventsQuery,
+  leadQuery,
+  membershipQuery,
+  orgMembersQuery,
+} from "@/lib/leads.queries";
+import { CHANNEL_LABELS, isChannel } from "@/lib/next-action";
 
 export const Route = createFileRoute("/_authenticated/leads/$leadId")({
   loader: ({ context }) => {
@@ -74,13 +79,14 @@ function LeadDetail() {
   const enabled = membership !== null;
   const lead = useQuery({ ...leadQuery(leadId), enabled });
   const events = useQuery({ ...leadEventsQuery(leadId), enabled });
+  const activities = useQuery({ ...leadActivitiesQuery(leadId), enabled });
   const members = useQuery({ ...orgMembersQuery(), enabled });
 
   if (!membership) return <NoWorkspace />;
 
   const back = (
     <Link to="/leads" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-      ← LeadHub
+      ← Leads
     </Link>
   );
   if (lead.isPending) {
@@ -116,8 +122,14 @@ function LeadDetail() {
       {back}
       <Details lead={lead.data} />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <NextActionCard
+          lead={lead.data}
+          role={membership.role}
+          ownerName={
+            lead.data.assigned_to ? nameOf(lead.data.assigned_to) : "nobody yet (unassigned)"
+          }
+        />
         <StageCard lead={lead.data} role={membership.role} />
-        <FollowUpCard key={lead.data.next_follow_up_at ?? "none"} lead={lead.data} />
         <AssignCard
           lead={lead.data}
           manager={membership.role === "manager"}
@@ -125,6 +137,44 @@ function LeadDetail() {
           nameOf={nameOf}
         />
       </div>
+
+      <section aria-labelledby="activity-heading" className="mt-8">
+        <h2 id="activity-heading" className="text-sm font-medium text-muted-foreground">
+          Contacts with the client
+        </h2>
+        {activities.isPending ? (
+          <Loading label="Loading contacts…" />
+        ) : activities.isError ? (
+          <LoadError what="The contacts" onRetry={() => activities.refetch()} />
+        ) : activities.data.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            No contact logged yet. Use "Log activity" after you call or meet the client.
+          </p>
+        ) : (
+          <ol className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
+            {activities.data.map((activity) => (
+              <li key={activity.id} className="p-4">
+                <p className="text-sm font-medium text-foreground">
+                  {isChannel(activity.channel) ? CHANNEL_LABELS[activity.channel] : "Contact"} ·{" "}
+                  {activity.outcome === "no_answer"
+                    ? "No answer"
+                    : activity.progressed
+                      ? "Sale moved forward"
+                      : "Spoke, no progress"}
+                </p>
+                {activity.summary ? (
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
+                    {activity.summary}
+                  </p>
+                ) : null}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {nameOf(activity.actor_id)} · {formatWhen(new Date(activity.created_at))}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       <section aria-labelledby="history-heading" className="mt-8">
         <h2 id="history-heading" className="text-sm font-medium text-muted-foreground">
@@ -161,6 +211,7 @@ type Lead = {
   stage: string;
   assigned_to: string | null;
   next_follow_up_at: string | null;
+  next_action: string;
 };
 type Role = "manager" | "agent";
 const card = "rounded-xl border border-border bg-card p-4";
@@ -265,66 +316,56 @@ function StageCard({ lead, role }: { lead: Lead; role: Role }) {
         ))}
       </select>
       <p id="lead-stage-hint" className="mt-2 text-xs text-muted-foreground">
-        {locked ?? "Marking a lead won or lost clears its follow-up."}
+        {locked ?? "Marking a lead won or lost clears its next action."}
       </p>
     </section>
   );
 }
 
-function FollowUpCard({ lead }: { lead: Lead }) {
-  const save = useLeadAction(useServerFn(setLeadFollowUp), { success: "Follow-up saved." });
-  const [value, setValue] = useState(() => toLocalInput(lead.next_follow_up_at));
-  const [problem, setProblem] = useState<string | null>(null);
+function NextActionCard({ lead, role, ownerName }: { lead: Lead; role: Role; ownerName: string }) {
+  const [logging, setLogging] = useState(false);
   const closed = isStage(lead.stage) && isClosed(lead.stage);
   return (
-    <section className={card}>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          const at = fromLocalInput(value);
-          setProblem(at ? null : "Choose a date and time.");
-          if (at) save.mutate({ leadId: lead.id, at });
-        }}
-      >
-        <Label htmlFor="lead-next-follow-up">Next follow-up</Label>
-        <Input
-          id="lead-next-follow-up"
-          type="datetime-local"
-          className="mt-2"
-          value={value}
-          disabled={closed}
-          aria-invalid={problem ? true : undefined}
-          aria-describedby="lead-next-follow-up-hint"
-          onChange={(event) => setValue(event.target.value)}
-        />
-        <p id="lead-next-follow-up-hint" className="mt-2 text-xs">
-          {problem ? (
-            <span role="alert" className="text-destructive">
-              {problem}
-            </span>
-          ) : closed ? (
-            <span className="text-muted-foreground">Won and lost leads have no follow-up.</span>
-          ) : (
-            <FollowUp at={lead.next_follow_up_at} />
-          )}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="submit" disabled={closed || save.isPending}>
-            Save follow-up
-          </Button>
-          {lead.next_follow_up_at ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={save.isPending}
-              onClick={() => save.mutate({ leadId: lead.id, at: null })}
-            >
-              Clear
-            </Button>
-          ) : null}
+    <section className={`${card} md:col-span-2`}>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="min-w-0">
+          <h2 className="text-sm font-medium text-foreground">Next action</h2>
+          <p className="mt-1">
+            {closed ? (
+              <span className="text-xs text-muted-foreground">
+                Won and lost leads have no next action.
+              </span>
+            ) : (
+              <FollowUp at={lead.next_follow_up_at} action={lead.next_action} />
+            )}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Responsible: {ownerName}</p>
         </div>
-      </form>
+        {closed && role !== "manager" ? null : (
+          <Button className="h-12 text-base sm:h-10 sm:text-sm" onClick={() => setLogging(true)}>
+            <ClipboardCheck />
+            Log activity
+          </Button>
+        )}
+      </div>
+      <Dialog open={logging} onOpenChange={setLogging}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Log activity</DialogTitle>
+            <DialogDescription>
+              Record the contact and set what happens next, by when.
+            </DialogDescription>
+          </DialogHeader>
+          {logging ? (
+            <LogActivityForm
+              lead={lead}
+              role={role}
+              ownerName={ownerName}
+              onDone={() => setLogging(false)}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

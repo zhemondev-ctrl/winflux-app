@@ -83,11 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Database Starter" },
+      { title: "WinFlux" },
       { name: "description", content: "A starter app with sign-in and a connection for AI assistants." },
       { name: "author", content: "Lovable" },
       { name: "theme-color", content: "#111827" },
-      { property: "og:title", content: "Database Starter" },
+      { property: "og:title", content: "WinFlux" },
       { property: "og:description", content: "A starter app with sign-in and a connection for AI assistants." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

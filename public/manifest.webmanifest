@@ -1,7 +1,7 @@
 {
-  "name": "Database Starter",
-  "short_name": "Starter",
-  "description": "A starter app with sign-in, private files and a connection for AI assistants.",
+  "name": "WinFlux",
+  "short_name": "WinFlux",
+  "description": "Sales execution and intelligence for Winstone Properties Ltd.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

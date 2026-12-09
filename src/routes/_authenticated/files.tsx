@@ -48,9 +48,9 @@ export const Route = createFileRoute("/_authenticated/files")({
   loader: ({ context }) => context.queryClient.ensureQueryData(filesQuery(context.userId)),
   head: () => ({
     meta: [
-      { title: "Your files — Database Starter" },
+      { title: "Your files — WinFlux" },
       { name: "description", content: "Upload, download and remove your private files." },
-      { property: "og:title", content: "Your files — Database Starter" },
+      { property: "og:title", content: "Your files — WinFlux" },
       { property: "og:description", content: "Upload, download and remove your private files." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -99,7 +99,9 @@ function Files() {
         }
         done += 1;
         try {
-          const { failed } = await saveCopies({ data: { storedName: path.slice(userId.length + 1) } });
+          const { failed } = await saveCopies({
+            data: { storedName: path.slice(userId.length + 1) },
+          });
           if (failed.length > 0) {
             toast.warning(`"${file.name}" was uploaded, but not copied to ${failed.join(" or ")}.`);
           }
@@ -173,7 +175,9 @@ function Files() {
       {files.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-border p-10 text-center">
           <p className="font-medium text-foreground">No files yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">Upload your first file to see it here.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Upload your first file to see it here.
+          </p>
         </div>
       ) : (
         <ul className="mt-8 divide-y divide-border rounded-xl border border-border bg-card">

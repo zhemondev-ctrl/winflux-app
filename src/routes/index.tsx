@@ -8,10 +8,18 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Database Starter" },
-      { name: "description", content: "A starter app with sign-in and a connection for AI assistants." },
-      { property: "og:title", content: "Database Starter" },
-      { property: "og:description", content: "A starter app with sign-in and a connection for AI assistants." },
+      { title: "WinFlux" },
+      {
+        name: "description",
+        content:
+          "Sales execution and intelligence for Winstone Properties Ltd. Every lead, every action, every opportunity.",
+      },
+      { property: "og:title", content: "WinFlux" },
+      {
+        property: "og:description",
+        content:
+          "Sales execution and intelligence for Winstone Properties Ltd. Every lead, every action, every opportunity.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -39,14 +47,14 @@ function Index() {
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-          Database Starter
+          WinFlux
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground">
-          Ready for people and their assistants.
+          Every Lead. Every Action. Every Opportunity.
         </h1>
         <p className="mt-4 text-muted-foreground">
-          Sign in to your account. Once this app is published, AI assistants can connect to it on
-          your behalf.
+          The sales execution and intelligence system of Winstone Properties Ltd. Every customer
+          contact ends with a next action, an owner and a deadline.
         </p>
         <div className="mt-8 flex min-h-9 flex-wrap items-center gap-3">
           {account.isPending ? null : account.data ? (
@@ -55,13 +63,7 @@ function Index() {
                 Signed in as {account.data}
               </span>
               <Button asChild>
-                <Link to="/command-center">Open WinFlux</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link to="/calls">Call log</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link to="/files">Your files</Link>
+                <Link to="/today">Open WinFlux</Link>
               </Button>
               <Button variant="outline" onClick={handleSignOut}>
                 Sign out

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isStage, leadErrorCode, leadErrors, LEAD_LIMITS, type LeadErrorCode } from "@/lib/leads";
+import { activityErrors, isChannel, isNextAction, isOutcome, SUMMARY_MAX } from "@/lib/next-action";
 
 // Every operation runs as the signed-in person. The database derives their organization and role
 // from their membership, applies the change and writes its history entry in one transaction.
@@ -100,4 +101,49 @@ export const setLeadFollowUp = createServerFn({ method: "POST" })
       p_at: data.at as string,
     });
     return error ? refused("follow-up", error) : { ok: true };
+  });
+
+// Next Action Engine: records a contact and, in the same transaction, the lead's next action and deadline.
+export const logLeadActivity = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        leadId: z.uuid(),
+        channel: z.string().refine(isChannel, "invalid_channel"),
+        outcome: z.string().refine(isOutcome, "invalid_outcome"),
+        progressed: z.boolean(),
+        summary: z.string().max(SUMMARY_MAX + 20),
+        stage,
+        nextAction: z
+          .string()
+          .refine((value) => value === "" || isNextAction(value), "invalid_action"),
+        nextDueAt: instant.nullable(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }): Promise<Result> => {
+    const { channel, outcome, stage: toStage, nextAction } = data;
+    if (!isChannel(channel) || !isOutcome(outcome) || !isStage(toStage))
+      return { ok: false, code: "invalid_activity" };
+    if (nextAction !== "" && !isNextAction(nextAction))
+      return { ok: false, code: "invalid_activity" };
+    const errors = activityErrors(
+      { ...data, channel, outcome, stage: toStage, nextAction },
+      new Date(),
+    );
+    if (errors.summary) return { ok: false, code: "summary_required" };
+    if (errors.nextAction || errors.nextDueAt) return { ok: false, code: "next_action_required" };
+    const { error } = await context.supabase.rpc("lead_log_activity", {
+      p_lead_id: data.leadId,
+      p_channel: channel,
+      p_outcome: outcome,
+      p_progressed: data.progressed,
+      p_summary: data.summary,
+      p_stage: toStage,
+      p_next_action: nextAction,
+      // The generated types leave out null, which the database accepts for a won or lost lead.
+      p_next_due_at: data.nextDueAt as string,
+    });
+    return error ? refused("activity", error) : { ok: true };
   });

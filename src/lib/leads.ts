@@ -128,6 +128,9 @@ export const LEAD_ERROR_CODES = [
   "invalid_assignee",
   "reopen_manager_only",
   "lead_closed",
+  "summary_required",
+  "next_action_required",
+  "invalid_activity",
 ] as const;
 export type LeadErrorCode = (typeof LEAD_ERROR_CODES)[number] | "failed";
 
@@ -141,6 +144,9 @@ export const LEAD_ERROR_MESSAGES: Record<LeadErrorCode, string> = {
   invalid_assignee: "That person isn't an active member of your workspace.",
   reopen_manager_only: "Only a manager can reopen a won or lost lead.",
   lead_closed: "A won or lost lead can't have a follow-up.",
+  summary_required: "Write what was discussed with the client.",
+  next_action_required: "Set the next action and a deadline within 14 days.",
+  invalid_activity: "Some of the activity's details aren't valid.",
   failed: "That didn't work. Please try again.",
 };
 

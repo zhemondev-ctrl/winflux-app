@@ -14,10 +14,10 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — Database Starter" },
-      { name: "description", content: "Sign in to Database Starter with Google or Lovable." },
-      { property: "og:title", content: "Sign in — Database Starter" },
-      { property: "og:description", content: "Sign in to Database Starter with Google or Lovable." },
+      { title: "Sign in — WinFlux" },
+      { name: "description", content: "Sign in to WinFlux with Google or Lovable." },
+      { property: "og:title", content: "Sign in — WinFlux" },
+      { property: "og:description", content: "Sign in to WinFlux with Google or Lovable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -37,8 +37,8 @@ function Login() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sign in</h1>
         <p className="mt-2 mb-6 text-sm text-muted-foreground">
           {connecting
-            ? "Sign in to continue connecting your assistant to Database Starter."
-            : "Sign in to Database Starter to continue."}
+            ? "Sign in to continue connecting your assistant to WinFlux."
+            : "Sign in to WinFlux to continue."}
         </p>
         <SignInButtons next={target} />
       </div>

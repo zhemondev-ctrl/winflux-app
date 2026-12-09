@@ -64,6 +64,14 @@ function Pipeline() {
           : "Your leads, by stage."
       }
     >
+      <p className="mt-3 text-sm">
+        <Link
+          to="/leads"
+          className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
+        >
+          ← Leads list
+        </Link>
+      </p>
       {leads.isPending ? (
         <Loading label="Loading the pipeline…" />
       ) : leads.isError ? (
@@ -119,7 +127,7 @@ function Pipeline() {
                               {lead.phone_e164}
                             </p>
                             <p className="mt-1">
-                              <FollowUp at={lead.next_follow_up_at} />
+                              <FollowUp at={lead.next_follow_up_at} action={lead.next_action} />
                             </p>
                             <label className="mt-2 block">
                               <span className="sr-only">Move {lead.full_name} to stage</span>

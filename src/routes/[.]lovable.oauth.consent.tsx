@@ -41,7 +41,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     return data;
   },
   head: () => ({
-    meta: [{ title: "Connect an assistant — Database Starter" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Connect an assistant — WinFlux" }, { name: "robots", content: "noindex" }],
   }),
   component: Consent,
   errorComponent: ConsentError,
@@ -98,7 +98,7 @@ function Consent() {
   return shell(
     <>
       <h1 className="text-xl font-semibold tracking-tight text-foreground">
-        Connect {clientName} to Database Starter
+        Connect {clientName} to WinFlux
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
         This lets {clientName} use this app as you. It will be able to call this app's enabled tools

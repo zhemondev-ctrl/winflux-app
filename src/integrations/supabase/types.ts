@@ -57,6 +57,64 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_activities: {
+        Row: {
+          actor_id: string
+          channel: string
+          created_at: string
+          id: number
+          lead_id: string
+          next_action: string
+          next_due_at: string | null
+          org_id: string
+          outcome: string
+          progressed: boolean
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          channel: string
+          created_at?: string
+          id?: never
+          lead_id: string
+          next_action?: string
+          next_due_at?: string | null
+          org_id: string
+          outcome: string
+          progressed?: boolean
+          summary?: string
+        }
+        Update: {
+          actor_id?: string
+          channel?: string
+          created_at?: string
+          id?: never
+          lead_id?: string
+          next_action?: string
+          next_due_at?: string | null
+          org_id?: string
+          outcome?: string
+          progressed?: boolean
+          summary?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_activities_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_events: {
         Row: {
           actor_id: string
@@ -114,6 +172,8 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          last_activity_at: string | null
+          next_action: string
           next_follow_up_at: string | null
           notes: string
           org_id: string
@@ -131,6 +191,8 @@ export type Database = {
           email?: string
           full_name: string
           id?: string
+          last_activity_at?: string | null
+          next_action?: string
           next_follow_up_at?: string | null
           notes?: string
           org_id: string
@@ -147,6 +209,8 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          last_activity_at?: string | null
+          next_action?: string
           next_follow_up_at?: string | null
           notes?: string
           org_id?: string
@@ -287,6 +351,8 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          last_activity_at: string | null
+          next_action: string
           next_follow_up_at: string | null
           notes: string
           org_id: string
@@ -325,6 +391,19 @@ export type Database = {
           p_source?: string
         }
         Returns: string
+      }
+      lead_log_activity: {
+        Args: {
+          p_channel: string
+          p_lead_id: string
+          p_next_action: string
+          p_next_due_at: string
+          p_outcome: string
+          p_progressed: boolean
+          p_stage: Database["public"]["Enums"]["lead_stage"]
+          p_summary: string
+        }
+        Returns: undefined
       }
       lead_set_follow_up: {
         Args: { p_at: string; p_lead_id: string }

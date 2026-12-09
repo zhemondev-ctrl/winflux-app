@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { followUpStatus, formatWhen, isStage, STAGE_LABELS } from "@/lib/leads";
+import { formatWhen, isStage, STAGE_LABELS } from "@/lib/leads";
+import { nextActionLabel, nextActionStatus } from "@/lib/next-action";
 import { cn } from "@/lib/utils";
 
 export const selectClass =
@@ -107,17 +108,25 @@ export function StageBadge({ stage }: { stage: string }) {
   );
 }
 
-export function FollowUp({ at }: { at: string | null }) {
-  const status = followUpStatus(at, new Date());
+// The lead's next action and deadline; late ones stand out, very late ones read as escalated.
+export function FollowUp({ at, action = "" }: { at: string | null; action?: string }) {
+  const status = nextActionStatus(at, new Date());
   if (status === "none" || !at)
-    return <span className="text-xs text-muted-foreground">No follow-up set</span>;
+    return <span className="text-xs font-medium text-destructive">No next action</span>;
   const prefix =
-    status === "overdue" ? "Overdue: " : status === "today" ? "Due today: " : "Follow-up: ";
+    status === "escalated"
+      ? "Escalated: "
+      : status === "overdue"
+        ? "Overdue: "
+        : status === "today"
+          ? "Due today: "
+          : "";
+  const late = status === "escalated" || status === "overdue";
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-xs",
-        status === "overdue"
+        "inline-flex min-w-0 items-center gap-1 text-xs",
+        late
           ? "font-medium text-destructive"
           : status === "today"
             ? "font-medium text-foreground"
@@ -125,8 +134,10 @@ export function FollowUp({ at }: { at: string | null }) {
       )}
     >
       <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
-      {prefix}
-      {formatWhen(new Date(at))}
+      <span className="min-w-0 break-words">
+        {prefix}
+        {nextActionLabel(action)} · {formatWhen(new Date(at))}
+      </span>
     </span>
   );
 }
@@ -137,6 +148,7 @@ type RowLead = {
   phone_e164: string;
   stage: string;
   next_follow_up_at: string | null;
+  next_action?: string;
 };
 
 export function LeadRow({ lead, detail }: { lead: RowLead; detail?: string }) {
@@ -154,7 +166,7 @@ export function LeadRow({ lead, detail }: { lead: RowLead; detail?: string }) {
             {detail ? ` · ${detail}` : ""}
           </p>
           <p className="mt-1">
-            <FollowUp at={lead.next_follow_up_at} />
+            <FollowUp at={lead.next_follow_up_at} action={lead.next_action ?? ""} />
           </p>
         </div>
         <StageBadge stage={lead.stage} />

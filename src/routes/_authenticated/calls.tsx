@@ -83,9 +83,9 @@ export const Route = createFileRoute("/_authenticated/calls")({
   },
   head: () => ({
     meta: [
-      { title: "Call log — Database Starter" },
+      { title: "Call log — WinFlux" },
       { name: "description", content: "Your company's phone calls in one place." },
-      { property: "og:title", content: "Call log — Database Starter" },
+      { property: "og:title", content: "Call log — WinFlux" },
       { property: "og:description", content: "Your company's phone calls in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

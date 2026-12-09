@@ -1,4 +1,4 @@
-import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -60,9 +60,9 @@ export const Route = createFileRoute("/_authenticated/leads/")({
   },
   head: () => ({
     meta: [
-      { title: "LeadHub — WinFlux" },
+      { title: "Leads — WinFlux" },
       { name: "description", content: "Add, search and manage your leads." },
-      { property: "og:title", content: "LeadHub — WinFlux" },
+      { property: "og:title", content: "Leads — WinFlux" },
       { property: "og:description", content: "Add, search and manage your leads." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -70,10 +70,10 @@ export const Route = createFileRoute("/_authenticated/leads/")({
     ],
   }),
   component: LeadHub,
-  pendingComponent: () => <PageLoading label="Loading LeadHub…" />,
+  pendingComponent: () => <PageLoading label="Loading leads…" />,
   errorComponent: ({ error }: ErrorComponentProps) => (
     <main className="mx-auto max-w-2xl px-4 py-16" role="alert">
-      <h1 className="text-xl font-semibold text-foreground">LeadHub couldn't be loaded</h1>
+      <h1 className="text-xl font-semibold text-foreground">Leads couldn't be loaded</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {error instanceof Error ? error.message : "Please try again."}
       </p>
@@ -122,7 +122,7 @@ function LeadHub() {
 
   return (
     <Page
-      title="LeadHub"
+      title="Leads"
       intro={manager ? "Every lead in your workspace." : "The leads assigned to you."}
       action={
         <Button
@@ -136,7 +136,15 @@ function LeadHub() {
         </Button>
       }
     >
-      <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <p className="mt-3 text-sm">
+        <Link
+          to="/pipeline"
+          className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
+        >
+          View as pipeline →
+        </Link>
+      </p>
+      <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         <div className="relative min-w-0">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"

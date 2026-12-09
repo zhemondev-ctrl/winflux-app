@@ -58,3 +58,9 @@ use the editor.
 - Phone normalization exists in SQL (`normalize_phone`) and TypeScript (`normalizePhone`); change both together and keep `src/test/phone-vectors.ts` passing for both, or duplicates slip through.
 - `src/test/leadhub.db.test.ts` runs only against a local draft database with the fixtures in `db/seed.sql`; it skips everywhere else and must never be pointed at live data.
 - Signed-in pages render inside `AppShell` (from `_authenticated/route.tsx`); lead pages gate on `membershipQuery` and show `NoWorkspace` when there is no active membership.
+
+## WinFlux modules and Next Action Engine
+
+- The signed-in menu is exactly five modules (Today, Leads, Calls, Intelligence, Command Center) in `AppShell`; other pages (pipeline, team, files) are reached from inside a module or the account menu — the owner wants no extra menu items.
+- Next Action Engine rules (channels, outcomes, next-action kinds, deadline window, escalation delay, proposals) live in `src/lib/next-action.ts` and are enforced by the database function `lead_log_activity`; change both together. A contact on an open lead is never saved without a next action and deadline, and the lead page has no way to set a follow-up without logging a contact.
+- Escalation and "at risk" states are computed from the deadline when read (`nextActionStatus`), not by a scheduled job, so they cost nothing while idle.

@@ -11,9 +11,15 @@ export const Route = createFileRoute("/_authenticated/command-center")({
   head: () => ({
     meta: [
       { title: "Command Center — WinFlux" },
-      { name: "description", content: "Live counts of the leads you are allowed to see." },
+      {
+        name: "description",
+        content: "Management view: allocation, escalations and the state of every lead.",
+      },
       { property: "og:title", content: "Command Center — WinFlux" },
-      { property: "og:description", content: "Live counts of the leads you are allowed to see." },
+      {
+        property: "og:description",
+        content: "Management view: allocation, escalations and the state of every lead.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -70,12 +76,24 @@ function CommandCenter() {
               <Count label="All my leads" value={counts.total} to="/leads" />
             )}
             <Count
-              label="Overdue follow-ups"
+              label="Overdue next actions"
               value={counts.overdue}
-              to="/workspace"
+              to="/intelligence"
               urgent={counts.overdue > 0}
             />
-            <Count label="Due in next 24 hours" value={counts.due_next_24h} to="/workspace" />
+            <Count label="Due in next 24 hours" value={counts.due_next_24h} to="/today" />
+            <Count
+              label="Escalated (24h+ late)"
+              value={counts.escalated}
+              to="/intelligence"
+              urgent={counts.escalated > 0}
+            />
+            <Count
+              label="Open, no next action"
+              value={counts.no_next_action}
+              to="/intelligence"
+              urgent={counts.no_next_action > 0}
+            />
           </ul>
 
           <h2 className="mt-8 text-sm font-medium text-muted-foreground">Leads by stage</h2>
@@ -91,11 +109,31 @@ function CommandCenter() {
               />
             ))}
           </ul>
+          <h2 className="mt-8 text-sm font-medium text-muted-foreground">Manage</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                { to: "/pipeline", label: "Sales pipeline", hint: "Leads by stage" },
+                { to: "/team", label: "Team", hint: "Who can use the call log" },
+                { to: "/files", label: "Your files", hint: "Uploaded documents" },
+              ] as const
+            ).map((item) => (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  className="block rounded-xl border border-border bg-card p-4 outline-hidden hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="block text-sm font-medium text-foreground">{item.label}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{item.hint}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
           {counts.total === 0 ? (
             <p className="mt-6 text-sm text-muted-foreground">
               No leads yet. Add the first one in{" "}
               <Link to="/leads" className="underline underline-offset-4">
-                LeadHub
+                Leads
               </Link>
               .
             </p>
@@ -116,7 +154,7 @@ function Count({
 }: {
   label: string;
   value: number;
-  to: "/leads" | "/workspace";
+  to: "/leads" | "/today" | "/intelligence";
   search?: { stage?: string; assignee?: string };
   urgent?: boolean;
   small?: boolean;
