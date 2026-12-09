@@ -34,3 +34,12 @@ Next (each needs a database change; the owner approved applying them)
 - [ ] Owner to confirm engine values: next action within 14 days, escalation 24 hours after the deadline.
 - [ ] Owner to publish so the published app and ChatGPT get the new assistant tools and sign-in; not yet tried from ChatGPT itself, and never as a non-manager because no second member exists.
 - [ ] Not yet checked on a real phone: microphone speech recognition and spoken replies (checked with a simulated microphone only).
+
+## Asked on 9 Dec (security list pasted back by the owner)
+- [ ] Call log team access: stop trusting an unverified sign-in email (critical)
+- [ ] 7-day recording links keep working after a member is removed — owner's decision on length
+- [ ] Playback (10 min) and team photo (1 h) links outlive removal
+- [ ] Any signed-in person can check whether an account is an admin (`has_role`)
+- [ ] PIN sign-in: managers resetting other managers; starting PINs never expire
+- [ ] Unclear note "mail maske clik embaded" — asked the owner what it means
+- [x] Logo in the header, home page, browser tab and app icon

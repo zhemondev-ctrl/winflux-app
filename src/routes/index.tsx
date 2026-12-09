@@ -1,3 +1,4 @@
+import markAsset from "@/assets/winflux-mark.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,8 @@ function Index() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          <img src={markAsset.url} alt="" width={40} height={40} className="size-10 shrink-0" />
           WinFlux
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground">

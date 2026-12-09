@@ -1,3 +1,4 @@
+import markAsset from "@/assets/winflux-mark.png.asset.json";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -65,7 +66,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t("nav.skip")}
       </a>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-sidebar-border bg-sidebar p-4 md:flex">
-        <Link to="/" className="px-2 text-lg font-semibold tracking-tight text-sidebar-foreground">
+        <Link
+          to="/"
+          className="flex items-center gap-2 px-2 text-lg font-semibold tracking-tight text-sidebar-foreground"
+        >
+          <img src={markAsset.url} alt="" width={28} height={28} className="size-7 shrink-0" />
           WinFlux
         </Link>
         <p className="mt-1 px-2 text-xs leading-snug text-muted-foreground">
@@ -118,7 +123,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-border bg-background pl-4 pr-1 md:hidden">
-        <Link to="/" className="text-base font-semibold tracking-tight text-foreground">
+        <Link
+          to="/"
+          className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground"
+        >
+          <img src={markAsset.url} alt="" width={28} height={28} className="size-7 shrink-0" />
           WinFlux
         </Link>
         <DropdownMenu>
