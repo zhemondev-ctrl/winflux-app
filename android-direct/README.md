@@ -65,3 +65,6 @@ and is skipped unless `WINFLUX_LIVE_STATE` is set; never point it at a real pers
 ## Backend project boundary
 
 The native client and repository Supabase config both target `jiltgrsdszzmnmfylkxe`. Run `python3 android-direct/scripts/check_backend.py` (Python 3.11+) before release. CI runs negative cases and checks both references without authenticating or querying production. The separately connected `wfsnehebhvygwbtzteys` has DakJog infrastructure but is not a drop-in replacement: read-only metadata inspection on 2026-12-09 found `lead_activities`, `org_members` and `organizations` absent. Reuse its architecture only after a separately approved compatibility and ownership review; no cross-project migration or endpoint switch is authorized. Never place PostgreSQL credentials in the APK. Runtime acceptance still requires a test session on the intended backend.
+
+
+Version 3.0.8 fails closed when session verification is unavailable or unknown, shows a bilingual retry screen, and accepts only explicit saved/already_saved report receipts. Invalid JSON lists return a server error rather than crashing. Sign-in requires a successful HTTP response, UUID user ID and a refresh token. No new permissions, backend switching or database changes.

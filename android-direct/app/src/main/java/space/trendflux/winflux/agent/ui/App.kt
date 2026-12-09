@@ -72,6 +72,16 @@ fun WinFluxApp(model: AppModel) {
             Surface(Modifier.fillMaxSize(), color = Cream) {
                 when (model.phase) {
                     Phase.STARTING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Emerald) }
+                    Phase.VERIFY_FAILED -> Column(
+                        Modifier.fillMaxSize().statusBarsPadding().padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                    ) {
+                        Text(tr("সেশন যাচাই করা যায়নি", "Session could not be verified"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        model.verificationFailure?.let { Text(failureLabel(it.problem, it.code, model.bengali)) }
+                        Text(tr("সার্ভারের অনুমোদন না পাওয়া পর্যন্ত কর্মক্ষেত্র খুলবে না।", "The workspace stays locked until the server confirms your session."), color = Muted)
+                        Button(onClick = model::retryVerification, modifier = Modifier.fillMaxWidth()) { Text(tr("আবার চেষ্টা করুন", "Try again")) }
+                        TextButton(onClick = model::signOut) { Text(tr("সাইন আউট", "Sign out")) }
+                    }
                     Phase.SIGNED_OUT -> SignInScreen(model)
                     Phase.CHANGE_PIN -> Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
                         ChangePinForm(model, forced = true, onDone = {})

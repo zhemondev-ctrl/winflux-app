@@ -16,7 +16,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-enum class Phase { STARTING, SIGNED_OUT, CHANGE_PIN, READY }
+enum class Phase { STARTING, VERIFY_FAILED, SIGNED_OUT, CHANGE_PIN, READY }
 
 // Why the sign-in screen is showing, when it is not simply the first visit.
 enum class Notice { PIN_EXPIRED, SESSION_ENDED, SIGNED_OUT }
@@ -51,6 +51,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var bengali by mutableStateOf(prefs.getBoolean("bengali", true)); private set
     var phase by mutableStateOf(Phase.STARTING); private set
     var notice by mutableStateOf<Notice?>(null); private set
+    var verificationFailure by mutableStateOf<Reply.Fail?>(null); private set
     var member by mutableStateOf<Membership?>(null); private set
     var memberKnown by mutableStateOf(false); private set
 
@@ -101,7 +102,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     // Asks the server what this session may do. A starting PIN allows nothing but changing it,
     // and the database refuses everything else whatever this screen shows.
+    fun retryVerification() {
+        if (phase == Phase.VERIFY_FAILED) checkState()
+    }
+
     private fun checkState() {
+        phase = Phase.STARTING
+        verificationFailure = null
         ask({ api.signInState() }) { reply ->
             when (reply) {
                 is Reply.Ok -> when (reply.value) {
@@ -111,9 +118,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     SignInState.SESSION_ENDED -> leave(Notice.SESSION_ENDED)
                 }
                 is Reply.Fail -> if (reply.problem != Problem.SIGNED_OUT) {
-                    // Cannot reach the server: open the app and let each list show that it is offline.
-                    phase = Phase.READY
-                    refresh()
+                    // Do not unlock the workspace without a known server verdict.
+                    verificationFailure = reply
+                    phase = Phase.VERIFY_FAILED
                 }
             }
         }
@@ -157,6 +164,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         openLeadId = null; openLead = null; brief = BriefState.None; dismissDialReview()
         reporting = false; draft = ReportDraft(); save = SaveState.Editing
         callMark = null; callStartedAt = null; callFailed = null
+        verificationFailure = null
         notice = why
         phase = Phase.SIGNED_OUT
     }

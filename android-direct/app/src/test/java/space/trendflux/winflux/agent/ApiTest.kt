@@ -185,4 +185,31 @@ class ApiTest {
         val busy = FakeServer { HttpResponse(200, """{"ok":false,"reason":"busy"}""") }
         assertEquals(Reply.Fail(Problem.REFUSED, "busy"), api(busy, signedIn()).callBrief(leadId, false))
     }
+
+    @Test fun `unknown session verdict does not open workspace`() {
+        val ok = FakeServer { HttpResponse(200, "\"ok\"") }
+        assertEquals(Reply.Ok(SignInState.OK), api(ok, signedIn()).signInState())
+        for (body in listOf("", "null", "\"unexpected\"", "{}")) {
+            assertEquals(Reply.Fail(Problem.SERVER), api(FakeServer { HttpResponse(200, body) }, signedIn()).signInState())
+        }
+    }
+
+    @Test fun `successful HTTP without report receipt is not saved`() {
+        val draft = ReportDraft(result = CallResult.NO_ANSWER)
+        for (body in listOf("", "null", "{}", "\"unexpected\"")) {
+            assertEquals(Reply.Fail(Problem.SERVER), api(FakeServer { HttpResponse(200, body) }, signedIn()).report(leadId, UUID.randomUUID(), draft))
+        }
+    }
+
+    @Test fun `malformed list response is handled without crash`() {
+        assertEquals(Reply.Fail(Problem.SERVER), api(FakeServer { HttpResponse(200, "{}") }, signedIn()).myLeads())
+    }
+
+    @Test fun `missing refresh token never creates a session`() {
+        val store = MemoryStore()
+        val server = FakeServer { HttpResponse(200, """{"ok":true,"accessToken":"${token(user)}","mustChange":false}""") }
+        assertEquals(Reply.Fail(Problem.SERVER), api(server, store).signIn("agent01", "482913"))
+        assertNull(store.session)
+    }
+
 }

@@ -42,9 +42,12 @@ class WinFluxApi(
             val code = json.optString("code")
             return if (code.isBlank() || response.status >= 500) Reply.Fail(Problem.SERVER) else Reply.Fail(Problem.REFUSED, code)
         }
+        if (response.status !in 200..299) return Reply.Fail(Problem.SERVER)
         val access = json.optString("accessToken")
+        val refresh = json.optString("refreshToken")
         val userId = userIdOf(access) ?: return Reply.Fail(Problem.SERVER)
-        store.save(Session(access, json.optString("refreshToken"), userId))
+        if (refresh.isBlank() || !isUuid(userId)) return Reply.Fail(Problem.SERVER)
+        store.save(Session(access, refresh, userId))
         return Reply.Ok(json.optBoolean("mustChange"))
     }
 
@@ -58,12 +61,13 @@ class WinFluxApi(
         }
     }
 
-    fun signInState(): Reply<SignInState> = rpc("my_sign_in_state", JSONObject()).map { text ->
+    fun signInState(): Reply<SignInState> = rpc("my_sign_in_state", JSONObject()).flatMap { text ->
         when (text.trim().trim('"')) {
-            "pin_change_required" -> SignInState.PIN_CHANGE_REQUIRED
-            "pin_expired" -> SignInState.PIN_EXPIRED
-            "session_ended" -> SignInState.SESSION_ENDED
-            else -> SignInState.OK
+            "ok" -> Reply.Ok(SignInState.OK)
+            "pin_change_required" -> Reply.Ok(SignInState.PIN_CHANGE_REQUIRED)
+            "pin_expired" -> Reply.Ok(SignInState.PIN_EXPIRED)
+            "session_ended" -> Reply.Ok(SignInState.SESSION_ENDED)
+            else -> Reply.Fail(Problem.SERVER)
         }
     }
 
@@ -130,7 +134,13 @@ class WinFluxApi(
             .put("p_stage", draft.stage)
             .put("p_next_action", if (closing) "" else draft.nextAction?.wire ?: "")
         if (!closing && draft.nextDueAt != null) body.put("p_next_due_at", draft.nextDueAt.toString())
-        return rpc("lead_report_contact", body).map { it.trim().trim('"') == "already_saved" }
+        return rpc("lead_report_contact", body).flatMap {
+            when (it.trim().trim('"')) {
+                "saved" -> Reply.Ok(false)
+                "already_saved" -> Reply.Ok(true)
+                else -> Reply.Fail(Problem.SERVER)
+            }
+        }
     }
 
     // The agent's own "I am on a call" mark, set only by their tap. Never inferred from dialling.
@@ -242,7 +252,7 @@ class WinFluxApi(
 }
 
 inline fun <T, R> Reply<T>.map(transform: (T) -> R): Reply<R> = when (this) {
-    is Reply.Ok -> Reply.Ok(transform(value))
+    is Reply.Ok -> try { Reply.Ok(transform(value)) } catch (_: org.json.JSONException) { Reply.Fail(Problem.SERVER) }
     is Reply.Fail -> this
 }
 
