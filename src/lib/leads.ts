@@ -130,6 +130,10 @@ export const LEAD_ERROR_CODES = [
   "lead_closed",
   "summary_required",
   "next_action_required",
+  "do_not_contact",
+  "wrong_number_unverified",
+  "reason_required",
+  "duplicate_report",
   "invalid_activity",
 ] as const;
 export type LeadErrorCode = (typeof LEAD_ERROR_CODES)[number] | "failed";
@@ -146,6 +150,11 @@ export const LEAD_ERROR_MESSAGES: Record<LeadErrorCode, string> = {
   lead_closed: "A won or lost lead can't have a follow-up.",
   summary_required: "Write what was discussed with the client.",
   next_action_required: "Set the next action and a deadline within 14 days.",
+  do_not_contact: "This client asked not to be contacted. Only a manager can allow contact again.",
+  wrong_number_unverified:
+    "Confirm that someone answered and said it is the wrong number; otherwise choose Phone off or No answer.",
+  reason_required: "Choose why the client is not interested, or that the reason is not known.",
+  duplicate_report: "You saved the same report a moment ago, so it was not saved again.",
   invalid_activity: "Some of the activity's details aren't valid.",
   failed: "That didn't work. Please try again.",
 };
@@ -203,6 +212,8 @@ export function describeEvent(
     const when = parseStoredTime(to);
     return when ? `Follow-up set for ${formatWhen(when)}` : "Follow-up cleared";
   }
+  if (kind === "do_not_contact_set") return "Marked do not contact";
+  if (kind === "do_not_contact_cleared") return "Contact allowed again";
   if (kind === "updated") return `Details changed: ${(to ?? "").split(",").join(", ")}`;
   return "Change recorded";
 }

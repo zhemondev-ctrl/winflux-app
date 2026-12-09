@@ -324,6 +324,188 @@ const MESSAGES = {
     "পরিবর্তন পাঠানো হয়েছে, কিন্তু লিডের রেকর্ডে এখনও {member} দেখাচ্ছে না। লিডটি খুলে দেখুন।",
   ],
   "reply.assignFailed": ["Not assigned: {reason}", "অ্যাসাইন হয়নি: {reason}"],
+  "channel.call": ["Phone call", "ফোন কল"],
+  "channel.message": ["Message", "মেসেজ"],
+  "channel.meeting": ["Meeting", "মিটিং"],
+  "channel.site_visit": ["Site visit", "সাইট ভিজিট"],
+
+  "result.connected": ["Connected", "কথা হয়েছে"],
+  "result.no_answer": ["No answer", "ধরেননি"],
+  "result.phone_off": ["Phone off", "ফোন বন্ধ"],
+  "result.callback": ["Callback", "পরে কল করতে বলেছেন"],
+  "result.not_interested": ["Not interested", "আগ্রহী নন"],
+  "result.wrong_number": ["Wrong number", "ভুল নম্বর"],
+  "result.do_not_contact": ["Do not contact", "যোগাযোগ নিষেধ"],
+
+  "reason.price": ["Price or budget", "দাম বা বাজেট"],
+  "reason.location": ["Location", "লোকেশন"],
+  "reason.size": ["Flat size", "ফ্ল্যাটের আকার"],
+  "reason.timing": ["Not buying now", "এখন কিনবেন না"],
+  "reason.bought_elsewhere": ["Bought elsewhere", "অন্য জায়গায় কিনেছেন"],
+  "reason.other": ["Other reason", "অন্য কারণ"],
+  "reason.unknown": ["Reason not known", "কারণ জানা যায়নি"],
+
+  "report.button": ["Report", "রিপোর্ট দিন"],
+  "report.buttonFor": ["Report on {name}", "{name}-এর রিপোর্ট দিন"],
+  "report.title": ["After-call report", "কল-পরবর্তী রিপোর্ট"],
+  "report.intro": ["What happened, and what happens next.", "কী হলো, আর এরপর কী হবে।"],
+  "report.channel": ["How did you contact the client?", "কীভাবে যোগাযোগ করেছেন?"],
+  "report.result": ["What happened?", "কী হয়েছে?"],
+  "report.progress": ["Did the sale move forward?", "বিক্রি কি এগিয়েছে?"],
+  "report.progressYes": ["Yes, it moved forward", "হ্যাঁ, এগিয়েছে"],
+  "report.progressNo": ["No progress", "না, এগোয়নি"],
+  "report.stage": ["Stage after this contact", "এই যোগাযোগের পর ধাপ"],
+  "report.note": ["What was discussed?", "কী কথা হয়েছে?"],
+  "report.noteSaid": ["What did the client say?", "ক্লায়েন্ট কী বলেছেন?"],
+  "report.noteOptional": ["Note (optional)", "নোট (ঐচ্ছিক)"],
+  "report.reason": ["Why is the client not interested?", "ক্লায়েন্ট কেন আগ্রহী নন?"],
+  "report.verify": [
+    "Someone answered and said this is not the client's number.",
+    "কেউ ফোন ধরে বলেছেন এটি ক্লায়েন্টের নম্বর নয়।",
+  ],
+  "report.verifyHint": [
+    "If the phone was switched off or nobody answered, choose “Phone off” or “No answer” instead. A wrong number closes the lead.",
+    "ফোন বন্ধ থাকলে বা কেউ না ধরলে “ফোন বন্ধ” বা “ধরেননি” বেছে নিন। ভুল নম্বর দিলে লিডটি বন্ধ হয়ে যায়।",
+  ],
+  "report.callbackWhen": ["When did the client ask you to call?", "ক্লায়েন্ট কখন কল করতে বলেছেন?"],
+  "report.next": ["Next action", "পরবর্তী কাজ"],
+  "report.nextWhat": ["What must happen next?", "এরপর কী করতে হবে?"],
+  "report.choose": ["Choose…", "বেছে নিন…"],
+  "report.deadline": ["Deadline", "শেষ সময়"],
+  "report.nextHint": [
+    "Responsible: {owner}. Within {days} days. More than {hours} hours late, it goes to the manager.",
+    "দায়িত্বে: {owner}। {days} দিনের মধ্যে। {hours} ঘণ্টার বেশি দেরি হলে ম্যানেজারের কাছে যাবে।",
+  ],
+  "report.closesLost": [
+    "This closes the lead as lost. No next action is needed.",
+    "এতে লিডটি “হারানো” হিসেবে বন্ধ হবে। পরবর্তী কাজ লাগবে না।",
+  ],
+  "report.closesDnc": [
+    "This closes the lead and blocks all further contact until a manager allows it again.",
+    "এতে লিডটি বন্ধ হবে এবং ম্যানেজার আবার অনুমতি না দেওয়া পর্যন্ত সব যোগাযোগ বন্ধ থাকবে।",
+  ],
+  "report.closesStage": [
+    "A won or lost lead needs no next action.",
+    "সফল বা হারানো লিডের পরবর্তী কাজ লাগে না।",
+  ],
+  "report.save": ["Save report", "রিপোর্ট সংরক্ষণ করুন"],
+  "report.saving": ["Saving…", "সংরক্ষণ হচ্ছে…"],
+  "report.saved": ["Report saved.", "রিপোর্ট সংরক্ষণ হয়েছে।"],
+  "report.alreadySaved": [
+    "This report was already saved. It was not saved twice.",
+    "এই রিপোর্ট আগেই সংরক্ষণ হয়েছে। দুইবার সংরক্ষণ হয়নি।",
+  ],
+  "report.moved": ["Sale moved forward", "বিক্রি এগিয়েছে"],
+  "report.lostBecause": ["Lost: {reason}", "হারানো: {reason}"],
+
+  "problem.callOnly": [
+    "“Phone off” and “Wrong number” are only for phone calls.",
+    "“ফোন বন্ধ” ও “ভুল নম্বর” শুধু ফোন কলের জন্য।",
+  ],
+  "problem.noteRequired": [
+    "Write a short note. Without it, nobody will know later what was said.",
+    "ছোট একটি নোট লিখুন। না লিখলে পরে কেউ জানবে না কী কথা হয়েছিল।",
+  ],
+  "problem.noteTooLong": [
+    "The note is too long (2000 characters at most).",
+    "নোটটি বেশি বড় (সর্বোচ্চ ২০০০ অক্ষর)।",
+  ],
+  "problem.reasonRequired": [
+    "Choose the reason, or “Reason not known”.",
+    "কারণ বেছে নিন, অথবা “কারণ জানা যায়নি”।",
+  ],
+  "problem.verifyWrongNumber": [
+    "Tick this only if someone answered and said it is the wrong number. Otherwise choose “Phone off” or “No answer”.",
+    "কেউ ফোন ধরে ভুল নম্বর বললে তবেই টিক দিন। না হলে “ফোন বন্ধ” বা “ধরেননি” বেছে নিন।",
+  ],
+  "problem.nextActionRequired": ["Choose the next action.", "পরবর্তী কাজ বেছে নিন।"],
+  "problem.deadlineRequired": [
+    "Choose when the next action must be done.",
+    "পরবর্তী কাজ কখন করতে হবে তা দিন।",
+  ],
+  "problem.callbackTimeRequired": [
+    "Enter the date and time the client asked for.",
+    "ক্লায়েন্ট যে তারিখ ও সময় বলেছেন তা দিন।",
+  ],
+  "problem.deadlinePast": ["The time must be in the future.", "সময়টি ভবিষ্যতের হতে হবে।"],
+  "problem.deadlineTooFar": [
+    "The time must be within {days} days.",
+    "সময়টি {days} দিনের মধ্যে হতে হবে।",
+  ],
+
+  "error.not_a_member": [
+    "You don't have access to a workspace.",
+    "আপনার কোনো ওয়ার্কস্পেসে প্রবেশাধিকার নেই।",
+  ],
+  "error.invalid_phone": ["That phone number isn't valid.", "ফোন নম্বরটি সঠিক নয়।"],
+  "error.invalid_lead": ["Some of the lead's details aren't valid.", "লিডের কিছু তথ্য সঠিক নয়।"],
+  "error.duplicate_lead": [
+    "A lead with this phone number already exists in your workspace.",
+    "এই ফোন নম্বরের লিড আপনার ওয়ার্কস্পেসে আগে থেকেই আছে।",
+  ],
+  "error.lead_not_found": [
+    "This lead doesn't exist or isn't assigned to you.",
+    "এই লিডটি নেই অথবা আপনাকে দেওয়া হয়নি।",
+  ],
+  "error.manager_only": ["Only a manager can do this.", "শুধু ম্যানেজার এটি করতে পারেন।"],
+  "error.invalid_assignee": [
+    "That person isn't an active member of your workspace.",
+    "এই ব্যক্তি আপনার ওয়ার্কস্পেসের সক্রিয় সদস্য নন।",
+  ],
+  "error.reopen_manager_only": [
+    "Only a manager can reopen a won or lost lead.",
+    "সফল বা হারানো লিড শুধু ম্যানেজার আবার খুলতে পারেন।",
+  ],
+  "error.lead_closed": [
+    "This lead is closed, so the report can't be saved.",
+    "লিডটি বন্ধ, তাই রিপোর্ট সংরক্ষণ করা যাবে না।",
+  ],
+  "error.summary_required": [
+    "Write a short note about what was said.",
+    "কী কথা হয়েছে তা নিয়ে ছোট একটি নোট লিখুন।",
+  ],
+  "error.next_action_required": [
+    "Set the next action and a deadline within 14 days.",
+    "পরবর্তী কাজ ও ১৪ দিনের মধ্যে একটি শেষ সময় দিন।",
+  ],
+  "error.do_not_contact": [
+    "This client asked not to be contacted. Only a manager can allow contact again.",
+    "এই ক্লায়েন্ট যোগাযোগ করতে নিষেধ করেছেন। শুধু ম্যানেজার আবার অনুমতি দিতে পারেন।",
+  ],
+  "error.wrong_number_unverified": [
+    "Confirm that someone answered and said it is the wrong number; otherwise choose “Phone off” or “No answer”.",
+    "কেউ ফোন ধরে ভুল নম্বর বলেছেন তা নিশ্চিত করুন; না হলে “ফোন বন্ধ” বা “ধরেননি” বেছে নিন।",
+  ],
+  "error.reason_required": [
+    "Choose why the client is not interested, or that the reason is not known.",
+    "ক্লায়েন্ট কেন আগ্রহী নন তা বেছে নিন, অথবা কারণ জানা যায়নি বলুন।",
+  ],
+  "error.duplicate_report": [
+    "You saved the same report a moment ago, so it was not saved again.",
+    "একই রিপোর্ট একটু আগে সংরক্ষণ করেছেন, তাই আবার সংরক্ষণ হয়নি।",
+  ],
+  "error.invalid_activity": [
+    "Some of the report's details aren't valid.",
+    "রিপোর্টের কিছু তথ্য সঠিক নয়।",
+  ],
+  "error.failed": ["That didn't work. Please try again.", "কাজটি হয়নি। আবার চেষ্টা করুন।"],
+
+  "dnc.title": ["Do not contact", "যোগাযোগ নিষেধ"],
+  "dnc.body": [
+    "The client asked not to be contacted. Calling and new reports are blocked.",
+    "ক্লায়েন্ট যোগাযোগ করতে নিষেধ করেছেন। কল ও নতুন রিপোর্ট বন্ধ আছে।",
+  ],
+  "dnc.allow": ["Allow contact again", "আবার যোগাযোগের অনুমতি দিন"],
+  "dnc.confirmTitle": [
+    "Allow contact with this client again?",
+    "এই ক্লায়েন্টের সাথে আবার যোগাযোগের অনুমতি দেবেন?",
+  ],
+  "dnc.confirmBody": [
+    "Do this only if the client has agreed to be contacted. The change is recorded in the lead's history; the lead stays lost until you reopen it.",
+    "ক্লায়েন্ট রাজি হলে তবেই এটি করুন। পরিবর্তনটি লিডের ইতিহাসে লেখা থাকবে; আপনি আবার না খোলা পর্যন্ত লিডটি “হারানো” থাকবে।",
+  ],
+  "dnc.cancel": ["Cancel", "বাতিল"],
+  "dnc.allowed": ["Contact is allowed again.", "আবার যোগাযোগের অনুমতি দেওয়া হয়েছে।"],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type MessageKey = keyof typeof MESSAGES;

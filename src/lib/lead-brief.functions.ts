@@ -22,7 +22,7 @@ export const getCallBrief = createServerFn({ method: "POST" })
         .maybeSingle(),
       context.supabase
         .from("lead_activities")
-        .select("channel, outcome, progressed, summary, created_at")
+        .select("channel, outcome, result, reason, progressed, summary, created_at")
         .eq("lead_id", data.leadId)
         .order("id", { ascending: false })
         .limit(8),

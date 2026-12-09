@@ -24,6 +24,8 @@ export type BriefLead = { stage: string; source: string; notes: string; next_act
 export type BriefContact = {
   channel: string;
   outcome: string;
+  result?: string | null;
+  reason?: string;
   progressed: boolean;
   summary: string;
   created_at: string;
@@ -64,7 +66,7 @@ export function briefFacts(
       : "Contacts logged, newest first:",
     ...contacts.map(
       (contact) =>
-        `- ${contact.created_at.slice(0, 10)} ${contact.channel}, ${contact.outcome}, ${contact.progressed ? "sale moved forward" : "no progress"}: ${scrub(contact.summary).trim() || "no summary"}`,
+        `- ${contact.created_at.slice(0, 10)} ${contact.channel}, ${contact.result ?? contact.outcome}${contact.reason ? ` (${contact.reason})` : ""}, ${contact.progressed ? "sale moved forward" : "no progress"}: ${scrub(contact.summary).trim() || "no summary"}`,
     ),
   ];
   return lines.join("\n").slice(0, 6000);

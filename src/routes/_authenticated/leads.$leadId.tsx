@@ -2,10 +2,11 @@ import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ClipboardCheck, Pencil } from "lucide-react";
+import { Ban, Pencil } from "lucide-react";
 import { LeadForm } from "@/components/leads/lead-form";
 import { CallBriefButton } from "@/components/leads/call-brief";
-import { LogActivityForm } from "@/components/leads/log-activity";
+import { ReportButton } from "@/components/leads/call-report";
+import { useLang } from "@/components/lang";
 import {
   FollowUp,
   LoadError,
@@ -17,6 +18,17 @@ import {
   StageBadge,
 } from "@/components/leads/parts";
 import { leadActionMessage, useLeadAction } from "@/components/leads/use-lead-action";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,7 +47,8 @@ import {
   STAGES,
   stageChangeProblem,
 } from "@/lib/leads";
-import { assignLead, setLeadStage, updateLead } from "@/lib/leads.functions";
+import { isReason, isResult } from "@/lib/call-report";
+import { allowContactAgain, assignLead, setLeadStage, updateLead } from "@/lib/leads.functions";
 import {
   leadActivitiesQuery,
   leadEventsQuery,
@@ -43,7 +56,7 @@ import {
   membershipQuery,
   orgMembersQuery,
 } from "@/lib/leads.queries";
-import { CHANNEL_LABELS, isChannel } from "@/lib/next-action";
+import { isChannel } from "@/lib/next-action";
 
 export const Route = createFileRoute("/_authenticated/leads/$leadId")({
   loader: ({ context }) => {
@@ -76,6 +89,7 @@ export const Route = createFileRoute("/_authenticated/leads/$leadId")({
 function LeadDetail() {
   const { userId } = Route.useRouteContext();
   const { leadId } = Route.useParams();
+  const { t } = useLang();
   const { data: membership } = useSuspenseQuery(membershipQuery(userId));
   const enabled = membership !== null;
   const lead = useQuery({ ...leadQuery(leadId), enabled });
@@ -121,7 +135,7 @@ function LeadDetail() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6 md:py-10">
       {back}
-      <Details lead={lead.data} />
+      <Details lead={lead.data} manager={membership.role === "manager"} />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <NextActionCard
           lead={lead.data}
@@ -149,19 +163,19 @@ function LeadDetail() {
           <LoadError what="The contacts" onRetry={() => activities.refetch()} />
         ) : activities.data.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            No contact logged yet. Use "Log activity" after you call or meet the client.
+            No contact logged yet. Use "Report" after you call or meet the client.
           </p>
         ) : (
           <ol className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
             {activities.data.map((activity) => (
               <li key={activity.id} className="p-4">
                 <p className="text-sm font-medium text-foreground">
-                  {isChannel(activity.channel) ? CHANNEL_LABELS[activity.channel] : "Contact"} ·{" "}
-                  {activity.outcome === "no_answer"
-                    ? "No answer"
-                    : activity.progressed
-                      ? "Sale moved forward"
-                      : "Spoke, no progress"}
+                  {isChannel(activity.channel) ? t(`channel.${activity.channel}`) : "Contact"} ·{" "}
+                  {activity.result && isResult(activity.result)
+                    ? t(`result.${activity.result}`)
+                    : t(activity.outcome === "no_answer" ? "result.no_answer" : "result.connected")}
+                  {isReason(activity.reason) ? ` · ${t(`reason.${activity.reason}`)}` : ""}
+                  {activity.progressed ? ` · ${t("report.moved")}` : ""}
                 </p>
                 {activity.summary ? (
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
@@ -213,12 +227,24 @@ type Lead = {
   assigned_to: string | null;
   next_follow_up_at: string | null;
   next_action: string;
+  do_not_contact: boolean;
+  lost_reason: string;
 };
 type Role = "manager" | "agent";
 const card = "rounded-xl border border-border bg-card p-4";
 
-function Details({ lead }: { lead: Lead }) {
+function Details({ lead, manager }: { lead: Lead; manager: boolean }) {
+  const { t } = useLang();
   const [editing, setEditing] = useState(false);
+  const allow = useLeadAction(useServerFn(allowContactAgain), { success: t("dnc.allowed") });
+  const lostReason =
+    lead.stage !== "lost" || lead.lost_reason === ""
+      ? null
+      : isReason(lead.lost_reason)
+        ? t(`reason.${lead.lost_reason}`)
+        : isResult(lead.lost_reason)
+          ? t(`result.${lead.lost_reason}`)
+          : null;
   const save = useLeadAction(useServerFn(updateLead), {
     success: "Lead updated.",
     toastErrors: false,
@@ -231,13 +257,22 @@ function Details({ lead }: { lead: Lead }) {
             {lead.full_name}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-            <a
-              href={`tel:${lead.phone_e164}`}
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              {lead.phone_e164}
-            </a>
+            {lead.do_not_contact ? (
+              <span className="font-medium text-foreground">{lead.phone_e164}</span>
+            ) : (
+              <a
+                href={`tel:${lead.phone_e164}`}
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                {lead.phone_e164}
+              </a>
+            )}
             <StageBadge stage={lead.stage} />
+            {lostReason ? (
+              <span className="text-muted-foreground">
+                {t("report.lostBecause", { reason: lostReason })}
+              </span>
+            ) : null}
           </p>
         </div>
         <Button
@@ -251,6 +286,41 @@ function Details({ lead }: { lead: Lead }) {
           Edit
         </Button>
       </div>
+      {lead.do_not_contact ? (
+        <div
+          role="note"
+          className="mt-4 grid gap-3 rounded-xl border border-destructive/40 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+        >
+          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-3">
+            <Ban className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-destructive">{t("dnc.title")}</p>
+              <p className="text-sm leading-relaxed text-foreground">{t("dnc.body")}</p>
+            </div>
+          </div>
+          {manager ? (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" className="h-11" disabled={allow.isPending}>
+                  {t("dnc.allow")}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("dnc.confirmTitle")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("dnc.confirmBody")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("dnc.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => allow.mutate({ leadId: lead.id })}>
+                    {t("dnc.allow")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : null}
+        </div>
+      ) : null}
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div className="min-w-0">
           <dt className="text-muted-foreground">Email</dt>
@@ -324,7 +394,6 @@ function StageCard({ lead, role }: { lead: Lead; role: Role }) {
 }
 
 function NextActionCard({ lead, role, ownerName }: { lead: Lead; role: Role; ownerName: string }) {
-  const [logging, setLogging] = useState(false);
   const closed = isStage(lead.stage) && isClosed(lead.stage);
   return (
     <section className={`${card} md:col-span-2`}>
@@ -342,34 +411,19 @@ function NextActionCard({ lead, role, ownerName }: { lead: Lead; role: Role; own
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Responsible: {ownerName}</p>
         </div>
-        <div className="grid gap-2 sm:grid-flow-col">
-          {closed ? null : <CallBriefButton leadId={lead.id} className="h-12 sm:h-10" />}
-          {closed && role !== "manager" ? null : (
-            <Button className="h-12 text-base sm:h-10 sm:text-sm" onClick={() => setLogging(true)}>
-              <ClipboardCheck />
-              Log activity
-            </Button>
-          )}
-        </div>
-      </div>
-      <Dialog open={logging} onOpenChange={setLogging}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Log activity</DialogTitle>
-            <DialogDescription>
-              Record the contact and set what happens next, by when.
-            </DialogDescription>
-          </DialogHeader>
-          {logging ? (
-            <LogActivityForm
+        {lead.do_not_contact ? null : (
+          <div className="grid gap-2 sm:grid-flow-col">
+            {closed ? null : <CallBriefButton leadId={lead.id} className="h-12 sm:h-10" />}
+            <ReportButton
               lead={lead}
+              leadName={lead.full_name}
               role={role}
               ownerName={ownerName}
-              onDone={() => setLogging(false)}
+              className="h-12 text-base sm:h-10 sm:text-sm"
             />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

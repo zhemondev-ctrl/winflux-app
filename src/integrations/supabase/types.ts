@@ -186,6 +186,9 @@ export type Database = {
           org_id: string
           outcome: string
           progressed: boolean
+          reason: string
+          report_id: string | null
+          result: string | null
           summary: string
         }
         ComputedFields: never
@@ -200,6 +203,9 @@ export type Database = {
           org_id: string
           outcome: string
           progressed?: boolean
+          reason?: string
+          report_id?: string | null
+          result?: string | null
           summary?: string
         }
         Update: {
@@ -213,6 +219,9 @@ export type Database = {
           org_id?: string
           outcome?: string
           progressed?: boolean
+          reason?: string
+          report_id?: string | null
+          result?: string | null
           summary?: string
         }
         Relationships: [
@@ -286,10 +295,13 @@ export type Database = {
           assigned_to: string | null
           created_at: string
           created_by: string
+          do_not_contact: boolean
+          do_not_contact_at: string | null
           email: string
           full_name: string
           id: string
           last_activity_at: string | null
+          lost_reason: string
           next_action: string
           next_follow_up_at: string | null
           notes: string
@@ -305,10 +317,13 @@ export type Database = {
           assigned_to?: string | null
           created_at?: string
           created_by: string
+          do_not_contact?: boolean
+          do_not_contact_at?: string | null
           email?: string
           full_name: string
           id?: string
           last_activity_at?: string | null
+          lost_reason?: string
           next_action?: string
           next_follow_up_at?: string | null
           notes?: string
@@ -323,10 +338,13 @@ export type Database = {
           assigned_to?: string | null
           created_at?: string
           created_by?: string
+          do_not_contact?: boolean
+          do_not_contact_at?: string | null
           email?: string
           full_name?: string
           id?: string
           last_activity_at?: string | null
+          lost_reason?: string
           next_action?: string
           next_follow_up_at?: string | null
           notes?: string
@@ -466,10 +484,13 @@ export type Database = {
           assigned_to: string | null
           created_at: string
           created_by: string
+          do_not_contact: boolean
+          do_not_contact_at: string | null
           email: string
           full_name: string
           id: string
           last_activity_at: string | null
+          lost_reason: string
           next_action: string
           next_follow_up_at: string | null
           notes: string
@@ -519,6 +540,10 @@ export type Database = {
         Args: { p_assignee: string; p_lead_id: string }
         Returns: undefined
       }
+      lead_clear_do_not_contact: {
+        Args: { p_lead_id: string }
+        Returns: undefined
+      }
       lead_create: {
         Args: {
           p_email?: string
@@ -542,6 +567,22 @@ export type Database = {
           p_summary: string
         }
         Returns: undefined
+      }
+      lead_report_contact: {
+        Args: {
+          p_channel: string
+          p_lead_id: string
+          p_next_action?: string
+          p_next_due_at?: string
+          p_progressed?: boolean
+          p_reason?: string
+          p_report_id: string
+          p_result: string
+          p_stage?: Database["public"]["Enums"]["lead_stage"]
+          p_summary?: string
+          p_verified?: boolean
+        }
+        Returns: string
       }
       lead_set_follow_up: {
         Args: { p_at: string; p_lead_id: string }

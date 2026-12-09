@@ -6,7 +6,7 @@ import { nextActionLabel, nextActionStatus } from "@/lib/next-action";
 import { runtimeEnv, supabaseForUser } from "./supabase";
 
 export const LEAD_COLUMNS =
-  "id, full_name, phone_e164, email, source, notes, stage, assigned_to, next_follow_up_at, next_action, last_activity_at, created_at, updated_at";
+  "id, full_name, phone_e164, email, source, notes, stage, assigned_to, next_follow_up_at, next_action, last_activity_at, do_not_contact, lost_reason, created_at, updated_at";
 
 type LeadRow = {
   id: string;
@@ -20,6 +20,8 @@ type LeadRow = {
   next_follow_up_at: string | null;
   next_action: string;
   last_activity_at: string | null;
+  do_not_contact: boolean;
+  lost_reason: string;
   created_at: string;
   updated_at: string;
 };
@@ -39,6 +41,8 @@ export function toLeadJson(lead: LeadRow, now: Date) {
     next_action_due_at: lead.next_follow_up_at,
     next_action_status: closed ? "closed" : nextActionStatus(lead.next_follow_up_at, now),
     last_contact_at: lead.last_activity_at,
+    do_not_contact: lead.do_not_contact,
+    lost_reason: lead.lost_reason || null,
     created_at: lead.created_at,
     updated_at: lead.updated_at,
   };

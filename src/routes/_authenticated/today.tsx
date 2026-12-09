@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Phone } from "lucide-react";
 import { useLang } from "@/components/lang";
 import { CallBriefButton } from "@/components/leads/call-brief";
+import { ReportButton } from "@/components/leads/call-report";
 import { NoWorkspace, PageLoading } from "@/components/leads/parts";
 import { MemberAvatar } from "@/components/member-avatar";
 import { Button } from "@/components/ui/button";
@@ -154,13 +155,20 @@ function Today() {
                     })
                   : t("home.setPlan")}
               </p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Button asChild className="h-11">
                   <a href={`tel:${best.phone_e164}`}>
                     <Phone aria-hidden="true" />
                     {t("home.callNow")}
                   </a>
                 </Button>
+                <ReportButton
+                  lead={best}
+                  leadName={best.full_name}
+                  role={membership.role}
+                  ownerName={membership.displayName}
+                  className="h-11"
+                />
                 <CallBriefButton leadId={best.id} className="h-11" />
                 <Button asChild variant="outline" className="h-11">
                   <Link to="/leads/$leadId" params={{ leadId: best.id }}>
@@ -217,7 +225,7 @@ function Today() {
                     {group.rows.map((lead) => (
                       <li
                         key={lead.id}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch overflow-hidden rounded-xl border border-border bg-card"
+                        className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-stretch overflow-hidden rounded-xl border border-border bg-card"
                       >
                         <Link
                           to="/leads/$leadId"
@@ -255,6 +263,14 @@ function Today() {
                         >
                           <Phone className="size-5 shrink-0" aria-hidden="true" />
                         </a>
+                        <ReportButton
+                          compact
+                          lead={lead}
+                          leadName={lead.full_name}
+                          role={membership.role}
+                          ownerName={membership.displayName}
+                          className="flex w-14 items-center justify-center border-l border-border text-foreground outline-hidden hover:bg-accent focus-visible:bg-accent"
+                        />
                       </li>
                     ))}
                   </ul>
