@@ -14,6 +14,15 @@ class RulesTest {
     private val dhaka = ZoneId.of("Asia/Dhaka")
     private fun inHours(hours: Long) = now.plus(Duration.ofHours(hours))
 
+    @Test fun `closed and do-not-contact leads cannot be called or reported`() {
+        assertTrue(canContactLead("new", false))
+        assertTrue(canContactLead("qualified", false))
+        assertFalse(canContactLead("won", false))
+        assertFalse(canContactLead("lost", false))
+        assertFalse(canContactLead("contacted", true))
+        assertFalse(canContactLead("lost", true))
+    }
+
     @Test fun `a result must be chosen`() {
         assertEquals(mapOf(ReportField.RESULT to ReportProblem.RESULT_REQUIRED), reportErrors(ReportDraft(), now))
     }

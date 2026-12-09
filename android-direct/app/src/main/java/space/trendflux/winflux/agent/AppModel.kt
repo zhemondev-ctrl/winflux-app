@@ -243,6 +243,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // One opened form makes one report id, so a retry or double tap never saves a second report.
     fun startReport() {
         val lead = openLead ?: return
+        if (!canContactLead(lead.stage, lead.doNotContact)) return
         reportId = UUID.randomUUID()
         draft = ReportDraft(stage = if (isClosedStage(lead.stage)) "contacted" else lead.stage)
         save = SaveState.Editing

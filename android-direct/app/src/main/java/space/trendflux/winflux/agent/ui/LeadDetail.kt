@@ -1,5 +1,7 @@
 package space.trendflux.winflux.agent.ui
 
+import space.trendflux.winflux.agent.canContactLead
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -102,13 +104,13 @@ fun LeadScreen(model: AppModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = { if (openDialler(context, lead.phone)) model.noteDialled(lead.id) else Toast.makeText(context, noDialler, Toast.LENGTH_LONG).show() },
-                    enabled = !lead.doNotContact, modifier = Modifier.weight(1f).height(52.dp).testTag("lead-call"), shape = RoundedCornerShape(14.dp),
+                    enabled = canContactLead(lead.stage, lead.doNotContact), modifier = Modifier.weight(1f).height(52.dp).testTag("lead-call"), shape = RoundedCornerShape(14.dp),
                 ) {
                     Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                     Text(tr("কল করুন", "Call"), fontWeight = FontWeight.SemiBold)
                 }
                 // Reopening a closed lead is a manager's decision, made in the web app.
-                OutlinedButton(onClick = model::startReport, enabled = !closed, modifier = Modifier.weight(1f).height(52.dp).testTag("lead-report"), shape = RoundedCornerShape(14.dp)) {
+                OutlinedButton(onClick = model::startReport, enabled = canContactLead(lead.stage, lead.doNotContact), modifier = Modifier.weight(1f).height(52.dp).testTag("lead-report"), shape = RoundedCornerShape(14.dp)) {
                     Icon(Icons.Filled.Create, contentDescription = null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                     Text(tr("রিপোর্ট দিন", "Report"), fontWeight = FontWeight.SemiBold, color = if (closed) Muted else Ink)
                 }
