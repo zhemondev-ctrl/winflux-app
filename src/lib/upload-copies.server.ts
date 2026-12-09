@@ -63,3 +63,35 @@ export async function copyToDrive(file: { name: string; content: Blob; uploadedB
     }),
   );
 }
+
+const GITHUB_GATEWAY = "https://connector-gateway.lovable.dev/github";
+// "owner/name" of the repository that receives uploads. Empty means GitHub copies are off.
+const GITHUB_UPLOADS_REPO: string = "";
+
+export function githubCopiesEnabled(): boolean {
+  return /^[\w.-]+\/[\w.-]+$/.test(GITHUB_UPLOADS_REPO);
+}
+
+export async function copyToGitHub(file: { storedName: string; content: Blob; uploadedBy: string }) {
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const githubKey = process.env["GITHUB_API_KEY"];
+  if (!lovableKey || !githubKey) throw new Error("GitHub is not connected");
+  const { Buffer } = await import("node:buffer");
+  const path = `uploads/${file.storedName.split("/").map(encodeURIComponent).join("/")}`;
+  const response = await fetch(`${GITHUB_GATEWAY}/repos/${GITHUB_UPLOADS_REPO}/contents/${path}`, {
+    method: "PUT",
+    headers: {
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${lovableKey}`,
+      "X-Connection-Api-Key": githubKey,
+    },
+    body: JSON.stringify({
+      message: `Add upload from ${file.uploadedBy}`,
+      content: Buffer.from(await file.content.arrayBuffer()).toString("base64"),
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub request failed [${response.status}]: ${await response.text()}`);
+  }
+}

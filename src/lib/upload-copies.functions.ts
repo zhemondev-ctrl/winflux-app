@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { displayName, USER_FILES_BUCKET } from "./user-files";
-import { copyToDrive } from "./upload-copies.server";
+import { copyToDrive, copyToGitHub, githubCopiesEnabled } from "./upload-copies.server";
 
 // After a file is uploaded, sends a copy to the owner's connected services.
 // Returns the names of the services that could not take it.
@@ -25,6 +25,14 @@ export const saveUploadCopies = createServerFn({ method: "POST" })
     } catch (err) {
       console.error("Copy to Google Drive failed", err);
       failed.push("Google Drive");
+    }
+    if (githubCopiesEnabled()) {
+      try {
+        await copyToGitHub({ storedName: data.storedName, content, uploadedBy });
+      } catch (err) {
+        console.error("Copy to GitHub failed", err);
+        failed.push("GitHub");
+      }
     }
     return { failed };
   });
