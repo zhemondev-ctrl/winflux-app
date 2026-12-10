@@ -64,6 +64,8 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
     LaunchedEffect(question, locked) { speaker?.stop() }
     val readError = tr("এই ভাষায় প্রশ্ন শোনার সুবিধা নেই। প্রশ্নটি পড়ে উত্তর দিন।", "Question playback is unavailable in this language. Read the question instead.")
     val voiceError = tr("ভয়েস সুবিধা নেই। লিখে উত্তর দিন।", "Voice input unavailable. Type your answer.")
+    val dictationLimitLabel = tr("উত্তরটি খুব দীর্ঘ। আগের লেখা রাখা হয়েছে; সংক্ষিপ্ত করে আবার চেষ্টা করুন।", "Answer too long. Your previous text is preserved; shorten and retry.")
+    val answerLimitLabel = tr("উত্তরের সর্বোচ্চ দৈর্ঘ্য ২২০ অক্ষর। আগের লেখা রাখা হয়েছে।", "Answer limit: 220 characters. Your previous text is preserved.")
     val merged = mergeInterview(model.draft.summary, questions, answers, bn)
     val applied = merged != null && merged == model.draft.summary
     val canReview = !result.terminal && !lead.doNotContact && !isClosedStage(model.draft.stage)
@@ -75,7 +77,7 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
             if (edit.accepted) {
                 answers = ArrayList(answers).apply { this[target] = edit.value }
                 status = ""
-            } else status = tr("উত্তরটি খুব দীর্ঘ। আগের লেখা রাখা হয়েছে; সংক্ষিপ্ত করে আবার চেষ্টা করুন।", "Answer too long. Your previous text is preserved; shorten and retry.")
+            } else status = dictationLimitLabel
         }
     }
     Panel {
@@ -101,7 +103,7 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
                     if (edit.accepted) {
                         answers = ArrayList(answers).apply { this[index] = edit.value }
                         status = ""
-                    } else status = tr("উত্তরের সর্বোচ্চ দৈর্ঘ্য ২২০ অক্ষর। আগের লেখা রাখা হয়েছে।", "Answer limit: 220 characters. Your previous text is preserved.")
+                    } else status = answerLimitLabel
                 },
                 enabled = !locked, modifier = Modifier.fillMaxWidth(),
                 label = { Text(tr("উত্তর", "Answer")) }, minLines = 2,
