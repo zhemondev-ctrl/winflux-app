@@ -90,14 +90,16 @@ class DakJogReadOnlyApi(
 }
 
 /** Client-side origin check is only a routing safeguard; Supabase verifies JWT signatures. */
-fun dakJogUserId(token: String): String? = try {
-    val segment = token.split(".").getOrNull(1) ?: return null
-    val payload = JSONObject(String(Base64.getUrlDecoder().decode(segment), Charsets.UTF_8))
-    val userId = payload.optString("sub")
-    userId.takeIf {
-        WinFluxApi.isUuid(it) &&
-            payload.optString("iss") == "${DakJogConfig.DATA_URL}/auth/v1"
+fun dakJogUserId(token: String): String? {
+    return try {
+        val segment = token.split(".").getOrNull(1) ?: return null
+        val payload = JSONObject(String(Base64.getUrlDecoder().decode(segment), Charsets.UTF_8))
+        val userId = payload.optString("sub")
+        userId.takeIf {
+            WinFluxApi.isUuid(it) &&
+                payload.optString("iss") == "${DakJogConfig.DATA_URL}/auth/v1"
+        }
+    } catch (_: Exception) {
+        null
     }
-} catch (_: Exception) {
-    null
 }
