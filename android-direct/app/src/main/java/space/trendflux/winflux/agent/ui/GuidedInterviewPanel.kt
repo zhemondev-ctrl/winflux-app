@@ -71,8 +71,11 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
         val target = voiceStep
         voiceStep = -1
         if (!locked && target in answers.indices) dictatedText(response.data)?.let { text ->
-            answers = ArrayList(answers).apply { this[target] = text.take(220) }
-            status = ""
+            val edit = appendInterviewDictation(answers[target], text)
+            if (edit.accepted) {
+                answers = ArrayList(answers).apply { this[target] = edit.value }
+                status = ""
+            } else status = tr("উত্তরটি খুব দীর্ঘ। আগের লেখা রাখা হয়েছে; সংক্ষিপ্ত করে আবার চেষ্টা করুন।", "Answer too long. Your previous text is preserved; shorten and retry.")
         }
     }
     Panel {
@@ -93,7 +96,13 @@ fun GuidedInterviewPanel(model: AppModel, lead: Lead, result: CallResult, locked
             if (!speakerReady) Text(tr("প্রশ্ন পড়ে উত্তর দিতে পারবেন।", "You can still read and answer the question."), color = Muted, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = answers[index],
-                onValueChange = { value -> answers = ArrayList(answers).apply { this[index] = value.take(220) }; status = "" },
+                onValueChange = { value ->
+                    val edit = editInterviewAnswer(answers[index], value)
+                    if (edit.accepted) {
+                        answers = ArrayList(answers).apply { this[index] = edit.value }
+                        status = ""
+                    } else status = tr("উত্তরের সর্বোচ্চ দৈর্ঘ্য ২২০ অক্ষর। আগের লেখা রাখা হয়েছে।", "Answer limit: 220 characters. Your previous text is preserved.")
+                },
                 enabled = !locked, modifier = Modifier.fillMaxWidth(),
                 label = { Text(tr("উত্তর", "Answer")) }, minLines = 2,
             )
