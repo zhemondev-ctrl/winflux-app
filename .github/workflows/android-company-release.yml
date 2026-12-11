@@ -1,0 +1,78 @@
+name: Android company-signed release candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-company-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      KEYSTORE_BASE64: ${{ secrets.WINFLUX_KEYSTORE_BASE64 }}
+      WINFLUX_KEYSTORE_PASSWORD: ${{ secrets.WINFLUX_KEYSTORE_PASSWORD }}
+      WINFLUX_KEY_ALIAS: ${{ secrets.WINFLUX_KEY_ALIAS }}
+      WINFLUX_KEY_PASSWORD: ${{ secrets.WINFLUX_KEY_PASSWORD }}
+      EXPECTED_CERT_SHA256: ${{ vars.WINFLUX_SIGNING_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require company signing configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 WINFLUX_KEYSTORE_PASSWORD WINFLUX_KEY_ALIAS WINFLUX_KEY_PASSWORD EXPECTED_CERT_SHA256; do
+            if [ -z "${!name}" ]; then echo "::error::Missing required configuration: $name"; exit 1; fi
+          done
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/winflux.jks"
+          test -s "$RUNNER_TEMP/winflux.jks"
+          echo "WINFLUX_KEYSTORE=$RUNNER_TEMP/winflux.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify authorized backend
+        run: python3 android-direct/scripts/check_backend.py
+      - name: Ensure Android SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Test and assemble release
+        run: gradle -p android-direct --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Verify release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          VERSION="$(sed -n 's/.*versionName = "\(.*\)"/\1/p' android-direct/app/build.gradle.kts)"
+          test -n "$VERSION"
+          mkdir -p release-apk
+          cp android-direct/app/build/outputs/apk/release/app-release.apk "release-apk/WinFlux-$VERSION-release.apk"
+          cd release-apk
+          APK="WinFlux-$VERSION-release.apk"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee SIGNATURE.txt
+          ACTUAL="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' SIGNATURE.txt | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')"
+          EXPECTED="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')"
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          test "$ACTUAL" = "$EXPECTED"
+          "$BT/aapt2" dump badging "$APK" > BADGING.txt
+          if grep -q 'application-debuggable' BADGING.txt; then echo "::error::Debuggable APK rejected"; exit 1; fi
+          "$BT/aapt2" dump permissions "$APK" | tee PERMISSIONS.txt
+          if grep "uses-permission" PERMISSIONS.txt | grep -v "android.permission.INTERNET" | grep -v "android.permission.READ_CALL_LOG" | grep -v "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"; then
+            echo "::error::Unexpected permission"; exit 1
+          fi
+          sha256sum "$APK" > SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > SOURCE_COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinFlux-company-signed-release-candidate
+          path: release-apk/
+          if-no-files-found: error
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/winflux.jks"
