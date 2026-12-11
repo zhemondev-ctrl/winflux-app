@@ -84,6 +84,12 @@ fun WinFluxApp(model: AppModel) {
                         Button(onClick = model::retryVerification, modifier = Modifier.fillMaxWidth()) { Text(tr("আবার চেষ্টা করুন", "Try again")) }
                         TextButton(onClick = model::signOut) { Text(tr("সাইন আউট", "Sign out")) }
                     }
+                    Phase.SIGNING_OUT -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CircularProgressIndicator(color = Emerald)
+                            Text(tr("সাইন আউট হচ্ছে…", "Signing out…"))
+                        }
+                    }
                     Phase.SIGNED_OUT -> SignInScreen(model)
                     Phase.CHANGE_PIN -> Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
                         ChangePinForm(model, forced = true, onDone = {})

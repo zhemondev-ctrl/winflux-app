@@ -212,4 +212,38 @@ class ApiTest {
         assertNull(store.session)
     }
 
+
+    @Test fun `refresh cannot switch the identity of a session`() {
+        val other = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        val store = signedIn()
+        val server = FakeServer { request ->
+            if (request.url.contains("/auth/v1/token")) HttpResponse(200, """{"access_token":"${token(other)}","refresh_token":"r2"}""")
+            else HttpResponse(401, "{}")
+        }
+        assertEquals(Reply.Fail(Problem.SIGNED_OUT), api(server, store).myLeads())
+        assertNull(store.session)
+        assertEquals(2, server.sent.size)
+    }
+
+    @Test fun `response from a signed out session cannot retry under a new account`() {
+        val other = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        val store = signedIn()
+        lateinit var client: WinFluxApi
+        val server = FakeServer { request ->
+            when {
+                request.url.contains("/logout") -> HttpResponse(204, "")
+                request.url.contains("/pin-sign-in") -> HttpResponse(200, """{"ok":true,"accessToken":"${token(other)}","refreshToken":"r2"}""")
+                else -> {
+                    client.signOut()
+                    assertEquals(Reply.Ok(false), client.signIn("agent02", "482913"))
+                    HttpResponse(401, "{}")
+                }
+            }
+        }
+        client = api(server, store)
+        assertEquals(Reply.Fail(Problem.SERVER), client.myLeads())
+        assertEquals(other, store.session?.userId)
+        assertEquals(3, server.sent.size)
+    }
+
 }
