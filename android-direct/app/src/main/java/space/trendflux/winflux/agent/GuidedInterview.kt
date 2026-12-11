@@ -30,9 +30,14 @@ fun mergeInterview(existing: String, questions: List<InterviewQuestion>, answers
     val block = questions.zip(clean).filter { it.second.isNotBlank() }.joinToString("\n") { (q, answer) ->
         (if (bn) q.bn else q.en) + " " + answer
     }
+    // Reject ambiguous legacy notes rather than removing the wrong range or appending
+    // another interview block. Keep the caller's original notes untouched on failure.
     val begin = existing.indexOf(START)
-    val end = if (begin >= 0) existing.indexOf(END, begin + START.length) else -1
-    val original = if (begin >= 0 && end >= 0) existing.removeRange(begin, end + END.length).trim() else existing.trim()
+    val end = existing.indexOf(END)
+    if ((begin < 0) != (end < 0)) return null
+    if (begin >= 0 && (end < begin + START.length ||
+            existing.lastIndexOf(START) != begin || existing.lastIndexOf(END) != end)) return null
+    val original = if (begin >= 0) existing.removeRange(begin, end + END.length).trim() else existing.trim()
     val combined = listOf(original, "$START\n$block\n$END").filter { it.isNotBlank() }.joinToString("\n\n")
     return combined.takeIf { it.length <= SUMMARY_MAX }
 }
