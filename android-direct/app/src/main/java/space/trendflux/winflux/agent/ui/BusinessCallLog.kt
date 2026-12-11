@@ -29,9 +29,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import space.trendflux.winflux.agent.SUMMARY_MAX
 import space.trendflux.winflux.agent.CallReviewWindow
+import space.trendflux.winflux.agent.CallReviewKind
 import java.time.Instant
 
-private data class BusinessCall(val at: Long, val duration: Long, val type: Int)
+private data class BusinessCall(val at: Long, val duration: Long, val kind: CallReviewKind)
 
 private fun permitted(context: Context) =
     context.checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
@@ -54,20 +55,14 @@ private fun readLeadCalls(context: Context, phone: String, attemptAt: Instant?):
     cursor.use {
         while (it.moveToNext() && calls.size < 20) {
             if (PhoneNumberUtils.formatNumberToE164(it.getString(0).orEmpty(), "BD") != normalized) continue
-            val type = it.getInt(3)
-            if (type !in listOf(CallLog.Calls.INCOMING_TYPE, CallLog.Calls.OUTGOING_TYPE, CallLog.Calls.MISSED_TYPE)) continue
+            val kind = CallReviewKind.fromDeviceType(it.getInt(3)) ?: continue
             val at = it.getLong(1)
-            if (!window.accepts(Instant.ofEpochMilli(at), type == CallLog.Calls.OUTGOING_TYPE)) continue
-            calls += BusinessCall(at, it.getLong(2).coerceAtLeast(0L), type)
+            if (!window.accepts(Instant.ofEpochMilli(at), kind.outgoing)) continue
+            if (it.isNull(2) || it.getLong(2) < 0L) continue
+            calls += BusinessCall(at, it.getLong(2), kind)
         }
     }
     return calls.toList()
-}
-
-private fun direction(type: Int): String = when (type) {
-    CallLog.Calls.INCOMING_TYPE -> "incoming"
-    CallLog.Calls.OUTGOING_TYPE -> "outgoing"
-    else -> "missed"
 }
 
 // Attaching a note is not a new contact event and never asserts a server-verified call.
@@ -117,12 +112,14 @@ fun BusinessCallLogPanel(leadId: String, phone: String, summary: String, attempt
             }
             if (status.isNotBlank()) Text(status, color = Muted)
             records.forEach { record ->
-                val dir = direction(record.type)
+                val dir = record.kind.wireLabel
                 val time = Instant.ofEpochMilli(record.at).toString()
-                val label = when (dir) {
-                    "incoming" -> tr("ইনকামিং", "Incoming")
-                    "outgoing" -> tr("আউটগোয়িং", "Outgoing")
-                    else -> tr("মিসড", "Missed")
+                val label = when (record.kind) {
+                    CallReviewKind.INCOMING -> tr("ইনকামিং", "Incoming")
+                    CallReviewKind.OUTGOING -> tr("আউটগোয়িং", "Outgoing")
+                    CallReviewKind.MISSED -> tr("মিসড", "Missed")
+                    CallReviewKind.REJECTED -> tr("প্রত্যাখ্যাত", "Rejected")
+                    CallReviewKind.BLOCKED -> tr("ব্লক করা", "Blocked")
                 }
                 val local = tr("সেকেন্ড", "seconds")
                 Text("$label · $time · ${record.duration} $local")
