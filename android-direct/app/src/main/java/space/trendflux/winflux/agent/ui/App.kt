@@ -73,7 +73,11 @@ fun WinFluxApp(model: AppModel) {
         CompositionLocalProvider(LocalBengali provides model.bengali) {
             Surface(Modifier.fillMaxSize(), color = Cream) {
                 when (model.phase) {
-                    Phase.STARTING -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Emerald) }
+                    Phase.STARTING -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("WinFlux Sales Desk", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        ProductCredits()
+                        CircularProgressIndicator(color = Emerald)
+                    }
                     Phase.VERIFY_FAILED -> Column(
                         Modifier.fillMaxSize().statusBarsPadding().padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -119,7 +123,7 @@ private fun SignInScreen(model: AppModel) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(Ink).statusBarsPadding().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 28.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("WinFlux", color = Cream, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("WinFlux Sales Desk", color = Cream, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 LanguageSwitch(model, Lime)
             }
             Text(tr("প্রতিটি লিডের একটি পরের ধাপ থাকে।", "Every lead gets a next step."), color = Cream, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 20.dp, end = 12.dp))
@@ -178,6 +182,7 @@ private fun SignInScreen(model: AppModel) {
                     Text(tr("আইডি নেই বা পিন কাজ করছে না? ম্যানেজারের সঙ্গে যোগাযোগ করুন।", "No ID or PIN not working? Contact your manager."), style = MaterialTheme.typography.bodySmall)
                 }
             }
+            ProductCredits()
             Row(verticalAlignment = Alignment.Top) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = Muted, modifier = Modifier.size(16.dp).padding(top = 2.dp))
                 Spacer(Modifier.width(6.dp))
@@ -328,5 +333,15 @@ private fun PendingCallReviewBanner(model: AppModel) {
                 TextButton(onClick = model::dismissDialReview) { Text(tr("বাদ দিন", "Dismiss")) }
             }
         }
+    }
+}
+
+@Composable
+private fun ProductCredits() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Designed to serve Winstone Properties Ltd.", fontWeight = FontWeight.SemiBold)
+        Text("Designed, architected & developed by Zahid Hasan Emon", style = MaterialTheme.typography.bodySmall)
+        Text("Head of IT | Brand Architect | Software & System Architect", style = MaterialTheme.typography.bodySmall)
+        Text("© 2026 WinFlux Sales Desk. All rights reserved.", style = MaterialTheme.typography.bodySmall, color = Muted)
     }
 }
