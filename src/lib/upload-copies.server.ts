@@ -1,4 +1,5 @@
 // Server-only: sends copies of uploaded files to the owner's connected services.
+import { validateUploadCopy } from "./upload-copy-validation";
 const DRIVE_GATEWAY = "https://connector-gateway.lovable.dev/google_drive";
 const DRIVE_FOLDER_NAME = "Database Starter uploads";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
@@ -42,6 +43,7 @@ async function uploadsFolderId(): Promise<string> {
 }
 
 export async function copyToDrive(file: { name: string; content: Blob; uploadedBy: string }) {
+  await validateUploadCopy(file.name, file.content);
   const folderId = await uploadsFolderId();
   const boundary = `upload-${crypto.randomUUID()}`;
   const metadata = {
@@ -73,6 +75,7 @@ export function githubCopiesEnabled(): boolean {
 }
 
 export async function copyToGitHub(file: { storedName: string; content: Blob; uploadedBy: string }) {
+  await validateUploadCopy(file.storedName, file.content);
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const githubKey = process.env["GITHUB_API_KEY"];
   if (!lovableKey || !githubKey) throw new Error("GitHub is not connected");

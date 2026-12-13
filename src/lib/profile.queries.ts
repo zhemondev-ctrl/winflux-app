@@ -83,10 +83,15 @@ export const teamAvatarsQuery = (userIds: string[]) =>
     staleTime: 30 * 60_000,
     enabled: userIds.length > 0,
     queryFn: async () => {
-      const found = await Promise.all(userIds.map((userId) => photoUrl(avatarPath(userId))));
+      // Re-check active membership even when an old caller supplies cached member IDs.
+      const { data: members, error } = await supabase.from("org_members")
+        .select("user_id").eq("active", true).in("user_id", userIds);
+      if (error) throw error;
+      const activeIds = members.map((member) => member.user_id);
+      const found = await Promise.all(activeIds.map((userId) => photoUrl(avatarPath(userId))));
       const urls: Record<string, string> = {};
       found.forEach((url, index) => {
-        const userId = userIds[index];
+        const userId = activeIds[index];
         if (userId && url) urls[userId] = url;
       });
       return urls;

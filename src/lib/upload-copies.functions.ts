@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { displayName, USER_FILES_BUCKET } from "./user-files";
 import { copyToDrive, copyToGitHub, githubCopiesEnabled } from "./upload-copies.server";
+import { validateUploadCopy } from "./upload-copy-validation";
 
 // After a file is uploaded, sends a copy to the owner's connected services.
 // Returns the names of the services that could not take it.
@@ -16,6 +17,7 @@ export const saveUploadCopies = createServerFn({ method: "POST" })
       .from(USER_FILES_BUCKET)
       .download(`${context.userId}/${data.storedName}`);
     if (error || !content) throw new Error("The uploaded file could not be read");
+    await validateUploadCopy(data.storedName, content);
 
     const email = context.claims["email"];
     const uploadedBy = typeof email === "string" ? email : context.userId;

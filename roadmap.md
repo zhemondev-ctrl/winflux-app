@@ -1,5 +1,11 @@
 # Roadmap
 
+## Selected security fixes (13 Dec 2026)
+- [ ] Validate backup file bytes, type and size before Drive and GitHub copies.
+- [ ] Stop teammate avatar access when the photo owner's membership is disabled.
+- [ ] Sign-in lockout targeting: needs owner approval for changing account-wide lockout to caller-scoped protection.
+- [ ] Operator impersonation through starting PINs: needs owner choice of independent agent verification; ID + PIN alone cannot distinguish an agent from an Operator who knows that PIN.
+
 ## Plan: Guided Sales Execution Engine and A–Z redesign (worked through in this order)
 
 Done
