@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Blob } from "node:buffer";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { Blob as NodeBlob } from "node:buffer";
 import type { Database } from "@/integrations/supabase/types";
 
 const url = process.env["SUPABASE_URL"] ?? "";
@@ -17,14 +17,19 @@ describe.skipIf(!local)("active teammate photo access", () => {
   let originalActive = true;
   let originalPhoto: globalThis.Blob | null = null;
   const canRead = async (client: Client) =>
-    (await client.storage.from("user-files").download(path)).data !== null;
+    (await client.storage.from("user-files").download(path, {}, { cache: "no-store" })).data !==
+    null;
   const signIn = async (email: string) => {
     const client = createClient<Database>(url, key, options);
-    const { error } = await client.auth.signInWithPassword({ email, password: "draft-fixture-Pass1!" });
+    const { error } = await client.auth.signInWithPassword({
+      email,
+      password: "draft-fixture-Pass1!",
+    });
     if (error) throw error;
     return client;
   };
   beforeAll(async () => {
+    vi.stubGlobal("Blob", NodeBlob);
     admin = createClient<Database>(url, serviceKey, options);
     manager = await signIn("test.manager.a@example.com");
     owner = await signIn("test.agent.a2@example.com");
@@ -34,21 +39,28 @@ describe.skipIf(!local)("active teammate photo access", () => {
     originalActive = member.data.active;
     originalPhoto = (await admin.storage.from("user-files").download(path)).data;
     await admin.from("org_members").update({ active: true }).eq("user_id", ownerId);
-    const uploaded = await admin.storage.from("user-files").upload(path, new Blob(["photo fixture"]), { upsert: true });
+    const uploaded = await admin.storage
+      .from("user-files")
+      .upload(path, new Blob(["photo fixture"]), { upsert: true });
     if (uploaded.error) throw uploaded.error;
   });
   afterAll(async () => {
     if (!admin) return;
     await admin.from("org_members").update({ active: originalActive }).eq("user_id", ownerId);
-    if (originalPhoto) await admin.storage.from("user-files").upload(path, originalPhoto, { upsert: true });
+    if (originalPhoto)
+      await admin.storage.from("user-files").upload(path, originalPhoto, { upsert: true });
     else await admin.storage.from("user-files").remove([path]);
+    vi.unstubAllGlobals();
   });
   it("allows active teammates but denies another workspace", async () => {
     expect(await canRead(manager)).toBe(true);
     expect(await canRead(otherWorkspace)).toBe(false);
   });
   it("revokes teammate photo access as soon as the owner is disabled", async () => {
-    const changed = await manager.rpc("org_member_set_active", { p_user_id: ownerId, p_active: false });
+    const changed = await manager.rpc("org_member_set_active", {
+      p_user_id: ownerId,
+      p_active: false,
+    });
     expect(changed.error).toBeNull();
     expect(await canRead(manager)).toBe(false);
     expect(await canRead(otherWorkspace)).toBe(false);

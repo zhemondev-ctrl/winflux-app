@@ -14,13 +14,26 @@ export async function validateUploadCopy(name: string, content: Blob): Promise<v
   if (extension === "png") valid = starts(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10);
   if (extension === "jpg" || extension === "jpeg") valid = starts(0xff, 0xd8, 0xff);
   if (extension === "webp")
-    valid = starts(0x52, 0x49, 0x46, 0x46) &&
-      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    valid =
+      starts(0x52, 0x49, 0x46, 0x46) &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50;
   if (extension === "txt" || extension === "csv") {
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(await content.arrayBuffer());
-      valid = !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text);
-    } catch { valid = false; }
+      valid = true;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if ((code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127) {
+          valid = false;
+          break;
+        }
+      }
+    } catch {
+      valid = false;
+    }
   }
   if (!valid) throw new Error("Backup file type or content is not supported");
 }

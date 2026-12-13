@@ -6,7 +6,9 @@ import { USER_FILES_BUCKET } from "@/lib/user-files";
 // Photos are fetched with the viewer's own sign-in and shown from the browser's memory, never
 // through a signed link: a link would keep working after the viewer is removed from the team.
 async function photoUrl(path: string): Promise<string | null> {
-  const { data, error } = await supabase.storage.from(USER_FILES_BUCKET).download(path);
+  const { data, error } = await supabase.storage
+    .from(USER_FILES_BUCKET)
+    .download(path, {}, { cache: "no-store" });
   return error || !data ? null : URL.createObjectURL(data);
 }
 
@@ -84,8 +86,11 @@ export const teamAvatarsQuery = (userIds: string[]) =>
     enabled: userIds.length > 0,
     queryFn: async () => {
       // Re-check active membership even when an old caller supplies cached member IDs.
-      const { data: members, error } = await supabase.from("org_members")
-        .select("user_id").eq("active", true).in("user_id", userIds);
+      const { data: members, error } = await supabase
+        .from("org_members")
+        .select("user_id")
+        .eq("active", true)
+        .in("user_id", userIds);
       if (error) throw error;
       const activeIds = members.map((member) => member.user_id);
       const found = await Promise.all(activeIds.map((userId) => photoUrl(avatarPath(userId))));

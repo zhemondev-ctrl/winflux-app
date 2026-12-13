@@ -71,7 +71,11 @@ function Roster() {
   // Only a signal from the person's own device counts; none, or an old one, reads as unknown.
   const signals = useQuery({ ...callSignalsQuery(), enabled });
   const photos = useQuery(
-    teamAvatarsQuery(enabled ? (members.data ?? []).filter((member) => member.active).map((member) => member.user_id) : []),
+    teamAvatarsQuery(
+      enabled
+        ? (members.data ?? []).filter((member) => member.active).map((member) => member.user_id)
+        : [],
+    ),
   );
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

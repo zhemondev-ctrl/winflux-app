@@ -74,7 +74,11 @@ export function githubCopiesEnabled(): boolean {
   return /^[\w.-]+\/[\w.-]+$/.test(GITHUB_UPLOADS_REPO);
 }
 
-export async function copyToGitHub(file: { storedName: string; content: Blob; uploadedBy: string }) {
+export async function copyToGitHub(file: {
+  storedName: string;
+  content: Blob;
+  uploadedBy: string;
+}) {
   await validateUploadCopy(file.storedName, file.content);
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const githubKey = process.env["GITHUB_API_KEY"];
